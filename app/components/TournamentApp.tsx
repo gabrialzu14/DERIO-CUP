@@ -51,7 +51,7 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
   const [scores, setScores] = useState<Scores>({}), [koResults, setKoResults] = useState<Results>({});
   const [fanCounts, setFanCounts] = useState<Record<string, number>>({});
   const [loaded, setLoaded] = useState(false), [offline, setOffline] = useState(false), [syncing, setSyncing] = useState(false), [lastSync, setLastSync] = useState<Date | null>(null);
-  const [rules, setRules] = useState(false), [fairplay, setFairplay] = useState(false), [askFeedback, setAskFeedback] = useState(false), [netDone, setNetDone] = useState(false), askedRef = useRef(false), askTimer = useRef<number | undefined>(undefined);
+  const [rules, setRules] = useState(false), [fairplay, setFairplay] = useState(false), [askFeedback, setAskFeedback] = useState(false), [netDone, setNetDone] = useState(false);
   const tabsRef = useRef<HTMLUListElement>(null), mainRef = useRef<HTMLElement>(null), firstTab = useRef(true), tabRef = useRef<TabId>(tab), fromTab = useRef<TabId>("inicio");
   const { theme, resolved, setTheme, toggle } = themeCtl, { lang, t, locale } = useLang();
   const navLabel = byLang<Record<string, string>>(lang, { mas: "Info" }, { inicio: "Hasiera", partidos: "Partidak", clasificacion: "Sailkapenak", fases: "Faseak", mas: "Info" }, { inicio: "Accueil", partidos: "Matchs", clasificacion: "Classements", fases: "Phases", mas: "Infos" });
@@ -123,17 +123,18 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
 
   const ms = useMemo(() => engine.matches.map(m => (scores[m.id] ? { ...m, hs: scores[m.id][0], as: scores[m.id][1] } : m)), [engine, scores]);
 
-  /* ---- torneo terminado (ya hay campeón de Oro y de Plata): al entrar se pide la opinión, una vez por sesión y hasta que se valore ---- */
+  /* ---- torneo terminado (ya hay campeón de Oro y de Plata): se pide la opinión en una ventana, una vez por sesión y hasta que se valore.
+         Sale al entrar si ya ha terminado y también en el momento en que termina; si hay otro diálogo abierto (p. ej. quien publica la final), espera a que se cierre. ---- */
   const tournamentOver = useMemo(() => (["Oro", "Plata"] as const).every(k => !!koWinner(engine.knockout(k, ms, koResults).find(g => g.round === "FINAL")!)), [engine, ms, koResults]);
   useEffect(() => {
-    if (!netDone || askedRef.current) return;
-    askedRef.current = true; // solo se decide al entrar: si el torneo termina con la app abierta no se interrumpe a nadie
-    const seen = "derio-cup-fb-ask:" + tn.id;
-    let skipped = false; try { skipped = sessionStorage.getItem(seen) === "1"; } catch { /* sin sessionStorage */ }
-    if (!tournamentOver || selected === null || fairplay || skipped || hasRated(tn.id)) return;
-    askTimer.current = window.setTimeout(() => setAskFeedback(true), 1100);
-  }, [netDone, tournamentOver, selected, fairplay, tn.id]);
-  useEffect(() => () => { if (askTimer.current) window.clearTimeout(askTimer.current); }, []);
+    if (!netDone || !tournamentOver || selected === null || fairplay || askFeedback) return;
+    let skipped = false; try { skipped = sessionStorage.getItem("derio-cup-fb-ask:" + tn.id) === "1"; } catch { /* sin sessionStorage */ }
+    if (skipped || hasRated(tn.id)) return;
+    let id = 0;
+    const tryOpen = () => { if (document.querySelector("dialog[open]")) id = window.setTimeout(tryOpen, 4000); else setAskFeedback(true); };
+    id = window.setTimeout(tryOpen, 1100);
+    return () => window.clearTimeout(id);
+  }, [netDone, tournamentOver, selected, fairplay, askFeedback, tn.id]);
   const closeFeedback = () => { setAskFeedback(false); try { sessionStorage.setItem("derio-cup-fb-ask:" + tn.id, "1"); } catch { /* ignorar */ } };
 
   /* ---- selección de equipo ---- */
@@ -200,7 +201,7 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
           </ul>
         </nav>, document.body)}
 
-        {askFeedback && <Dialog title={t("Tu opinión nos importa", "Zure iritzia garrantzitsua da", "Votre avis compte pour nous")} onClose={closeFeedback} compact><Feedback popup onClose={closeFeedback} /></Dialog>}
+        {askFeedback && <Dialog title={t("Danos tu opinión y ayúdanos a mejorar", "Eman iezaguzu zure iritzia eta lagun gaitzazu hobetzen", "Donnez-nous votre avis et aidez-nous à nous améliorer")} onClose={closeFeedback} compact><Feedback popup onClose={closeFeedback} /></Dialog>}
         {fairplay && <Dialog title={t("¡ANIMA A TU EQUIPO!", "ANIMATU ZURE TALDEA!", "ENCOURAGEZ VOTRE ÉQUIPE !")} onClose={() => setFairplay(false)} compact centered>
           <div className="fairplay">
             <span className="fairplay-ico" role="img" aria-label={t("Familias animando juntas", "Familiak elkarrekin animatzen", "Des familles qui encouragent ensemble")}><i className="fp-arm l" /><i className="fp-arm r" /><i className="fp-body" /></span>
