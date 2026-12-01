@@ -28,7 +28,7 @@ export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setG
 
 /** Tabla de un grupo (también en el perfil de equipo, con ese equipo destacado). */
 export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; highlight?: string }) {
-  const { T, groups, complete, table, zoneFor } = useEngine(), { t } = useLang();
+  const { T, groups, complete, table } = useEngine(), { t } = useLang();
   const tb = table(group, ms), done = complete(group, ms);
   // Cuando cambia el orden (llega un resultado), cada fila se desliza desde su posición anterior (técnica FLIP).
   const card = useRef<HTMLDivElement>(null), prev = useRef<{ group: G; top: Map<string, number> } | null>(null);
@@ -48,12 +48,12 @@ export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; hi
     <>
         <div ref={card} className="table-card" role="table" aria-label={t(`Clasificación del grupo ${group}`, `${group} multzoaren sailkapena`, `Classement du groupe ${group}`)}>
         <div className="trow thead" role="row"><span role="columnheader" className="c-pos">#</span><span role="columnheader" className="c-team">{t("Equipo", "Taldea", "Équipe")}</span><span role="columnheader" title={t("Partidos jugados", "Jokatutako partidak", "Matchs joués")}>{t("PJ", "JP", "J")}</span><span role="columnheader" title={t("Goles a favor", "Aldeko golak", "Buts marqués")}>{t("GF", "GA", "BP")}</span><span role="columnheader" title={t("Goles en contra", "Kontrako golak", "Buts encaissés")}>{t("GC", "GK", "BC")}</span><span role="columnheader" title={t("Diferencia de goles", "Gol-diferentzia", "Différence de buts")}>{t("DG", "GD", "Diff")}</span><span role="columnheader" className="c-pts">{t("Pts", "P", "Pts")}</span></div>
-        {tb.map((r, i) => { const z = zoneFor(r.id, group, ms); return (
+        {tb.map((r, i) => (
           <div key={r.id} data-team={r.id} role="row" className={"trow " + (i < 2 ? "p-oro" : "p-plata") + (r.id === highlight ? " is-me" : "")}>
             <span role="cell" className="c-pos"><b>{i + 1}</b></span>
-            <span role="cell" className="c-team"><TeamLink id={r.id} className="c-link"><Crest id={r.id} size={28} /><strong>{T(r.id).name}</strong>{z && !done && <em className={"badge " + z}>{z === "oro" ? t("Oro", "Urrea", "Or") : t("Plata", "Zilarra", "Argent")}</em>}</TeamLink></span>
+            <span role="cell" className="c-team"><TeamLink id={r.id} className="c-link"><Crest id={r.id} size={28} /><strong>{T(r.id).name}</strong></TeamLink></span>
             <span role="cell">{r.pj}</span><span role="cell">{r.gf}</span><span role="cell">{r.gc}</span><span role="cell">{r.dg > 0 ? "+" + r.dg : r.dg}</span><span role="cell" className="c-pts"><b>{r.pts}</b></span>
-          </div>); })}
+          </div>))}
       </div>
       <div className="legend"><span><i className="dot gold" />{t("Fase Oro", "Urrezko fasea", "Phase Or")}</span><span><i className="dot silver" />{t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</span>{done && <span className="done"><Icon name="check" size={14} />{t("Grupo cerrado", "Multzoa itxita", "Groupe terminé")}</span>}</div>
     </>

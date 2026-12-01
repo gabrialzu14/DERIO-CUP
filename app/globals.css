@@ -242,8 +242,6 @@ a { color: inherit; }
 .match-mid small { font-size: .6875rem; font-weight: 600; color: var(--text-3); line-height: 1.2; }
 .match-mid .mid-group { font-size: .6875rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-2); }
 .match-group { grid-column: 1 / -1; text-align: center; font-size: .6875rem; font-weight: 600; color: var(--text-3); margin-top: -2px; }
-.match-row.is-live { background: var(--red-soft); }
-.match-row.is-live::before { content: ""; position: absolute; inset: 8px auto 8px 0; width: 3px; border-radius: 3px; background: var(--red); }
 .live-badge { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 3px 8px; border-radius: 999px; font-size: .625rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1.2; color: var(--red); background: var(--red-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 35%, transparent); }
 .live-badge i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; animation: blink 1.1s ease-in-out infinite; }
 
