@@ -40,22 +40,28 @@ export function Bracket({ kind, games, compact = false }: { kind: KOKind; games:
         {view === "lista"
           ? rounds.map(r => { const gs = games.filter(g => g.round === r).sort(byTime); return (
               <section key={r} className="ko-round"><h3>{roundName(r, lang)}</h3><div className="ko-list">{gs.map(g => <KOGameRow key={g.id} g={g} />)}</div></section>); })
-          : <div className="bk-scroll" tabIndex={0} role="region" aria-label={t("Cuadro de la Fase " + kind + ", desliza para ver todas las rondas", phaseName(kind, "eu") + "ren koadroa; irristatu kanporaketa guztiak ikusteko", "Tableau de la " + phaseName(kind, "fr") + ", faites défiler pour voir tous les tours")}>
-              <div className={"bk" + (two ? " two" : "")}>
-                {rounds.map((r, ci) => (
-                  <div key={r} className={"bk-head c" + (ci * 2 + 1)}><h3>{roundName(r, lang)}</h3></div>
-                ))}
-                {rounds.map((r, ci) => (
-                  <div key={r} className={"bk-games c" + (ci * 2 + 1)}>
-                    {games.filter(g => g.round === r).sort((a, b) => (r === "CF" ? ["CF1", "CF3", "CF2", "CF4"].indexOf(a.code) - ["CF1", "CF3", "CF2", "CF4"].indexOf(b.code) : 0)).map(g => <BkGame key={g.id} g={g} />)}
-                  </div>
-                ))}
-                {/* Conectores: cada pareja de partidos desemboca en el siguiente (coordenadas en % de la altura) */}
-                {!two && <svg className="bk-conn c2" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path vectorEffect="non-scaling-stroke" d="M0 12.5H14V37.5H0M14 25H28M0 62.5H14V87.5H0M14 75H28" /></svg>}
-                <svg className={"bk-conn " + (two ? "c2" : "c4")} viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path vectorEffect="non-scaling-stroke" d="M0 25H14V75H0M14 50H28" /></svg>
-              </div>
+          : <div className="bkv" role="region" aria-label={t("Cuadro de la Fase " + kind, phaseName(kind, "eu") + "ren koadroa", "Tableau de la " + phaseName(kind, "fr"))}>
+              {/* Cuadro vertical: cada ronda debajo de la anterior; las parejas que se cruzan quedan en la misma columna */}
+              {rounds.map((r, ci) => { const gs = games.filter(g => g.round === r).sort((a, b) => (r === "CF" ? ["CF1", "CF2", "CF3", "CF4"].indexOf(a.code) - ["CF1", "CF2", "CF3", "CF4"].indexOf(b.code) : a.code.localeCompare(b.code))); return (
+                <section key={r} className={"bkv-round" + (r === "FINAL" ? " is-final" : "")}>
+                  {ci > 0 && <div className="bkv-join" aria-hidden="true"><i /><i /></div>}
+                  <h3>{roundName(r, lang)}</h3>
+                  <div className="bkv-games">{gs.map(g => <BkGame key={g.id} g={g} />)}</div>
+                </section>); })}
+              {(() => { const f = games.find(g => g.round === "FINAL"), w = f && koWinner(f); return w ? <Champion id={w} gold={f!.kind === "Oro"} /> : null; })()}
             </div>}
       </TabPanel>
+    </div>
+  );
+}
+
+function Champion({ id, gold }: { id: string; gold: boolean }) {
+  const { T } = useEngine(), { t } = useLang();
+  return (
+    <div className={"bkv-champ " + (gold ? "gold" : "silver")}>
+      <Crest id={id} size={64} />
+      <b>{T(id).name}</b>
+      <small>{t("Campeón", "Txapelduna", "Champion")} · {gold ? t("Fase Oro", "Urrezko fasea", "Phase Or") : t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</small>
     </div>
   );
 }
