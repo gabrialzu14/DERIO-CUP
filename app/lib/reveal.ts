@@ -15,7 +15,7 @@ export function startReveal(root: HTMLElement): () => void {
     const list = [...queue].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
     queue.clear();
     // retardo creciente y acotado (como mucho ~0,4 s para todo un lote)
-    list.forEach((el, i) => { el.style.setProperty("--rv-d", Math.min(i, 8) * 55 + "ms"); el.classList.add("rv-in"); io.unobserve(el); });
+    list.forEach((el, i) => { el.style.setProperty("--rv-d", Math.min(i, 8) * 55 + "ms"); el.dataset.rv = "in"; io.unobserve(el); });
   };
   const io = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) queue.add(e.target as HTMLElement);

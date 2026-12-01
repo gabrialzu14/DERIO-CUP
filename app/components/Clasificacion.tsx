@@ -1,4 +1,5 @@
 "use client";
+import { useLayoutEffect, useRef } from "react";
 import { Crest, MatchRow, TabPanel, TeamLink, Tabs } from "./ui";
 import { Icon } from "./icons";
 import { useEngine } from "../lib/engine";
@@ -29,12 +30,26 @@ export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setG
 export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; highlight?: string }) {
   const { T, groups, complete, table, zoneFor } = useEngine(), { t } = useLang();
   const tb = table(group, ms), done = complete(group, ms);
+  // Cuando cambia el orden (llega un resultado), cada fila se desliza desde su posición anterior (técnica FLIP).
+  const card = useRef<HTMLDivElement>(null), prev = useRef<{ group: G; top: Map<string, number> } | null>(null);
+  useLayoutEffect(() => {
+    const rows = Array.from(card.current?.querySelectorAll<HTMLElement>("[data-team]") ?? []);
+    const top = new Map(rows.map(r => [r.dataset.team!, r.offsetTop]));
+    const before = prev.current;
+    if (before && before.group === group && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      rows.forEach(r => {
+        const old = before.top.get(r.dataset.team!), dy = old === undefined ? 0 : old - r.offsetTop;
+        if (Math.abs(dy) > 1) r.animate([{ transform: `translateY(${dy}px)`, zIndex: 2 }, { transform: "none", zIndex: 2 }], { duration: 650, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+      });
+    }
+    prev.current = { group, top };
+  });
   return (
     <>
-        <div className="table-card" role="table" aria-label={t(`Clasificación del grupo ${group}`, `${group} multzoaren sailkapena`, `Classement du groupe ${group}`)}>
+        <div ref={card} className="table-card" role="table" aria-label={t(`Clasificación del grupo ${group}`, `${group} multzoaren sailkapena`, `Classement du groupe ${group}`)}>
         <div className="trow thead" role="row"><span role="columnheader" className="c-pos">#</span><span role="columnheader" className="c-team">{t("Equipo", "Taldea", "Équipe")}</span><span role="columnheader" title={t("Partidos jugados", "Jokatutako partidak", "Matchs joués")}>{t("PJ", "JP", "J")}</span><span role="columnheader" title={t("Goles a favor", "Aldeko golak", "Buts marqués")}>{t("GF", "GA", "BP")}</span><span role="columnheader" title={t("Goles en contra", "Kontrako golak", "Buts encaissés")}>{t("GC", "GK", "BC")}</span><span role="columnheader" title={t("Diferencia de goles", "Gol-diferentzia", "Différence de buts")}>{t("DG", "GD", "Diff")}</span><span role="columnheader" className="c-pts">{t("Pts", "P", "Pts")}</span></div>
         {tb.map((r, i) => { const z = zoneFor(r.id, group, ms); return (
-          <div key={r.id} role="row" className={"trow " + (i < 2 ? "p-oro" : "p-plata") + (r.id === highlight ? " is-me" : "")}>
+          <div key={r.id} data-team={r.id} role="row" className={"trow " + (i < 2 ? "p-oro" : "p-plata") + (r.id === highlight ? " is-me" : "")}>
             <span role="cell" className="c-pos"><b>{i + 1}</b></span>
             <span role="cell" className="c-team"><TeamLink id={r.id} className="c-link"><Crest id={r.id} size={28} /><strong>{T(r.id).name}</strong>{z && !done && <em className={"badge " + z}>{z === "oro" ? t("Oro", "Urrea", "Or") : t("Plata", "Zilarra", "Argent")}</em>}</TeamLink></span>
             <span role="cell">{r.pj}</span><span role="cell">{r.gf}</span><span role="cell">{r.gc}</span><span role="cell">{r.dg > 0 ? "+" + r.dg : r.dg}</span><span role="cell" className="c-pts"><b>{r.pts}</b></span>
