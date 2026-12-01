@@ -27,3 +27,30 @@
 **Sonido.** Música rock-pop con ritmo (la elegirá la persona; la edición se ajustará a su compás: cortes o acentos en los tiempos fuertes). Sin voz en off. Efectos suaves en las transiciones (swoosh, golpe de bombo en «DERIO CUP»).
 
 **Entregables.** 3 bocetos (hecho) → elegir uno o mezclar → vídeo final MP4 1080×1920.
+
+---
+
+## Prompt mejorado v2 (con música y cambios de la persona)
+
+**Objetivo.** Vídeo vertical 1080×1920 a 30 fps de ≈21,5 s para las familias de la Derio Cup. Se ve sin sonido (palabras clave) y con la música rock-pop de baile cuando se activa.
+
+**Música (`yourtunes-inspiring-dance-pop`).** 124 BPM (1 pulso = 0,4836 s; compás de 4 pulsos = 1,934 s; primer pulso en 0,155 s). La canción «rompe» (entra el bajo) exactamente en el pulso 32, **15,6275 s**. Se usa del 00:00 hasta 00:21,5 con fade-out de 1,1 s; los 30 s completos dejarían el logo 14 s en pantalla, así que se acorta.
+
+**Regla de sincronía.** Cada cambio de escena cae en un pulso; la caída de la música es el momento del logo final.
+
+| Pulsos | Tiempo | Escena | Palabra clave |
+|---|---|---|---|
+| 0→4 | 0,15→2,09 s | Inmersión: el móvil crece y la cámara entra en su pantalla | — |
+| 4→7 | 2,09→3,54 s | Marca animada | DERIO CUP + copa dibujándose |
+| 7→11 | 3,54→5,47 s | Elegir equipo | SIGUE TU EQUIPO |
+| 11→15 | 5,47→7,41 s | Partidos «EN JUEGO» → marcador | RESULTADOS EN DIRECTO |
+| 15→18 | 7,41→8,86 s | Lista de partidos | CONSULTA EL CALENDARIO |
+| 18→22 | 8,86→10,79 s | Tabla: filas que se deslizan | CLASIFICACIÓN DINÁMICA |
+| 22→26 | 10,79→12,73 s | Plano 3D a pantalla completa, zoom suave | CONOCE IBAIONDO |
+| 26→29 | 12,73→14,18 s | Cuadro, llega la final y sale el campeón | CUADRO FINAL |
+| 29→32 | 14,18→15,63 s | 4 fotos a golpe (pulso, pulso, pulso, medio pulso) | — |
+| 32→44 | 15,63→21,43 s | **CAÍDA**: flash + temblor, logo (copa) dibujándose + «DERIO CUP» a golpe, lema «Síguelo en tu móvil»; en los últimos 3 pulsos la cámara se retira y se ve el móvil con el logo | — |
+
+**Reglas visuales.** Tema claro; Montserrat; degradado azul #0A5CC2 → violeta #7A2A9A → rojo #CF1738; títulos de ≈96 px en dos líneas máx. (siempre caben palabras enteras); estando dentro de la pantalla el móvil no se ve (solo al inicio y al final); sin desenfoque ni salida del móvil; pantallas reales de la app en vivo (capturadas fotograma a fotograma).
+
+**Datos de ejemplo.** Marcadores, tabla y cuadro son de ejemplo (torneo 2015 simulado).
