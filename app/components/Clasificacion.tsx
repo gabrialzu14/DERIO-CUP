@@ -39,7 +39,17 @@ export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; hi
     if (before && before.group === group && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       rows.forEach(r => {
         const old = before.top.get(r.dataset.team!), dy = old === undefined ? 0 : old - r.offsetTop;
-        if (Math.abs(dy) > 1) r.animate([{ transform: `translateY(${dy}px)`, zIndex: 2 }, { transform: "none", zIndex: 2 }], { duration: 650, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+        if (Math.abs(dy) < 1) return;
+        // Cada fila se desliza como una tarjeta hasta su nuevo puesto: la que sube se eleva con un toque verde,
+        // la que baja se desliza con la misma curva con un toque rojo; las dos se ven en todo momento.
+        const up = dy > 0, tint = up ? "color-mix(in srgb, var(--green) 10%, var(--surface))" : "color-mix(in srgb, var(--red) 9%, var(--surface))";
+        const shadow = "0 12px 26px -12px rgba(12,27,51,.45)";
+        r.animate([
+          { transform: `translateY(${dy}px) scale(1)`, background: "var(--surface)", boxShadow: "0 0 0 transparent", borderRadius: "12px", position: "relative", zIndex: up ? 2 : 3 },
+          { transform: `translateY(${dy * 0.5}px) scale(1.03)`, background: tint, boxShadow: shadow, borderRadius: "12px", position: "relative", zIndex: up ? 2 : 3, offset: 0.5 },
+          { transform: "none", background: tint, boxShadow: "0 0 0 transparent", borderRadius: "12px", position: "relative", zIndex: up ? 2 : 3, offset: 0.85 },
+          { transform: "none", background: "var(--surface)", boxShadow: "0 0 0 transparent", borderRadius: "12px", position: "relative", zIndex: up ? 2 : 3 },
+        ], { duration: 1100, easing: "cubic-bezier(0.65, 0, 0.35, 1)" });
       });
     }
     prev.current = { group, top };
