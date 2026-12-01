@@ -6,7 +6,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 export type ZoneKey = "c1" | "c2" | "bar" | "wc" | "parking" | "entrada";
 export type Proj = Record<ZoneKey, { x: number; y: number; vis: boolean; s: number; h: number }> & { far: boolean };
 
-/** Plano 3D de Ibaiondo: gira, mueve y amplía; al pulsar una zona solo se resalta (sin zoom). */
+/** Plano 3D de Ibaiondo: gira, mueve y amplía; al pulsar una zona se acerca suavemente desde la vista general. */
 export function createVenueScene(canvas: HTMLCanvasElement, host: HTMLElement, opts: { onPick: (k: ZoneKey | null) => void; onFrame: (p: Proj) => void; reduceMotion: boolean }) {
   const cv = canvas, map = host;
   const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
@@ -192,18 +192,20 @@ export function createVenueScene(canvas: HTMLCanvasElement, host: HTMLElement, o
   };
   // Vuelo de cámara suave: pequeño zoom a la zona elegida y, pasado un momento, vuelta a la vista general
   let fly: any = null, back: ReturnType<typeof setTimeout> | null = null; const easeIO = (t: number) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const flyTo = (tp: THREE.Vector3, tt: THREE.Vector3, dur: number) => { if (opts.reduceMotion) { cam.position.copy(tp); ctl.target.copy(tt); wake(); return; } fly = { t0: performance.now(), dur, fp: cam.position.clone(), ft: ctl.target.clone(), tp, tt }; };
+  const flyTo = (tp: THREE.Vector3, tt: THREE.Vector3, dur: number, then?: () => void) => { if (opts.reduceMotion) { cam.position.copy(tp); ctl.target.copy(tt); wake(); then?.(); return; } fly = { t0: performance.now(), dur, fp: cam.position.clone(), ft: ctl.target.clone(), tp, tt, then }; };
   const clearBack = () => { if (back) { clearTimeout(back); back = null; } };
-  const resetView = () => { clearBack(); flyTo(HOME.p.clone(), HOME.t.clone(), 1000); };
+  const resetView = () => { clearBack(); flyTo(HOME.p.clone(), HOME.t.clone(), 1300); };
   onSelect = (k) => {
     clearBack();
-    if (!k) { flyTo(HOME.p.clone(), HOME.t.clone(), 1000); return; }
+    if (!k) { flyTo(HOME.p.clone(), HOME.t.clone(), 1300); return; }
     if (opts.reduceMotion) return;
-    // acercamiento sutil (≈ 30 %) centrado a medias en la zona; si ya estás muy cerca, apenas se mueve
-    const a = anchors[k], dir = cam.position.clone().sub(ctl.target), dist = Math.max(48, dir.length() * .72);
-    const tt = ctl.target.clone().lerp(new THREE.Vector3(a.x, 0, a.z), .55), tp = tt.clone().add(dir.normalize().multiplyScalar(dist));
-    flyTo(tp, tt, 950);
-    back = setTimeout(() => { back = null; flyTo(HOME.p.clone(), HOME.t.clone(), 1100); }, 4200); // tras verla, vuelve a la vista general
+    // El zoom a una zona parte SIEMPRE de la vista general (mismo encuadre cada vez, nunca se acumula):
+    // si ya estás acercado a otro punto, primero te alejas a la vista general y después te acercas al nuevo, despacio y suave.
+    const a = anchors[k], dir = HOME.p.clone().sub(HOME.t), dist = Math.max(48, dir.length() * .72);
+    const tt = HOME.t.clone().lerp(new THREE.Vector3(a.x, 0, a.z), .55), tp = tt.clone().add(dir.normalize().multiplyScalar(dist));
+    const atHome = cam.position.distanceTo(HOME.p) < 6 && ctl.target.distanceTo(HOME.t) < 6;
+    const zoomIn = () => { flyTo(tp, tt, 1500); back = setTimeout(() => { back = null; flyTo(HOME.p.clone(), HOME.t.clone(), 1400); }, 1500 + 3600); }; // tras verla, vuelve a la vista general
+    if (atHome) zoomIn(); else flyTo(HOME.p.clone(), HOME.t.clone(), 1300, zoomIn);
   };
   ctl.addEventListener("start", () => { clearBack(); fly = null; }); // si el usuario toca el mapa, manda él
   const proj: any = { far: false };
@@ -226,7 +228,7 @@ export function createVenueScene(canvas: HTMLCanvasElement, host: HTMLElement, o
   const v = new THREE.Vector3(); let raf = 0, alive = true;
   const loop = (now: number) => {
     if (!alive) return; raf = requestAnimationFrame(loop);
-    if (fly) { const k = Math.min(1, (now - fly.t0) / fly.dur), e = easeIO(k); cam.position.lerpVectors(fly.fp, fly.tp, e); ctl.target.lerpVectors(fly.ft, fly.tt, e); if (k === 1) fly = null; wake(); }
+    if (fly) { const k = Math.min(1, (now - fly.t0) / fly.dur), e = easeIO(k); cam.position.lerpVectors(fly.fp, fly.tp, e); ctl.target.lerpVectors(fly.ft, fly.tt, e); if (k === 1) { const next = fly.then; fly = null; next?.(); } wake(); }
     const moved = ctl.update(); if (!moved && !dirty) return; dirty = false; R.render(S, cam);
     const w = map.clientWidth, h = map.clientHeight; proj.far = cam.position.distanceTo(ctl.target) > 135;
     const sc = Math.max(.74, Math.min(1.08, 125 / cam.position.distanceTo(ctl.target)));
