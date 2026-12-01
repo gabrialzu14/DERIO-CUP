@@ -14,7 +14,7 @@ export function createVenueScene(canvas: HTMLCanvasElement, host: HTMLElement, o
   let dirty = true; const wake = () => { dirty = true; };
   const S = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(38, 1, 1, 2000);
   const ctl = new MapControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .12; ctl.zoomToCursor = true; ctl.maxPolarAngle = 1.45; ctl.minPolarAngle = .25; ctl.minDistance = 12; ctl.maxDistance = 380;
-  ctl.enablePan = true; ctl.screenSpacePanning = false; cv.style.touchAction = "none"; ctl.panSpeed = 1.0; ctl.rotateSpeed = .7; ctl.zoomSpeed = .9;
+  ctl.enablePan = true; ctl.screenSpacePanning = false; ctl.panSpeed = 1.0; ctl.rotateSpeed = .7; ctl.zoomSpeed = .9;
   ctl.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }; ctl.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
   ctl.addEventListener("change", () => { wake(); const t = ctl.target; t.x = Math.max(-260, Math.min(260, t.x)); t.z = Math.max(-230, Math.min(230, t.z)); t.y = 0; });
   const HOME = { p: new THREE.Vector3(150, 135, 170), t: new THREE.Vector3(0, 0, 25) }; cam.position.copy(HOME.p); ctl.target.copy(HOME.t);
