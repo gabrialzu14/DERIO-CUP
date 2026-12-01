@@ -201,8 +201,8 @@ export function createVenueScene(canvas: HTMLCanvasElement, host: HTMLElement, o
     if (opts.reduceMotion) return;
     // El zoom a una zona parte SIEMPRE de la vista general (mismo encuadre cada vez, nunca se acumula):
     // si ya estás acercado a otro punto, primero te alejas a la vista general y después te acercas al nuevo, despacio y suave.
-    const a = anchors[k], dir = HOME.p.clone().sub(HOME.t), dist = Math.max(48, dir.length() * .72);
-    const tt = HOME.t.clone().lerp(new THREE.Vector3(a.x, 0, a.z), .55), tp = tt.clone().add(dir.normalize().multiplyScalar(dist));
+    const a = anchors[k], dir = HOME.p.clone().sub(HOME.t), dist = Math.max(48, dir.length() * .84); // acercamiento corto (≈ 16 %): se aprecia la zona sin que el plano se mueva en exceso
+    const tt = HOME.t.clone().lerp(new THREE.Vector3(a.x, 0, a.z), .35), tp = tt.clone().add(dir.normalize().multiplyScalar(dist));
     const atHome = cam.position.distanceTo(HOME.p) < 6 && ctl.target.distanceTo(HOME.t) < 6;
     const zoomIn = () => { flyTo(tp, tt, 1500); back = setTimeout(() => { back = null; flyTo(HOME.p.clone(), HOME.t.clone(), 1400); }, 1500 + 3600); }; // tras verla, vuelve a la vista general
     if (atHome) zoomIn(); else flyTo(HOME.p.clone(), HOME.t.clone(), 1300, zoomIn);

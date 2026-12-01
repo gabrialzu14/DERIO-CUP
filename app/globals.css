@@ -1296,3 +1296,7 @@ html[data-seen] .splash { display: none; }
 
 /* Chip seleccionado del plano: contorno con el degradado de la app (modelo 4), sin relleno ni sombra */
 .v3-chip[aria-pressed="true"] { border: 1.5px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box; color: var(--text); box-shadow: none; }
+
+/* Ficha de la zona: FIJA, abajo y centrada sobre los botones (no sigue al pin, así no se mueve cuando la cámara se acerca o se aleja; el suelo del plano está libre de pines) */
+.v3-pop { left: 50%; top: auto; bottom: 62px; transform: translateX(-50%); width: max-content; text-align: center; will-change: auto; }
+.v3-map.full .v3-pop { bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }

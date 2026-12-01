@@ -17,42 +17,6 @@ const ICON: Record<ZoneKey, string> = {
 const Ico = ({ k, size = 14 }: { k: ZoneKey; size?: number }) => k === "wc" ? <b className="v3-wc" style={{ fontSize: size * .78 }}>WC</b> : <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICON[k] }} />;
 
 /** Plano 3D interactivo de Ibaiondo. Si el móvil no admite WebGL, se muestra la foto aérea. */
-type Box = { l: number; t: number; r: number; b: number };
-const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
-/** Coloca la ficha de la zona junto a su pin donde menos tape: arriba, abajo, a la derecha o a la izquierda,
-    evitando el resto de pines, los botones del plano y los bordes. */
-function placePop(el: HTMLElement, p: Proj, cur: ZoneKey, host: HTMLElement): Box {
-  const W = host.clientWidth, H = host.clientHeight, pw = el.offsetWidth || 140, ph = el.offsetHeight || 36, q = p[cur], s = q.s;
-  const pinTop = q.y - (q.h + 46) * s, pinMid = q.y - (q.h + 19) * s, gap = 8;
-  const obstacles: Box[] = [];
-  for (const k of KEYS) { const o = p[k]; if (k === cur || !o.vis) continue; obstacles.push({ l: o.x - 29 * o.s, r: o.x + 29 * o.s, t: o.y - (o.h + 48) * o.s, b: o.y + 8 }); }
-  host.querySelectorAll<HTMLElement>(".v3-btn").forEach(b => obstacles.push({ l: b.offsetLeft - 4, t: b.offsetTop - 4, r: b.offsetLeft + b.offsetWidth + 4, b: b.offsetTop + b.offsetHeight + 4 }));
-  const cx = (x: number) => Math.max(6, Math.min(W - 6 - pw, x)), cy = (y: number) => Math.max(6, Math.min(H - 6 - ph, y));
-  const cands: Box[] = [
-    { l: cx(q.x - pw / 2), t: pinTop - gap - ph },            // arriba
-    { l: q.x + 29 * s + gap, t: cy(pinMid - ph / 2) },        // derecha
-    { l: q.x - 29 * s - gap - pw, t: cy(pinMid - ph / 2) },   // izquierda
-    { l: cx(q.x - pw / 2), t: q.y + gap + 4 },                // abajo
-    { l: q.x + 29 * s + gap, t: cy(pinTop) },                 // derecha, a la altura de la cabeza del pin
-    { l: q.x + 29 * s + gap, t: cy(q.y - ph) },               // derecha, a ras de suelo
-    { l: q.x - 29 * s - gap - pw, t: cy(pinTop) },
-    { l: q.x - 29 * s - gap - pw, t: cy(q.y - ph) },
-    { l: cx(q.x + 10), t: q.y + gap + 4 },                    // abajo, desplazada
-    { l: cx(q.x - pw - 10), t: q.y + gap + 4 },
-    { l: 8, t: 8 }, { l: 8, t: H - 8 - ph }, { l: (W - pw) / 2, t: H - 8 - ph }, { l: (W - pw) / 2, t: 8 }, // esquinas libres si junto al pin no hay hueco
-  ].map(c => ({ ...c, r: c.l + pw, b: c.t + ph }));
-  const self: Box = { l: q.x - 29 * s, r: q.x + 29 * s, t: pinTop, b: q.y + 8 };
-  let best = cands[0], bs = Infinity;
-  cands.forEach((c, i) => {
-    const out = Math.max(0, -c.l) + Math.max(0, c.r - W) + Math.max(0, -c.t) + Math.max(0, c.b - H);
-    const sc = out * 400 + obstacles.reduce((a, o) => a + overlap(c, o), 0) * 3 + overlap(c, self) * 4 + i * 30 + (i > 9 ? 900 : 0); // a igualdad, el orden de preferencia
-    if (sc < bs) { bs = sc; best = c; }
-  });
-  const L = Math.round(Math.max(6, Math.min(W - 6 - pw, best.l))), T = Math.round(Math.max(6, Math.min(H - 6 - ph, best.t)));
-  el.style.transform = `translate(${L}px,${T}px)`;
-  return { l: L, t: T, r: L + pw, b: T + ph };
-}
-
 export function VenueMap3D({ fallback }: { fallback?: { src: string; alt: string } }) {
   const { t, lang } = useLang(), eu = lang === "eu";
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), pop = useRef<HTMLDivElement>(null);
@@ -84,13 +48,9 @@ export function VenueMap3D({ fallback }: { fallback?: { src: string; alt: string
         const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
         const place = (p: Proj) => {
           if (!host.current) return;
-          const popEl = pop.current, w = host.current.clientWidth;
+          const w = host.current.clientWidth;
           host.current.classList.toggle("far", p.far);
           for (const k of KEYS) { const el = labs.current[k]; if (!el) continue; const q = p[k]; el.style.opacity = q.vis ? "1" : "0"; el.style.setProperty("--h", q.h + "px"); el.style.transform = `translate(${q.x}px,${q.y}px) scale(${q.s})`; }
-          const cur = selRef.current;
-          const box = popEl && cur ? placePop(popEl, p, cur, host.current) : null;
-          // si en pantallas pequeñas no queda hueco, el pin que quede debajo de la ficha se atenúa (no compite con ella)
-          for (const k of KEYS) { const el = labs.current[k], o = p[k]; if (!el) continue; el.classList.toggle("under", !!box && k !== cur && o.vis && overlap(box, { l: o.x - 29 * o.s, r: o.x + 29 * o.s, t: o.y - (o.h + 48) * o.s, b: o.y + 8 }) > 0); }
         };
         const a = createVenueScene(canvas.current, host.current, { onPick: k => pick(k), onFrame: place, reduceMotion: reduce });
         api.current = a; a.setNight(false); setReady(true);
