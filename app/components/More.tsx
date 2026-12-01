@@ -19,15 +19,28 @@ import type { ThemePref } from "../lib/theme";
 import type { Dispatch, SetStateAction } from "react";
 
 type InfoItem = { key: string; icon: IconName; title: string; sub: string; body: ReactNode };
+/** «Hamaiketako, plato de pasta (…), pan, agua y postre.» → lista; un prefijo «Merienda/cena:» queda como título. */
+function MealList({ text }: { text: string }) {
+  let body = text.trim().replace(/\.$/, ""), lead = "";
+  const colon = body.indexOf(":");
+  if (colon > 0 && colon < 30) { lead = body.slice(0, colon).trim(); body = body.slice(colon + 1).trim(); }
+  const parts: string[] = []; let cur = "", depth = 0;
+  for (const ch of body) { if (ch === "(") depth++; if (ch === ")") depth--; if (ch === "," && depth === 0) { parts.push(cur); cur = ""; } else cur += ch; }
+  parts.push(cur);
+  const last = parts.pop()!.split(/\s+(?:y|eta|et)\s+(?![^(]*\))/);
+  const items = [...parts, ...last].map(x => x.trim()).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+  return <>{lead && <p className="meal-lead"><b>{lead}</b></p>}<ul className="meal-list">{items.map(x => <li key={x}>{x}</li>)}</ul></>;
+}
+
 function buildInfo(tn: Tournament, lang: Lang, locale: string): InfoItem[] {
   const eu = lang === "eu", t = <T,>(es: T, e: T, fr?: T) => pick(lang, es, e, fr === undefined ? es : fr);
   const i: InfoSpec = infoFor(tn, lang), dp = dateParts(tn.date, locale), items: InfoItem[] = [];
   const kind = (es: string, e: string, fr?: string) => t(es, e, fr);
   items.push({ key: "info", icon: "info", title: kind("Información del torneo", "Txapelketaren informazioa", "Présentation du tournoi"), sub: dp.label + " · " + tn.category, body: <>
-    <p className="strip">{tn.teams.length} {t("equipos", "talde", "équipes")} · {dp.short} · {tn.venueShort} · {t("Temporada", "Denboraldia", "Saison")} {tn.season}</p>
-    <p>{i.intro}</p></> });
+    <p className="strip">{tn.category} · {dp.label}</p>
+    {i.intro.split(/(?<=\.)\s+(?=\S)/).reduce<string[]>((acc, s, k) => (k < 1 ? [s] : [acc[0], (acc[1] ? acc[1] + " " : "") + s]), []).map(p => <p key={p}>{p}</p>)}</> });
   items.push({ key: "ubicacion", icon: "pin", title: t("Ubicación · ", "Kokalekua · ", "Lieu · ") + tn.venueShort, sub: venueFor(tn, lang), body: <>
-    {t(<p>El torneo se disputa en las <b>{tn.venue}, Derio</b>. Los partidos se reparten entre los campos C1 y C2 según el calendario.</p>, <p>Txapelketa hemen jokatzen da: <b>{tn.venueEu ?? tn.venue}, Derio</b>. Partidak Z1 eta Z2 zelaien artean banatzen dira, egutegiaren arabera.</p>, <p>Le tournoi se déroule au <b>{venueFor(tn, "fr")}</b>, à Derio. Les matchs se répartissent entre les terrains T1 et T2 selon le programme.</p>)}
+    {t(<p>El torneo se disputa en el <b>{tn.venue}, Derio</b>. Los partidos se reparten entre los campos C1 y C2 según el calendario.</p>, <p>Txapelketa hemen jokatzen da: <b>{tn.venueEu ?? tn.venue}, Derio</b>. Partidak Z1 eta Z2 zelaien artean banatzen dira, egutegiaren arabera.</p>, <p>Le tournoi se déroule au <b>{venueFor(tn, "fr")}</b>, à Derio. Les matchs se répartissent entre les terrains T1 et T2 selon le programme.</p>)}
     <VenueMap3D fallback={i.venueImage} />
     <div className="dir-row"><a className="btn btn-primary" href={directionsUrl("ibaiondo")} target="_blank" rel="noreferrer"><Icon name="car" size={18} />{t("Cómo llegar", "Nola iritsi", "Itinéraire")}</a><a className="btn btn-ghost" href={tn.mapsUrl} target="_blank" rel="noreferrer"><Icon name="pin" size={18} />{t("Ver en Maps", "Ikusi Maps-en", "Voir sur Maps")}</a></div></> });
   if (i.parking?.length) items.push({ key: "parking", icon: "car", title: t("Aparcamiento", "Aparkalekua", "Parking"), sub: t("Dónde aparcar el día del torneo", "Non aparkatu txapelketa egunean", "Où se garer le jour du tournoi"), body: <>
@@ -56,7 +69,7 @@ function buildInfo(tn: Tournament, lang: Lang, locale: string): InfoItem[] {
     {i.ruleItems ? <div className="rule-warn"><Icon name="warn" size={20} /><p>{i.warning}</p></div> : <p className="warn-line">{i.warning}</p>}</> });
   items.push({ key: "comidas", icon: "coffee", title: i.wc ? t("Comidas, bar y WC", "Otorduak, taberna eta komunak", "Repas, buvette et WC") : t("Comidas y bar", "Otorduak eta taberna", "Repas et buvette"), sub: i.wc ? t("Servicio de comidas y ubicación de baños", "Otordu-zerbitzua eta komunen kokalekua", "Repas et emplacement des toilettes") : t("Servicio de comidas para equipos y bar para familias", "Taldeentzako otordu-zerbitzua eta familientzako taberna", "Repas pour les équipes et buvette pour les familles"), body: <>
     {i.meals && <p className="strip">{t("Comida opcional", "Aukerako otordua", "Repas en option")} · {i.meals.price} · {t("bar para familias", "taberna familientzat", "buvette pour les familles")}</p>}
-    {i.meals && <><h3>{t("Comida para equipos", "Taldeentzako otordua", "Repas des équipes")}</h3>{t(<p>Los equipos participantes disponen de <b>servicio de comidas opcional</b> en Ibaiondo por <b>{i.meals.price}</b>. {i.meals.includes}</p>, <p>Parte hartzen duten taldeek <b>aukerako otordu-zerbitzua</b> dute Ibaiondon. Prezioa: <b>{i.meals.price}</b>. {i.meals.includes}</p>, <p>Les équipes participantes peuvent bénéficier d’un <b>service de repas en option</b> à Ibaiondo, au prix de <b>{i.meals.price}</b>. {i.meals.includes}</p>)}{i.meals.contact && <p>{i.meals.contact}</p>}</>}
+    {i.meals && <><h3>{t("Comida para equipos", "Taldeentzako otordua", "Repas des équipes")}</h3>{t(<><p>Los equipos participantes disponen de <b>servicio de comidas opcional</b> en Ibaiondo por <b>{i.meals.price}</b>.</p></>, <><p>Parte hartzen duten taldeek <b>aukerako otordu-zerbitzua</b> dute Ibaiondon. Prezioa: <b>{i.meals.price}</b>.</p></>, <><p>Les équipes participantes peuvent bénéficier d’un <b>service de repas en option</b> à Ibaiondo, au prix de <b>{i.meals.price}</b>.</p></>)}<MealList text={i.meals.includes} />{i.meals.contact && <p>{i.meals.contact}</p>}</>}
     <h3>{t("Bar", "Taberna", "Buvette")}</h3><p>{i.bar}</p>{i.wc && <><h3>{t("Baños / WC", "Komunak / WC", "Toilettes")}</h3><p>{i.wc}</p></>}</> });
   return items;
 }
@@ -101,7 +114,7 @@ export function More({ ms, koResults, setKoResults, scores, setScores, changeTea
         {!installed && <button type="button" className="menu-item" onClick={() => setInstall(true)}><span className="menu-icon"><Icon name="install" /></span><span className="menu-text"><b>{t("Instalar la app", "Instalatu aplikazioa", "Installer l’application")}</b><small>{t("Añádela a tu pantalla de inicio", "Gehitu zure hasierako pantailara", "Ajoutez-la à votre écran d’accueil")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>}
         <button type="button" className="menu-item" onClick={changeTournament}><span className="menu-icon"><Icon name="list" /></span><span className="menu-text"><b>{t("Cambiar de torneo", "Aldatu txapelketa", "Changer de tournoi")}</b><small>{t("Volver a la lista de torneos", "Itzuli txapelketen zerrendara", "Revenir à la liste des tournois")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>
         <button type="button" className="menu-item" onClick={changeTeam}><span className="menu-icon"><Icon name="switch" /></span><span className="menu-text"><b>{t("Cambiar de equipo", "Aldatu taldea", "Changer d’équipe")}</b><small>{t("Seleccionar otro participante", "Aukeratu beste talde bat", "Choisir une autre équipe")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>
-        <button type="button" className="menu-item" onClick={() => setManager(true)}><span className="menu-icon"><Icon name="lock" /></span><span className="menu-text"><b>{t("Acceso responsables", "Arduradunen sarbidea", "Accès organisateurs")}</b><small>{t("Publicar y editar resultados", "Argitaratu eta editatu emaitzak", "Publier et modifier les scores")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>
+        <button type="button" className="menu-item" onClick={() => setManager(true)}><span className="menu-icon"><Icon name="lock" /></span><span className="menu-text"><b>{t("Acceso responsables", "Arduradunen sarbidea", "Accès organisateurs")}</b><small>{t("Publicación de Resultados", "Emaitzen argitalpena", "Publication des résultats")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>
       </div>
 
       <Feedback />

@@ -1239,7 +1239,8 @@ html[data-seen] .splash { display: none; }
 /* el comentario se despliega suavemente al puntuar (altura por filas de rejilla + fundido; sin movimiento con «reducir movimiento») */
 .fb-more { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .36s var(--ease), opacity .24s ease-out, visibility 0s .36s; }
 .fb-more.open { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
-.fb-more-in { min-height: 0; overflow: hidden; display: grid; gap: 12px; padding: 2px; margin: -2px; }
+/* Margen interior para que el halo del botón no quede recortado en un recuadro */
+.fb-more-in { min-height: 0; overflow: hidden; display: grid; gap: 12px; padding: 2px 14px 24px; margin: -2px -14px -24px; }
 .fb-thanks { animation: fb-in .3s var(--ease) both; }
 @keyframes fb-in { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .fb-more, .fb-more.open { transition: none; } .fb-thanks { animation: none; } }
@@ -1250,7 +1251,6 @@ html[data-seen] .splash { display: none; }
 .fb-note { font-size: .75rem; line-height: 1.5; color: var(--text-3); }
 .fb-thanks { font-size: .9375rem; font-weight: 600; line-height: 1.5; color: var(--text); }
 /* el desplegable de la valoración recorta lo que sobresale: el botón va sin sombra para no dejar un recuadro rojo */
-.fb-more-in .btn-primary { box-shadow: none; }
 
 /* Acceso responsables → estrella de opiniones y vista de valoraciones */
 .icon-btn.fb-open { color: var(--gold); }
@@ -1281,3 +1281,7 @@ html[data-seen] .splash { display: none; }
 .feedback.pop .fb-stars { margin-inline: auto; width: 100%; }
 .fb-later { justify-self: center; min-height: 44px; padding-inline: 16px; font-size: .875rem; font-weight: 700; color: var(--text-2); border-radius: 12px; }
 .fb-later:hover { color: var(--text); background: var(--surface-2); }
+
+.prose .meal-list, .meal-list { display: grid; gap: 6px; margin: 4px 0 0; padding-left: 22px; list-style: disc; }
+.meal-list li::marker { color: var(--accent); }
+.meal-lead { margin-bottom: 0; }
