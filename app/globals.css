@@ -1285,3 +1285,7 @@ html[data-seen] .splash { display: none; }
 .prose .meal-list, .meal-list { display: grid; gap: 6px; margin: 4px 0 0; padding-left: 22px; list-style: disc; }
 .meal-list li::marker { color: var(--accent); }
 .meal-lead { margin-bottom: 0; }
+
+/* «Desempates» junto al título: mismo color que «Clasificaciones» */
+.screen-title-row .link-btn { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--text); }
+.screen-title-row .link-btn .icon { color: var(--text); }
