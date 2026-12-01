@@ -1289,3 +1289,6 @@ html[data-seen] .splash { display: none; }
 /* «Desempates» junto al título: mismo color que «Clasificaciones» */
 .screen-title-row .link-btn { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--text); }
 .screen-title-row .link-btn .icon { color: var(--text); }
+
+/* Chip seleccionado del plano: contorno con el degradado de la app (modelo 4), sin relleno ni sombra */
+.v3-chip[aria-pressed="true"] { border: 1.5px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--grad) border-box; color: var(--text); box-shadow: none; }
