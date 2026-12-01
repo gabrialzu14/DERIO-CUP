@@ -45,7 +45,8 @@ for(const [name] of list){try{const T=`[${name}]`;const d=devices[name];if(!d){c
  // 4) dos dedos girando
  [cx,cy]=await C();await pinch(cdp,[cx,cy],60,60,0.9);await p.waitForTimeout(900);const h4=await hash(map);ok(h4!==h3,tag+' dos dedos giran');
  // 5) tocar un edificio del modelo (centro del campo)
- await map.scrollIntoViewIfNeeded();await p.locator('.v3-btn.top').evaluate(e=>e.click());await p.waitForTimeout(1200);
+ await map.scrollIntoViewIfNeeded();// sin botón «Vista general»: elegir una zona y volver a pulsarla devuelve el plano a la vista general
+ await p.locator('.v3-chip').nth(2).evaluate(e=>e.click());await p.waitForTimeout(3300);await p.locator('.v3-chip[aria-pressed=true]').evaluate(e=>e.click());await p.waitForTimeout(2000);
  const pb=await p.locator('.v3-mk.k-bar .pin').boundingBox();await touch(cdp,'touchStart',[[pb.x+pb.width/2,pb.y+pb.height/2]]);await touch(cdp,'touchEnd',[]);await p.waitForTimeout(500);
  const selNow=await p.locator('.v3-chip[aria-pressed=true]').count();ok(selNow===1,tag+' tocar el modelo selecciona una zona');
  // 6) fluidez: fotogramas durante un arrastre continuo

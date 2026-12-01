@@ -80,7 +80,6 @@ export function VenueMap3D({ fallback }: { fallback?: { src: string; alt: string
           </div>
         ))}
         <div ref={pop} className="v3-pop" hidden={!cur} aria-live="polite">{cur && <Card k={cur} name={name[cur]} phase={null} desc={desc[cur]} />}</div>
-        <button type="button" className="v3-btn top" onClick={() => api.current?.resetView()}>{t("Vista general", "Ikuspegi orokorra", "Vue d’ensemble")}</button>
         {full
           ? <button type="button" className="v3-btn close" aria-label={t("Salir de pantalla completa", "Irten pantaila osotik", "Quitter le plein écran")} onClick={() => setFull(false)}><Icon name="close" size={22} /></button>
           : <button type="button" className="v3-btn fs" aria-label={t("Pantalla completa", "Pantaila osoa", "Plein écran")} onClick={() => setFull(true)}><Icon name="expand" size={20} /></button>}
