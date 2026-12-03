@@ -1241,6 +1241,10 @@ html[data-seen] .splash { display: none; }
 .fb-stars button.on { color: var(--gold); }
 .fb-stars button:not(:disabled):active { transform: scale(.9); }
 .fb-stars button:disabled { cursor: default; }
+.fb-stars span { display: grid; place-items: center; }
+.fb-pop { animation: fb-pop .42s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes fb-pop { 0% { transform: scale(.6) rotate(-14deg); } 55% { transform: scale(1.25) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .fb-pop { animation: none; } }
 /* el comentario se despliega suavemente al puntuar (altura por filas de rejilla + fundido; sin movimiento con «reducir movimiento») */
 .fb-more { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .36s var(--ease), opacity .24s ease-out, visibility 0s .36s; }
 .fb-more.open { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition-delay: 0s; }
