@@ -45,7 +45,7 @@ export function Feedback({ popup = false, onClose }: { popup?: boolean; onClose?
       {!popup && <h3 id="fb-title">{t("Tu opinión nos importa", "Zure iritzia garrantzitsua da", "Votre avis compte pour nous")}</h3>}
       <div className="fb-stars" role="radiogroup" aria-label={t("Tu valoración", "Zure balorazioa", "Votre note")}>
         {[1, 2, 3, 4, 5].map(n => (
-          <button key={n} type="button" role="radio" aria-checked={shown === n} aria-label={labels[n - 1]} title={labels[n - 1]} disabled={sent !== null} className={n <= shown ? "on" : ""} onClick={() => setRating(n)}><span key={n <= rating ? "r" + rating : "o"} className={n <= rating ? "fb-pop" : undefined} style={{ animationDelay: (n - 1) * 45 + "ms" }}><Star on={n <= shown} /></span></button>
+          <button key={n} type="button" role="radio" aria-checked={shown === n} aria-label={labels[n - 1]} title={labels[n - 1]} disabled={sent !== null} className={n <= shown ? "on" : ""} onClick={() => setRating(n)}><span key={n <= rating ? "r" + rating : "o"} className={n <= rating ? (n === rating ? "fb-pop fb-lead" : "fb-pop") : undefined} style={{ animationDelay: [0, 40, 70, 90, 100][n - 1] + "ms" }}><Star on={n <= shown} /></span></button>
         ))}
       </div>
       <div className={"fb-more" + (open ? " open" : "")}>
