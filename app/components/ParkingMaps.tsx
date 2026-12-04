@@ -93,13 +93,13 @@ export function ParkingMaps() {
   return (
     <div className="pk-wrap">
       <figure className="pk-fig">
-        <figcaption><b>{t("Aparcamiento", "Aparkalekua", "Parking")}</b><span>{t("Junto al campo: en batería en el vial de acceso y en Camino Untzaga, al final del vial y en la campa.", "Zelaiaren ondoan: baterian, sarbide-bidean eta Untzaga bidean; sarbide-bidearen amaieran eta zelaigunean ere bai.", "À côté du stade : en bataille le long de la voie d’accès et du Camino Untzaga, au bout de la voie d’accès et dans le pré.")}</span></figcaption>
+        <figcaption><b>{t("Parking Ibaiondo", "Ibaiondoko aparkalekua", "Parking Ibaiondo")}</b><span>{t("Junto al campo: vial de acceso, Camino Untzaga y campa.", "Zelaiaren ondoan: sarbide-bidea, Untzaga bidea eta zelaigunea.", "À côté du stade : voie d’accès, Camino Untzaga et pré.")}</span></figcaption>
         <ParkingNear />
         <div className="pk-legend"><span><i className="sw hatch" />{t("Zona de aparcamiento", "Aparkatzeko gunea", "Zone de stationnement")}</span><span><i className="sw batt" />{t("Aparcamiento en batería", "Baterian aparkatzeko gunea", "Parking en bataille")}</span><span><i className="sw entry" />{t("Entrada al campo", "Zelairako sarrera", "Entrée du stade")}</span></div>
         {go("ibaiondo", t("Cómo llegar al campo", "Nola iritsi zelaira", "Itinéraire vers le stade"))}
       </figure>
       <figure className="pk-fig">
-        <figcaption><b>{t("Aparcamiento alternativo · Seminario", "Ordezko aparkalekua · Seminarioa", "Parking de délestage · Seminario")}</b><span>{t("Si el de junto al campo está lleno. Desde allí, unos 350 m a pie (≈ 5 min) por Camino Untzaga hasta la entrada.", "Zelaiaren ondokoa beteta badago. Handik, 350 m inguru oinez (≈ 5 min) Untzaga bidetik sarreraraino.", "Si le parking du stade est complet. De là, environ 350 m à pied (≈ 5 min) par le Camino Untzaga jusqu’à l’entrée.")}</span></figcaption>
+        <figcaption><b>{t("Parking Seminario", "Seminarioko aparkalekua", "Parking Seminario")}</b><span>{t("Parking adicional a 300 metros de Ibaiondo (5 minutos a pie).", "Aparkaleku gehigarria, Ibaiondotik 300 metrora (5 minutu oinez).", "Parking supplémentaire à 300 mètres d’Ibaiondo (5 minutes à pied).")}</span></figcaption>
         <ParkingAlt />
         <div className="pk-legend"><span><i className="sw alt" />{t("Aparcamiento del Seminario", "Seminarioko aparkalekua", "Parking du Seminario")}</span><span><i className="sw walk" />{t("Ruta a pie hasta la entrada", "Oinezko bidea sarreraraino", "Trajet à pied jusqu’à l’entrée")}</span></div>
         {go("seminario", t("Cómo llegar al Seminario", "Nola iritsi Seminariora", "Itinéraire vers le Seminario"))}
