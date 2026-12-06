@@ -9,6 +9,13 @@ export const feedbackKey = (tournamentId: string) => "derio-cup-feedback-" + tou
 /** ¿Este dispositivo ya valoró el torneo? */
 export function hasRated(tournamentId: string) { try { const v = Number(localStorage.getItem(feedbackKey(tournamentId))); return v >= 1 && v <= 5; } catch { return false; } }
 
+/** ¿Este dispositivo ya valoró algún torneo? (el aviso emergente sale una sola vez por dispositivo) */
+export function hasRatedAny() { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith("derio-cup-feedback-")) { const v = Number(localStorage.getItem(k)); if (v >= 1 && v <= 5) return true; } } } catch { /* sin almacenamiento */ } return false; }
+const ASK_KEY = "derio-cup-fb-ask";
+/** ¿Ya se mostró (y se cerró) el aviso emergente en este dispositivo? */
+export function askDismissed() { try { return localStorage.getItem(ASK_KEY) === "1"; } catch { return false; } }
+export function markAskDismissed() { try { localStorage.setItem(ASK_KEY, "1"); } catch { /* ignorar */ } }
+
 const Star = ({ on }: { on: boolean }) => (
   <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6Z" /></svg>
 );

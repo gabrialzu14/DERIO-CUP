@@ -10,7 +10,7 @@ import { Fases } from "./Fases";
 import { Team } from "./Team";
 import { More } from "./More";
 import { Dialog } from "./Dialog";
-import { Feedback, hasRated } from "./Feedback";
+import { Feedback, hasRatedAny, askDismissed, markAskDismissed } from "./Feedback";
 import { Welcome } from "./Welcome";
 import { startReveal } from "../lib/reveal";
 import { smooth } from "../lib/smooth";
@@ -123,19 +123,18 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
 
   const ms = useMemo(() => engine.matches.map(m => (scores[m.id] ? { ...m, hs: scores[m.id][0], as: scores[m.id][1] } : m)), [engine, scores]);
 
-  /* ---- torneo terminado (ya hay campeón de Oro y de Plata): se pide la opinión en una ventana, una vez por sesión y hasta que se valore.
+  /* ---- torneo terminado (ya hay campeón de Oro y de Plata): se pide la opinión en una ventana, una sola vez por dispositivo (si se cierra o se valora, no vuelve a salir).
          Sale al entrar si ya ha terminado y también en el momento en que termina; si hay otro diálogo abierto (p. ej. quien publica la final), espera a que se cierre. ---- */
   const tournamentOver = useMemo(() => (["Oro", "Plata"] as const).every(k => !!koWinner(engine.knockout(k, ms, koResults).find(g => g.round === "FINAL")!)), [engine, ms, koResults]);
   useEffect(() => {
     if (!netDone || !tournamentOver || selected === null || fairplay || askFeedback) return;
-    let skipped = false; try { skipped = sessionStorage.getItem("derio-cup-fb-ask:" + tn.id) === "1"; } catch { /* sin sessionStorage */ }
-    if (skipped || hasRated(tn.id)) return;
+    if (askDismissed() || hasRatedAny()) return;
     let id = 0;
-    const tryOpen = () => { if (document.querySelector("dialog[open]")) id = window.setTimeout(tryOpen, 4000); else setAskFeedback(true); };
+    const tryOpen = () => { if (document.querySelector("dialog[open]")) id = window.setTimeout(tryOpen, 4000); else { setAskFeedback(true); markAskDismissed(); } };
     id = window.setTimeout(tryOpen, 1100);
     return () => window.clearTimeout(id);
   }, [netDone, tournamentOver, selected, fairplay, askFeedback, tn.id]);
-  const closeFeedback = () => { setAskFeedback(false); try { sessionStorage.setItem("derio-cup-fb-ask:" + tn.id, "1"); } catch { /* ignorar */ } };
+  const closeFeedback = () => { setAskFeedback(false); markAskDismissed(); };
 
   /* ---- selección de equipo ---- */
   // Un registro por visitante y torneo: la afición de cada torneo se cuenta aparte.
