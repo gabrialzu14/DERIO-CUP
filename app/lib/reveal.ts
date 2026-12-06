@@ -6,6 +6,10 @@ const TARGETS = [
   ".match-row", ".ko-row", ".ko-wrap", ".bk-game", ".bk-games", ".slot-time", ".fans li", ".menu-card > *", ".more-brand", ".profile-hero", ".finals", ".v3",
 ].join(",");
 
+let instantUntil = 0;
+/** Al volver a una pantalla ya vista, sus recuadros aparecen tal cual, sin repetir la entrada (evita el parpadeo al cambiar de pestaña). */
+export function revealInstantly(ms = 400) { instantUntil = performance.now() + ms; }
+
 export function startReveal(root: HTMLElement): () => void {
   if (typeof window === "undefined" || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
   const queue = new Set<HTMLElement>();
@@ -23,6 +27,7 @@ export function startReveal(root: HTMLElement): () => void {
   }, { rootMargin: "0px 0px -4% 0px", threshold: 0.04 });
   const prep = (el: Element) => {
     if (!(el instanceof HTMLElement) || el.dataset.rv || el.closest("dialog, .tabbar, .app-header")) return;
+    if (performance.now() < instantUntil) { el.dataset.rv = "done"; return; }
     el.dataset.rv = "1"; io.observe(el);
   };
   const scan = (n: ParentNode) => { if (n instanceof Element && n.matches(TARGETS)) prep(n); n.querySelectorAll?.(TARGETS).forEach(prep); };

@@ -790,9 +790,9 @@ button, a, [role="button"], [role="tab"], summary { touch-action: manipulation; 
 /* ---------- Transiciones suaves entre pantallas ---------- */
 ::view-transition-group(root) { animation-duration: .5s; animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
 ::view-transition-old(root) { animation: vt-out .32s cubic-bezier(.4, 0, 1, 1) both; }
-::view-transition-new(root) { animation: vt-in .5s cubic-bezier(.23, 1, .32, 1) .06s both; }
+::view-transition-new(root) { animation: vt-in .4s cubic-bezier(.23, 1, .32, 1) both; }
 @keyframes vt-out { to { opacity: 0; transform: scale(.985); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(10px) scale(.99); } }
+@keyframes vt-in { from { opacity: .3; transform: translateY(8px) scale(.99); } }
 /* Los elementos de cada pantalla entran escalonados */
 @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .onb-body > *, .landing-head > *, .landing-list > *, .sponsors > *, .welcome-head > *, .welcome > section { animation: rise .6s cubic-bezier(.23, 1, .32, 1) both; }
@@ -1270,6 +1270,9 @@ html[data-seen] .splash { display: none; }
 /* Acceso responsables → estrella de opiniones y vista de valoraciones */
 .icon-btn.fb-open { color: var(--gold); }
 .icon-btn.fb-open.is-on { background: var(--gold-soft); }
+.icon-btn.fb-open { position: relative; }
+.icon-btn.fb-open.has-reviews .icon { fill: var(--gold); }
+.fb-count { position: absolute; top: 4px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--gold); color: #1a1300; font-size: .625rem; font-weight: 800; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--surface, var(--bg)); }
 .fa { display: grid; gap: 14px; }
 .fa h3 { font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-top: 6px; }
 .fa-empty { padding: 24px 0; text-align: center; font-size: .9375rem; color: var(--text-2); }

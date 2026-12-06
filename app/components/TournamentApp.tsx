@@ -12,7 +12,7 @@ import { More } from "./More";
 import { Dialog } from "./Dialog";
 import { Feedback, hasRatedAny, askDismissed, markAskDismissed } from "./Feedback";
 import { Welcome } from "./Welcome";
-import { startReveal } from "../lib/reveal";
+import { revealInstantly, startReveal } from "../lib/reveal";
 import { smooth } from "../lib/smooth";
 import { scrollToTop } from "../lib/scroll";
 import { useLang, pick as byLang } from "../lib/i18n";
@@ -153,6 +153,9 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
   const changeTeam = () => { store.del(teamKey); setSelected(null); };
   const exit = () => { history.replaceState(null, "", window.location.pathname); onExit(); };
 
+  // Pantallas ya vistas: se corre antes de que el observador de cambios marque los recuadros nuevos.
+  const visited = useRef(new Set<string>());
+  useLayoutEffect(() => { const key = tab + "|" + (viewTeam ?? ""); if (visited.current.has(key)) revealInstantly(); visited.current.add(key); }, [tab, viewTeam]);
   useLayoutEffect(() => { const m = mainRef.current; return m ? startReveal(m) : undefined; }, [selected]); // antes del primer pintado: los recuadros nacen ocultos y no hay destello
   useSlider(tabsRef, "[aria-current=page]", tab + "|" + viewTeam + "|" + selected);
   const validTeam = selected === "neutral" || (!!selected && tn.teams.some(t => t.id === selected));
