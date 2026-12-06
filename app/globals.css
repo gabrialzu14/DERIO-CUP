@@ -1344,3 +1344,9 @@ html[data-seen] .splash { display: none; }
 .bkv-champ .crest { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
 .bkv-champ b { font-size: 1.5rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
 .bkv-champ small { font-size: .6875rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+
+/* Edición rápida (solo responsables con código): el centro del partido es un botón */
+.day-block + .day-block { margin-top: 22px; }
+.day-title { font-size: .8125rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 4px 0 10px; }
+.date-tile.multi b { font-size: 1.0625rem; letter-spacing: -.02em; white-space: nowrap; }
+.icon-btn.edit-btn { color: var(--text); }

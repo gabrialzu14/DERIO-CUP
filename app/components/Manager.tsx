@@ -10,7 +10,7 @@ import { useEngine } from "../lib/engine";
 import { SB_KEY, SB_URL, byTime, validKO, type KOGame, type Match, type ResultRow } from "../lib/tournament";
 
 // El acceso real lo valida la función de Supabase; este código solo evita pulsaciones accidentales.
-const ACCESS = "1802", AUTH_KEY = "derio-cup-manager-auth-v2";
+export const ACCESS = "1802", AUTH_KEY = "derio-cup-manager-auth-v2", MANAGER_ACCESS_EVENT = "derio-cup-manager-access";
 type Scores = Record<string, [number, number]>;
 type Results = Record<string, ResultRow>;
 type Payload = { match_id: string; home_score: number; away_score: number; home_penalties?: number | null; away_penalties?: number | null; home_team: string | null; away_team: string | null; phase: string; round: string };
@@ -81,7 +81,7 @@ export function Manager({ ms, koResults, setKoResults, scores, setScores, onClos
     <Dialog title={!ok ? t("Acceso responsables", "Arduradunen sarbidea", "Accès organisateurs") : opinions ? t("Opiniones del torneo", "Txapelketaren iritziak", "Avis sur le tournoi") : t("Gestión de resultados", "Emaitzen kudeaketa", "Gestion des scores")} onClose={onClose} wide
       action={ok ? <button type="button" className={"icon-btn fb-open" + (opinions ? " is-on" : "") + (reviews ? " has-reviews" : "")} aria-pressed={opinions} aria-label={opinions ? t("Volver a los resultados", "Itzuli emaitzetara", "Retour aux scores") : t("Ver opiniones del torneo", "Ikusi txapelketaren iritziak", "Voir les avis sur le tournoi") + (reviews ? ` (${reviews})` : "")} title={opinions ? t("Volver a los resultados", "Itzuli emaitzetara", "Retour aux scores") : t("Ver opiniones del torneo", "Ikusi txapelketaren iritziak", "Voir les avis sur le tournoi")} onClick={() => setOpinions(o => !o)}><Icon name="star" />{reviews > 0 && <span className="fb-count" aria-hidden="true">{reviews > 99 ? "99+" : reviews}</span>}</button> : undefined}>
       {!ok ? (
-        <form className="manager-login" onSubmit={e => { e.preventDefault(); if (code === ACCESS) { try { localStorage.setItem(AUTH_KEY, ACCESS); } catch {} setOk(true); setErr(""); } else setErr(t("Código incorrecto", "Kode okerra", "Code incorrect")); }}>
+        <form className="manager-login" onSubmit={e => { e.preventDefault(); if (code === ACCESS) { try { localStorage.setItem(AUTH_KEY, ACCESS); } catch {} window.dispatchEvent(new Event(MANAGER_ACCESS_EVENT)); setOk(true); setErr(""); } else setErr(t("Código incorrecto", "Kode okerra", "Code incorrect")); }}>
           <p>{t("Introduce el código de acceso para gestionar los resultados del torneo.", "Sartu sarbide-kodea txapelketaren emaitzak kudeatzeko.", "Saisissez le code d’accès pour gérer les scores du tournoi.")}</p>
           <label className="field"><span>{t("Código de acceso", "Sarbide-kodea", "Code d’accès")}</span>
             <input type="password" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={code} aria-invalid={!!err} aria-describedby={err ? "mgr-err" : undefined} onChange={e => setCode(e.currentTarget.value.replace(/\D/g, "").slice(0, 4))} />

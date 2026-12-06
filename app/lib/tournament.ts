@@ -3,14 +3,14 @@
 
 export type G = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
 export type Team = { id: string; name: string; group: G; /** Nombre del club para buscar su escudo y color (si difiere de `name`). */ crest?: string; /** Nombre largo al elegir equipo. */ pick?: string };
-export type Match = { id: string; group: G; home: string; away: string; time: string; field: 1 | 2; hs: number | null; as: number | null };
+export type Match = { id: string; /** Día en que se juega (siempre informado por el motor). */ date?: string; group: G; home: string; away: string; time: string; field: 1 | 2; hs: number | null; as: number | null };
 export type ResultRow = { match_id: string; home_score: number; away_score: number; home_penalties: number | null; away_penalties: number | null; home_team?: string | null; away_team?: string | null; phase?: string | null; round?: string | null; updated_at?: string | null };
 export type KOKind = "Oro" | "Plata";
 export type KOGame = { id: string; kind: KOKind; round: "CF" | "SF" | "FINAL"; code: string; time: string; field: 1 | 2; home: string | null; away: string | null; homeLabel: string; awayLabel: string; result?: ResultRow };
 export type Row = { id: string; pj: number; pg: number; pe: number; pp: number; gf: number; gc: number; dg: number; pts: number };
 export type MatchState = "final" | "live" | "awaiting" | "pending";
 
-export type GroupMatchDef = { time: string; field: 1 | 2; group: G; home: string; away: string };
+export type GroupMatchDef = { /** Día (YYYY-MM-DD) si no es el de `Tournament.date`. */ date?: string; time: string; field: 1 | 2; group: G; home: string; away: string };
 
 export type InfoSpec = {
   intro: string;
@@ -39,6 +39,8 @@ export type Tournament = {
   season: string;
   /** Fecha del torneo (YYYY-MM-DD, hora de Madrid). Pasado ese día se oculta de la lista. */
   date: string;
+  /** Torneos de varios días: todas las fechas, en orden (la primera es `date`). */
+  dates?: string[];
   venue: string;
   /** Nombre de la sede en euskera y en francés. */
   venueEu?: string;
@@ -69,7 +71,7 @@ export const roundsOf = (t: Pick<Tournament, "ko">): ("CF" | "SF" | "FINAL")[] =
 export const ROUND_LABEL = { CF: "Cuartos de final", SF: "Semifinales", FINAL: "Final" } as const;
 export const BRAND = "Derio Cup";
 
-export const byTime = (a: { time: string }, b: { time: string }) => a.time.localeCompare(b.time);
+export const byTime = (a: { time: string; date?: string }, b: { time: string; date?: string }) => (a.date ?? "").localeCompare(b.date ?? "") || a.time.localeCompare(b.time);
 export const validKO = (g: KOGame) => !!(g.result && g.home && g.away && g.result.home_team === g.home && g.result.away_team === g.away);
 export function koWinner(g: KOGame) {
   if (!validKO(g)) return null;
@@ -95,8 +97,27 @@ export const dateParts = (iso: string, locale = "es-ES") => {
   if (fr) { const n = d.getDate() === 1 ? "1er" : String(d.getDate()); return { day: String(d.getDate()), monthShort: f({ month: "short" }).replace(".", ""), label: `${n}\u00a0${month}`, tag: `${n}\u00a0${month}`, short: `${n}\u00a0${f({ month: "short" })}`, long: cap(f({ weekday: "long" })) + " " + n + "\u00a0" + month, monthYear: cap(f({ month: "long", year: "numeric" })) }; }
   return { day: String(d.getDate()), monthShort: eu ? EU_MONTHS[d.getMonth()].slice(0, 3) : f({ month: "short" }).replace(".", ""), label: eu ? `${month}ren ${d.getDate()}a` : `${d.getDate()} de ${month}`, tag: eu ? `${cap(month)}ren ${d.getDate()}a` : `${d.getDate()} de ${cap(month)}`, short: eu ? `${EU_MONTHS[d.getMonth()].slice(0, 3)}. ${d.getDate()}` : `${d.getDate()} ${f({ month: "short" }).replace(".", "")}`, long: eu ? `${cap(month)}ren ${d.getDate()}a, ${EU_DAYS[d.getDay()]}` : cap(f({ weekday: "long", day: "numeric", month: "long" }).replace(",", "")), monthYear: cap(f({ month: "long", year: "numeric" })) };
 };
+/** Todos los días del torneo, en orden. */
+export const daysOf = (t: Pick<Tournament, "date" | "dates">) => t.dates ?? [t.date];
+/** Une varias fechas: «21 y 22 de Diciembre» (cada idioma con su conjunción). */
+const joinDays = (parts: { day: string; label: string }[], locale: string, key: "label" | "tag" | "long" = "label") => {
+  const ps = parts as unknown as Record<string, string>[], last = ps[ps.length - 1][key];
+  if (ps.length === 1) return last;
+  const and = locale.startsWith("eu") ? " eta " : locale.startsWith("fr") ? " et " : " y ";
+  return locale.startsWith("eu") ? ps.map(p => p[key]).join(and) : ps.slice(0, -1).map(p => p.day).join(", ") + and + last;
+};
+/** «21 y 22 de Diciembre» (o la fecha única). */
+export const datesLabel = (t: Pick<Tournament, "date" | "dates">, locale = "es-ES") => joinDays(daysOf(t).map(d => dateParts(d, locale)), locale, "label");
+/** Fecha larga para la lista de partidos. */
+export const datesLong = (t: Pick<Tournament, "date" | "dates">, locale = "es-ES") => joinDays(daysOf(t).map(d => dateParts(d, locale)), locale, "long");
 /** Etiqueta de cabecera: «2015 • 8 de Diciembre». */
-export const tournamentTag = (t: Pick<Tournament, "category" | "date">, locale = "es-ES") => `${t.category} • ${dateParts(t.date, locale).tag}`;
+export const tournamentTag = (t: Pick<Tournament, "category" | "date" | "dates">, locale = "es-ES") => {
+  const ds = daysOf(t).map(d => dateParts(d, locale));
+  // Varios días: mes abreviado («21 y 22 dic») para que quepa en la cabecera junto a los botones.
+  return `${t.category} • ${ds.length > 1 ? joinDays(ds.map(p => ({ day: p.day, label: `${p.day} ${p.monthShort}` })), locale, "label") : ds[0].tag}`;
+};
+/** Día corto de un partido: «21 dic». */
+export const dayShort = (iso: string, locale = "es-ES") => { const p = dateParts(iso, locale); return `${p.day} ${p.monthShort}`; };
 export function daysUntil(iso: string) {
   const a = at(madridNow().date).getTime(), b = at(iso).getTime();
   return Math.round((b - a) / 86400000);
@@ -104,7 +125,7 @@ export function daysUntil(iso: string) {
 /** Textos informativos y sede en el idioma elegido (con el castellano como respaldo). */
 export const infoFor = (t: Pick<Tournament, "info" | "infoEu" | "infoFr">, lang: string): InfoSpec => (lang === "eu" && t.infoEu) || (lang === "fr" && t.infoFr) || t.info;
 export const venueFor = (t: Pick<Tournament, "venue" | "venueEu" | "venueFr">, lang: string) => (lang === "eu" && t.venueEu) || (lang === "fr" && t.venueFr) || t.venue;
-export const isUpcoming = (t: Pick<Tournament, "date">) => t.date >= madridNow().date;
+export const isUpcoming = (t: Pick<Tournament, "date" | "dates">) => daysOf(t).at(-1)! >= madridNow().date;
 
 /* ---------- Supabase (lectura pública con clave publishable) ---------- */
 export const SB_URL = "https://qxhphzesbxlojcqjmswm.supabase.co";

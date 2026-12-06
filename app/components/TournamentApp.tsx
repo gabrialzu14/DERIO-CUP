@@ -9,6 +9,7 @@ import { Clasificacion } from "./Clasificacion";
 import { Fases } from "./Fases";
 import { Team } from "./Team";
 import { More } from "./More";
+import { Manager, ACCESS, AUTH_KEY, MANAGER_ACCESS_EVENT } from "./Manager";
 import { Dialog } from "./Dialog";
 import { Feedback, hasRatedAny, askDismissed, markAskDismissed } from "./Feedback";
 import { Welcome } from "./Welcome";
@@ -17,7 +18,7 @@ import { smooth } from "../lib/smooth";
 import { scrollToTop } from "../lib/scroll";
 import { useLang, pick as byLang } from "../lib/i18n";
 import { EngineContext, OpenTeamContext, makeEngine } from "../lib/engine";
-import { BRAND, SB_URL, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
+import { BRAND, SB_URL, daysOf, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
 import type { useTheme } from "../lib/useTheme";
 
 export type TabId = "inicio" | "partidos" | "clasificacion" | "fases" | "mas" | "equipo";
@@ -110,16 +111,24 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
       setFanCounts(z);
     } catch {}
   }, [engine]);
+  // Lápiz de la cabecera: solo para quien ha canjeado el código de responsable.
+  const [isManager, setIsManager] = useState(false), [managerOpen, setManagerOpen] = useState(false);
+  useEffect(() => {
+    const read = () => { try { setIsManager(localStorage.getItem(AUTH_KEY) === ACCESS); } catch { setIsManager(false); } };
+    read(); window.addEventListener("storage", read); window.addEventListener(MANAGER_ACCESS_EVENT, read);
+    return () => { window.removeEventListener("storage", read); window.removeEventListener(MANAGER_ACCESS_EVENT, read); };
+  }, []);
   useEffect(() => {
     load(); loadFans();
     // Refresco automático solo el día del torneo (hora de Madrid): cada minuto con la app a la vista y al volver a ella.
     // El resto de días se carga al abrir y con el botón de actualizar.
-    const live = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()) === tn.date;
-    const timer = setInterval(() => { if (live() && document.visibilityState === "visible") { load(); loadFans(); } }, 60000);
-    const onVisible = () => { if (live() && document.visibilityState === "visible") load(); };
+    const live = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+    const days = daysOf(tn); const isDay = () => days.includes(live());
+    const timer = setInterval(() => { if (isDay() && document.visibilityState === "visible") { load(); loadFans(); } }, 60000);
+    const onVisible = () => { if (isDay() && document.visibilityState === "visible") load(); };
     window.addEventListener("online", onVisible); document.addEventListener("visibilitychange", onVisible);
     return () => { clearInterval(timer); window.removeEventListener("online", onVisible); document.removeEventListener("visibilitychange", onVisible); };
-  }, [load, loadFans, tn.date]);
+  }, [load, loadFans, tn]);
 
   const ms = useMemo(() => engine.matches.map(m => (scores[m.id] ? { ...m, hs: scores[m.id][0], as: scores[m.id][1] } : m)), [engine, scores]);
 
@@ -175,12 +184,15 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
               <span><BrandName as="b" /><small>{tournamentTag(tn, locale)}</small></span>
             </button>
             <div className="header-actions">
+              {isManager && <button type="button" className="icon-btn edit-btn" aria-label={t("Gestión de resultados", "Emaitzen kudeaketa", "Gestion des scores")} onClick={() => setManagerOpen(true)}><Icon name="pencil" size={20} /></button>}
+              {mine === "neutral" && isManager && <span className="icon-btn" aria-hidden="true" />}
               {mine !== "neutral" && <button type="button" className="icon-btn avatar" aria-label={t("Mi equipo: ", "Nire taldea: ", "Mon équipe : ") + engine.T(mine).name} onClick={() => go("equipo", { team: mine })}><Crest id={mine} size={26} /></button>}
               <button type="button" className={"icon-btn" + (syncing ? " is-spinning" : "")} aria-label={t("Actualizar resultados", "Eguneratu emaitzak", "Actualiser les scores")} onClick={() => load(true)}><Icon name="refresh" size={20} /></button>
               <button type="button" className="icon-btn" aria-label={resolved === "dark" ? t("Cambiar a modo claro", "Aldatu modu argira", "Passer en mode clair") : t("Cambiar a modo oscuro", "Aldatu modu ilunera", "Passer en mode sombre")} onClick={toggle}><Icon name={resolved === "dark" ? "sun" : "moon"} size={20} /></button>
             </div>
           </div>
         </header>
+        {isManager && managerOpen && <Manager ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} onClose={() => setManagerOpen(false)} />}
 
         {offline && <div className="banner" role="status"><Icon name="wifi" size={18} /><span>{t("Sin conexión. Mostrando los últimos datos guardados.", "Ez dago konexiorik. Gordetako azken datuak ikusten ari zara.", "Hors connexion. Affichage des dernières données enregistrées.")}</span><button type="button" onClick={() => load(true)}>{t("Reintentar", "Saiatu berriro", "Réessayer")}</button></div>}
 

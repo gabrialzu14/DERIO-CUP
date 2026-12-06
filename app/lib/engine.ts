@@ -11,7 +11,7 @@ export function makeEngine(tn: Tournament) {
   /** Empate total: se mantiene el orden del dossier (antes de jugar, la clasificación sigue el orden de la lista). */
   const order = (id: string) => tn.teams.findIndex(t => t.id === id);
   const teamIds = (g: G) => tn.teams.filter(t => t.group === g).map(t => t.id);
-  const matches: Match[] = tn.schedule.map(m => ({ ...m, id: tn.idPrefix + "grupo-" + m.group + "-" + m.time.replace(":", "") + "-c" + m.field, hs: null, as: null }));
+  const matches: Match[] = tn.schedule.map(m => ({ ...m, date: m.date ?? tn.date, id: tn.idPrefix + "grupo-" + m.group + "-" + m.time.replace(":", "") + "-c" + m.field, hs: null, as: null }));
 
   /** ¿Este id de resultado pertenece a este torneo? (la edición original no lleva prefijo) */
   const owns = (id: string) => (tn.idPrefix ? id.startsWith(tn.idPrefix) : /^(grupo|oro|plata)-/.test(id));
@@ -60,10 +60,12 @@ export function makeEngine(tn: Tournament) {
     return null;
   }
 
-  function matchState(time: string, done: boolean): MatchState {
+  function matchState(time: string, done: boolean, date?: string): MatchState {
     if (done) return "final";
     const n = madridNow();
-    if (n.date !== tn.date) return "pending";
+    const day = date ?? tn.date;
+    if (n.date < day) return "pending";
+    if (n.date > day) return "awaiting";
     const t = minutes(time);
     return n.mins >= t && n.mins < t + tn.matchMinutes ? "live" : n.mins >= t + tn.matchMinutes ? "awaiting" : "pending";
   }

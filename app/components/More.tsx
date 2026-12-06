@@ -14,7 +14,7 @@ import { Feedback } from "./Feedback";
 import { pick, useLang, type Lang } from "../lib/i18n";
 import { isInstalled } from "../lib/platform";
 import { useEngine } from "../lib/engine";
-import { BRAND, dateParts, infoFor, venueFor, type InfoSpec, type Match, type ResultRow, type Tournament } from "../lib/tournament";
+import { BRAND, datesLabel, infoFor, venueFor, type InfoSpec, type Match, type ResultRow, type Tournament } from "../lib/tournament";
 import type { ThemePref } from "../lib/theme";
 import type { Dispatch, SetStateAction } from "react";
 
@@ -34,7 +34,7 @@ function MealList({ text }: { text: string }) {
 
 function buildInfo(tn: Tournament, lang: Lang, locale: string): InfoItem[] {
   const eu = lang === "eu", t = <T,>(es: T, e: T, fr?: T) => pick(lang, es, e, fr === undefined ? es : fr);
-  const i: InfoSpec = infoFor(tn, lang), dp = dateParts(tn.date, locale), items: InfoItem[] = [];
+  const i: InfoSpec = infoFor(tn, lang), dp = { label: datesLabel(tn, locale) }, items: InfoItem[] = [];
   const kind = (es: string, e: string, fr?: string) => t(es, e, fr);
   items.push({ key: "info", icon: "info", title: kind("Información del torneo", "Txapelketaren informazioa", "Présentation du tournoi"), sub: dp.label + " · " + tn.category, body: <>
     <p className="strip">{tn.category} · {dp.label}</p>

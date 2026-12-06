@@ -98,7 +98,7 @@ export function PhaseNote({ kind }: { kind: "Oro" | "Plata" }) {
 /** Aviso cuando el torneo aún no tiene fases finales definidas (`ko` sin rellenar en editions.ts). */
 export function FinalsTbd() {
   const { t } = useLang();
-  return <EmptyState icon="trophy" title={t("Fases finales por determinar", "Azken faseak zehazteke daude", "Phases finales à déterminer")} text={t("Se publicarán aquí cuando termine la fase de grupos.", "Multzo-fasea amaitzean hemen argitaratuko dira.", "Elles seront publiées ici à la fin de la phase de groupes.")} />;
+  return <EmptyState icon="trophy" title={t("Fases finales por determinar", "Azken faseak zehazteke daude", "Phases finales à déterminer")} text={t("Se publicarán aquí cuando finalice la fase de grupos.", "Multzo-fasea amaitzean hemen argitaratuko dira.", "Elles seront publiées ici à la fin de la phase de groupes.")} />;
 }
 
 export function EmptyState({ icon, title, text }: { icon: IconName; title: string; text?: string }) {
@@ -119,7 +119,7 @@ export function LiveBadge() {
 /** showGroup: «Grupo X» en una fila debajo · groupAbove: «Grupo X» encima de la hora, en la columna central. */
 export function MatchRow({ m, showGroup = false, groupAbove = false }: { m: Match; showGroup?: boolean; groupAbove?: boolean }) {
   const { T, matchState } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
-  const st = matchState(m.time, m.hs !== null);
+  const st = matchState(m.time, m.hs !== null, m.date);
   const home = T(m.home).name, away = T(m.away).name;
   const label = st === "final" ? `${home} ${m.hs}, ${away} ${m.as}. ${t("Final", "Amaituta", "Terminé")}` : `${home} ${t("contra", "eta", "contre")} ${away}, ${m.time}, ${fieldName(m.field, lang)}`;
   return (

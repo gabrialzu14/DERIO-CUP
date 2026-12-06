@@ -5,7 +5,7 @@ import { LangToggle } from "./LanguageScreen";
 import { Icon } from "./icons";
 import { SPONSORS, sponsorAsset } from "../lib/sponsors";
 import { pick, useLang, type Lang } from "../lib/i18n";
-import { BRAND, dateParts, daysUntil, tournamentTag, type Tournament } from "../lib/tournament";
+import { BRAND, dateParts, daysOf, daysUntil, madridNow, tournamentTag, type Tournament } from "../lib/tournament";
 
 const when = (iso: string, lang: Lang) => { const d = daysUntil(iso); return pick(lang, d <= 0 ? "Hoy" : d === 1 ? "Mañana" : `En ${d} días`, d <= 0 ? "Gaur" : d === 1 ? "Bihar" : `${d} egun barru`, d <= 0 ? "Aujourd'hui" : d === 1 ? "Demain" : `Dans ${d} jours`); };
 
@@ -27,13 +27,13 @@ export function Landing({ tournaments, onSelect, themeButton }: { tournaments: T
           <div className="empty"><Icon name="calendar" size={28} /><b>{tr("No hay torneos próximos", "Oraingoz ez dago txapelketarik", "Aucun tournoi à venir")}</b><p>{tr("Cuando se publique el siguiente aparecerá aquí.", "Hurrengoa argitaratzen denean hemen agertuko da.", "Le prochain apparaîtra ici dès sa publication.")}</p></div>
         )}
         {tournaments.map(t => {
-          const p = dateParts(t.date, locale);
+          const ds = daysOf(t), p = dateParts(ds[0], locale), next = ds.find(d => d >= madridNow().date) ?? ds[0];
           return (
             <button key={t.id} type="button" className="tourney-card" onClick={() => onSelect(t.id)} aria-label={`${BRAND} ${tournamentTag(t, locale)}`}>
-              <span className={"date-tile" + (lang === "eu" ? " month-first" : "")}><b>{p.day}</b><small>{p.monthShort}</small></span>
+              <span className={"date-tile" + (ds.length > 1 ? " multi" : "") + (lang === "eu" ? " month-first" : "")}><b>{ds.length > 1 ? ds.map(d => dateParts(d, locale).day).join("·") : p.day}</b><small>{p.monthShort}</small></span>
               <span className="tourney-text">
                 <b>{t.category}</b>
-                <span className="when-pill"><i aria-hidden="true" />{when(t.date, lang)}</span>
+                <span className="when-pill"><i aria-hidden="true" />{when(next, lang)}</span>
               </span>
               <Icon name="chevron" size={20} className="icon" />
             </button>
