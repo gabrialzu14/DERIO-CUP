@@ -1,7 +1,7 @@
 /* Tipos y utilidades comunes a todos los torneos.
    Los datos de cada edición viven en editions.tsx; la lógica de cálculo, en engine.ts. */
 
-export type G = "A" | "B" | "C" | "D";
+export type G = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
 export type Team = { id: string; name: string; group: G; /** Nombre del club para buscar su escudo y color (si difiere de `name`). */ crest?: string; /** Nombre largo al elegir equipo. */ pick?: string };
 export type Match = { id: string; group: G; home: string; away: string; time: string; field: 1 | 2; hs: number | null; as: number | null };
 export type ResultRow = { match_id: string; home_score: number; away_score: number; home_penalties: number | null; away_penalties: number | null; home_team?: string | null; away_team?: string | null; phase?: string | null; round?: string | null; updated_at?: string | null };
@@ -51,8 +51,9 @@ export type Tournament = {
   idPrefix: string;
   teams: Team[];
   schedule: GroupMatchDef[];
-  /** Horas de las fases finales. Sin `cf` (torneos de 8 equipos) se empieza en semifinales. */
-  ko: { cf?: string[]; sf: string[]; final: string };
+  /** Horas de las fases finales. Sin `cf` (torneos de 8 equipos) se empieza en semifinales.
+      Sin `ko` (fases finales aún por determinar) la app muestra el aviso «Fases finales por determinar». */
+  ko?: { cf?: string[]; sf: string[]; final: string };
   info: InfoSpec;
   /** Versión en euskera de los textos informativos. */
   infoEu?: InfoSpec;
@@ -60,11 +61,11 @@ export type Tournament = {
   infoFr?: InfoSpec;
 };
 
-export const GROUPS: G[] = ["A", "B", "C", "D"];
+export const GROUPS: G[] = ["A", "B", "C", "D", "E", "F", "G", "H"];
 /** Grupos que realmente tiene un torneo (los de 8 equipos solo tienen A y B). */
 export const groupsOf = (t: Pick<Tournament, "teams">): G[] => GROUPS.filter(g => t.teams.some(x => x.group === g));
 /** Rondas de las fases finales de un torneo, en orden. */
-export const roundsOf = (t: Pick<Tournament, "ko">): ("CF" | "SF" | "FINAL")[] => (t.ko.cf ? ["CF", "SF", "FINAL"] : ["SF", "FINAL"]);
+export const roundsOf = (t: Pick<Tournament, "ko">): ("CF" | "SF" | "FINAL")[] => (!t.ko ? [] : t.ko.cf ? ["CF", "SF", "FINAL"] : ["SF", "FINAL"]);
 export const ROUND_LABEL = { CF: "Cuartos de final", SF: "Semifinales", FINAL: "Final" } as const;
 export const BRAND = "Derio Cup";
 

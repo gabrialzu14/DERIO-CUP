@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from "react";
 import { Icon } from "./icons";
 import { clubTone } from "../lib/crests";
-import { BrandName, Crest, CupMark, KOGameRow, PhaseNote, TeamLink, LiveBadge, MatchRow, SectionHead, TabPanel, Tabs } from "./ui";
+import { BrandName, Crest, CupMark, FinalsTbd, KOGameRow, PhaseNote, TeamLink, LiveBadge, MatchRow, SectionHead, TabPanel, Tabs } from "./ui";
 import { Bracket } from "./Fases";
 import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
@@ -19,8 +19,8 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
   const oro = knockout("Oro", ms, koResults), plata = knockout("Plata", ms, koResults);
   const live = ms.filter(m => matchState(m.time, m.hs !== null) === "live");
   const pending = ms.filter(m => m.hs === null).sort(byTime);
-  const oroFinal = oro.find(g => g.round === "FINAL")!, plataFinal = plata.find(g => g.round === "FINAL")!;
-  const finished = !!koWinner(oroFinal) && !!koWinner(plataFinal);
+  const hasKO = !!tn.ko, oroFinal = oro.find(g => g.round === "FINAL"), plataFinal = plata.find(g => g.round === "FINAL");
+  const finished = !!oroFinal && !!plataFinal && !!koWinner(oroFinal) && !!koWinner(plataFinal);
   const nextKO = [...oro, ...plata].filter(g => g.home && g.away && !validKO(g)).sort(byTime)[0];
   // Eliminatorias que se están jugando ahora (también cuentan como «En juego»).
   const koLive = [...oro, ...plata].filter(g => g.home && g.away && !validKO(g) && matchState(g.time, false) === "live");
@@ -37,11 +37,11 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
 
   return (
     <div className="screen home">
-      {finished ? <Podium oro={oroFinal} plata={plataFinal} /> : <MatchHero games={heroGames} kind={live.length || koLive.length ? "live" : "next"} loaded={loaded} />}
+      {finished ? <Podium oro={oroFinal!} plata={plataFinal!} /> : <MatchHero games={heroGames} kind={live.length || koLive.length ? "live" : "next"} loaded={loaded} />}
 
       {!neutral && <TeamCard id={selected} ms={ms} koResults={koResults} onOpen={() => go("equipo", { team: selected })} />}
 
-      {groupsDone ? <section aria-labelledby="home-ko">
+      {hasKO && groupsDone ? <section aria-labelledby="home-ko">
         <SectionHead title={t("Fases finales", "Azken faseak", "Phases finales")} cup />
         <h2 id="home-ko" className="sr-only">{t("Fases finales", "Azken faseak", "Phases finales")}</h2>
         <Tabs label={t("Fase final", "Azken fasea", "Phase finale")} idPrefix="home-ko" value={koPhase} onChange={setKoPick} items={[
@@ -54,11 +54,11 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
       </section> : <section aria-labelledby="home-phases">
         <SectionHead title={t("Torneo", "Txapelketa", "Tournoi")} cup />
         <h2 id="home-phases" className="sr-only">{t("Fases del torneo", "Txapelketaren faseak", "Phases du tournoi")}</h2>
-        <Tabs label={t("Fase del torneo", "Txapelketaren fasea", "Phase du tournoi")} idPrefix="home-phase" value={phase} onChange={setPhase} items={[
+        {hasKO && <Tabs label={t("Fase del torneo", "Txapelketaren fasea", "Phase du tournoi")} idPrefix="home-phase" value={phase} onChange={setPhase} items={[
           { key: "grupos", label: t("Grupos", "Multzoak", "Groupes") }, { key: "oro", label: <><i className="dot gold" aria-hidden="true" />{t("Oro", "Urrea", "Or")}</> }, { key: "plata", label: <><i className="dot silver" aria-hidden="true" />{t("Plata", "Zilarra", "Argent")}</> },
-        ]} />
-        <TabPanel idPrefix="home-phase" tab={phase}>
-          {phase === "grupos" ? <>
+        ]} />}
+        <TabPanel idPrefix="home-phase" tab={hasKO ? phase : "grupos"}>
+          {!hasKO || phase === "grupos" ? <>
             <div className="progress-row"><div className="progress" role="progressbar" aria-label={t("Partidos de grupos jugados", "Jokatutako multzo-partidak", "Matchs de groupe joués")} aria-valuemin={0} aria-valuemax={ms.length} aria-valuenow={played}><span style={{ width: (played / ms.length) * 100 + "%" }} /></div><small>{played}/{ms.length} {t("partidos", "partida", "matchs")}</small></div>
             <div className="group-grid">
               {groups.map(g => (
@@ -68,6 +68,7 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
                 </button>
               ))}
             </div>
+            {!hasKO && <FinalsTbd />}
           </> : <>
             <PhaseNote kind={phase === "oro" ? "Oro" : "Plata"} />
             <p className="note">{phase === "oro" ? t("Pasan los dos primeros de cada grupo.", "Multzo bakoitzeko lehen bi taldeak sailkatzen dira.", "Les deux premiers de chaque groupe se qualifient.") : t("Pasan el tercero y el cuarto de cada grupo.", "Multzo bakoitzeko hirugarren eta laugarren taldeak sailkatzen dira.", "Le troisième et le quatrième de chaque groupe se qualifient.")}</p>

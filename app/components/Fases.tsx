@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Crest, CupMark, KOGameRow, PhaseNote, TabPanel, TeamLink, Tabs } from "./ui";
+import { Crest, CupMark, FinalsTbd, KOGameRow, PhaseNote, TabPanel, TeamLink, Tabs } from "./ui";
 import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
 import { fieldName, koCode, koLabel, phaseName, roundName } from "../lib/labels";
@@ -9,7 +9,8 @@ import { byTime, koWinner, validKO, type KOGame, type KOKind, type Match, type R
 const ROUNDS = ["CF", "SF", "FINAL"] as const;
 
 export function Fases({ kind, setKind, ms, koResults }: { kind: "oro" | "plata"; setKind: (k: "oro" | "plata") => void; ms: Match[]; koResults: Record<string, ResultRow> }) {
-  const { T, knockout } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
+  const { tn, T, knockout } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
+  if (!tn.ko) return <div className="screen"><h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1><FinalsTbd /></div>;
   const K: KOKind = kind === "oro" ? "Oro" : "Plata";
   const games = knockout(K, ms, koResults), champ = koWinner(games.find(g => g.round === "FINAL")!);
   return (

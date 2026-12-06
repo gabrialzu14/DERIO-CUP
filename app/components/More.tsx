@@ -52,15 +52,16 @@ function buildInfo(tn: Tournament, lang: Lang, locale: string): InfoItem[] {
       <li><i className="nd" /><b>{t("Fase de grupos", "Multzo-fasea", "Phase de groupes")}</b>
         <p>{t(`${ng} grupos de ${per} equipos. Todos juegan contra todos.`, `${per} taldeko ${ng} multzo. Guztiek guztien aurka jokatzen dute.`, `${ng} groupes de ${per} équipes. Chaque équipe affronte toutes les autres de son groupe.`)}</p>
         <p className="faint">{t("Victoria 3 · Empate 1 · Derrota 0", "Garaipena 3 · Berdinketa 1 · Porrota 0", "Victoire 3 · Nul 1 · Défaite 0")}</p></li>
+      {!tn.ko ? <li><i className="nd end" /><b>{t("Fases finales", "Azken faseak", "Phases finales")}</b><p>{t("Por determinar. Se publicarán al terminar la fase de grupos.", "Zehazteke. Multzo-fasea amaitzean argitaratuko dira.", "À déterminer. Elles seront publiées à la fin de la phase de groupes.")}</p></li> : <>
       <li><i className="nd" /><b>{tn.ko.cf ? t("Cuartos de final", "Final-laurdenak", "Quarts de finale") : t("Semifinales", "Finalerdiak", "Demi-finales")}</b>
         <p><i className="dot gold" /><b>{t("Fase Oro", "Urrezko fasea", "Phase Or")}</b><span className="sub">{t("1.º y 2.º de cada grupo", "Multzo bakoitzeko 1.a eta 2.a", "1er et 2e de chaque groupe")}</span></p>
         <p><i className="dot silver" /><b>{t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</b><span className="sub">{t("3.º y 4.º de cada grupo", "Multzo bakoitzeko 3.a eta 4.a", "3e et 4e de chaque groupe")}</span></p></li>
       {tn.ko.cf && <li><i className="nd" /><b>{t("Semifinales", "Finalerdiak", "Demi-finales")}</b><p>{t("Pasan los ganadores de cada partido.", "Partida bakoitzeko irabazleak pasatzen dira.", "Les vainqueurs de chaque match avancent.")}</p></li>}
-      <li><i className="nd end" /><b>{t("Final", "Finala", "Finale")}</b><p>{t("Una final por fase.", "Fase bakoitzak bere finala du.", "Une finale par phase.")}</p></li>
+      <li><i className="nd end" /><b>{t("Final", "Finala", "Finale")}</b><p>{t("Una final por fase.", "Fase bakoitzak bere finala du.", "Une finale par phase.")}</p></li></>}
     </ol>
     <h3>{t("Reglas", "Arauak", "Règles")}</h3>
     <p>{t("Los cambios son ", "Aldaketak ", "Les remplacements sont ")}<b>{t("ilimitados", "mugagabeak", "illimités")}</b>{t(" durante todo el partido.", " dira partida osoan zehar.", " pendant tout le match.")}</p>
-    <p className="faint sm">{i.penaltyRule}</p>
+    {tn.ko && <p className="faint sm">{i.penaltyRule}</p>}
     <h3>{t("Desempates de grupo", "Multzoko berdinketa hausteak", "Départage des groupes")}</h3><ol>{i.tiebreaks.map(x => <li key={x}>{x}</li>)}</ol></div> });
   items.push({ key: "normas", icon: "ball", title: t("Normas de juego", "Jokoaren arauak", "Règles du jeu"), sub: t(`Reglas específicas de ${BRAND}`, `${BRAND}-eko arau bereziak`, `Règles propres à la ${BRAND}`), body: <>
     {i.ruleItems
