@@ -30,11 +30,17 @@ export function Feedback({ popup = false, onClose }: { popup?: boolean; onClose?
   const shown = sent ?? rating;
   const labels = [1, 2, 3, 4, 5].map(n => t(`${n} de 5 estrellas`, `${n}/5 izar`, `${n} étoile${n > 1 ? "s" : ""} sur 5`));
 
+  /** Equipo que sigue este dispositivo (para mostrar «Aficionado de…» en los comentarios); nada si no tiene equipo. */
+  const fanTeam = () => {
+    let id: string | null = null;
+    try { id = localStorage.getItem(tn.idPrefix ? "derio-cup-team:" + tn.id : "derio-cup-team"); } catch { /* sin almacenamiento */ }
+    return id && tn.teams.some(x => x.id === id) ? id : null;
+  };
   async function submit() {
     if (!rating || busy) return;
     setBusy(true); setErr(false);
     try {
-      const r = await fetch(SB_URL + "/rest/v1/derio_cup_feedback", { method: "POST", headers: { ...sbHeaders, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ tournament_id: tn.id, rating, comment: comment.trim() || null, lang }) });
+      const r = await fetch(SB_URL + "/rest/v1/derio_cup_feedback", { method: "POST", headers: { ...sbHeaders, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ tournament_id: tn.id, rating, comment: comment.trim() || null, lang, team: fanTeam() }) });
       if (!r.ok) throw new Error(String(r.status));
       try { localStorage.setItem(KEY, String(rating)); } catch { /* sin almacenamiento: se muestra igualmente el agradecimiento */ }
       setSent(rating);

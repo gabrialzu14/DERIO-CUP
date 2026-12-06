@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { Icon } from "./icons";
 import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
+import { Crest } from "./ui";
 import { SB_KEY, SB_URL } from "../lib/tournament";
 
-export type Row = { rating: number; comment: string | null; lang: string | null; created_at: string };
+export type Row = { rating: number; comment: string | null; lang: string | null; created_at: string; team?: string | null };
 
 /** Opiniones ya leídas por torneo y peticiones en curso: el panel las precarga y la vista se abre al instante. */
 const cache = new Map<string, Row[]>(), inflight = new Map<string, Promise<Row[]>>();
@@ -27,7 +28,7 @@ const Stars = ({ n, size = 16 }: { n: number; size?: number }) => (
 
 /** Vista para responsables: media, reparto y comentarios de las valoraciones del torneo. */
 export function FeedbackAdmin({ code }: { code: string }) {
-  const { tn } = useEngine(), { t, locale } = useLang();
+  const { tn, T } = useEngine(), { t, locale } = useLang();
   const [rows, setRows] = useState<Row[] | null>(() => cachedFeedback(tn.id)), [err, setErr] = useState(false);
   useEffect(() => {
     let live = true;
@@ -61,7 +62,7 @@ export function FeedbackAdmin({ code }: { code: string }) {
       <h3>{t("Comentarios", "Iruzkinak", "Commentaires")} ({comments.length})</h3>
       {comments.length === 0
         ? <p className="fa-empty">{t("Sin comentarios todavía.", "Oraindik iruzkinik ez.", "Pas encore de commentaires.")}</p>
-        : <ul className="fa-list">{comments.map((r, i) => <li key={i}><div><Stars n={r.rating} size={14} /><time dateTime={r.created_at}>{fmt(r.created_at)}</time></div><p>{r.comment}</p></li>)}</ul>}
+        : <ul className="fa-list">{comments.map((r, i) => <li key={i}><div><Stars n={r.rating} size={14} /><time dateTime={r.created_at}>{fmt(r.created_at)}</time></div><p>{r.comment}</p>{r.team && T(r.team) && <span className="fa-fan"><Crest id={r.team} size={20} />{t("Aficionado de ", "Zalea: ", "Supporter de ")}<b>{T(r.team).name}</b></span>}</li>)}</ul>}
     </div>
   );
 }

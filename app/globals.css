@@ -1301,6 +1301,9 @@ html[data-seen] .splash { display: none; }
 .fa-list li > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 4px; }
 .fa-list time { font-size: .75rem; font-weight: 600; color: var(--text-3); }
 .fa-list p { font-size: .9375rem; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fa-fan { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 3px 10px 3px 4px; border-radius: 99px; background: var(--surface-2); font-size: .75rem; font-weight: 600; color: var(--text-2); }
+.fa-fan b { font-weight: 800; color: var(--text); }
+.fa-fan .crest { width: 20px; height: 20px; }
 
 /* Valoración en ventana emergente: mismo contenido sin tarjeta ni título propio */
 .feedback.pop { margin: 0; padding: 4px 0 0; background: none; box-shadow: none; border-radius: 0; gap: 8px; scroll-margin: 0; }
