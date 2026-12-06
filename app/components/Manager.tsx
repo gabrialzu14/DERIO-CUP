@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Dialog } from "./Dialog";
-import { FeedbackAdmin } from "./FeedbackAdmin";
+import { FeedbackAdmin, cachedFeedback, loadFeedback } from "./FeedbackAdmin";
 import { useLang } from "../lib/i18n";
 import { fieldName, groupName, kindName, koCode, koLabel } from "../lib/labels";
 import { Crest } from "./ui";
@@ -26,12 +26,11 @@ export function Manager({ ms, koResults, setKoResults, scores, setScores, onClos
   const [err, setErr] = useState(""), [opinions, setOpinions] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
   // Estrella rellena = ya ha llegado alguna opinión del torneo; vacía = ninguna todavía.
-  const [reviews, setReviews] = useState(0);
+  const [reviews, setReviews] = useState(() => cachedFeedback(tn.id)?.length ?? 0);
   useEffect(() => {
     if (!ok) return;
     let live = true;
-    const check = () => fetch(SB_URL + "/functions/v1/derio-cup-feedback", { method: "POST", headers: json, body: JSON.stringify({ code: ACCESS, tournament_id: tn.id }) })
-      .then(r => (r.ok ? r.json() : [])).then(j => { if (live) setReviews(Array.isArray(j) ? j.length : 0); }).catch(() => {});
+    const check = () => loadFeedback(ACCESS, tn.id).then(j => { if (live) setReviews(j.length); }).catch(() => {});
     check();
     const timer = setInterval(check, 60000);
     return () => { live = false; clearInterval(timer); };

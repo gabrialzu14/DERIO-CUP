@@ -1276,6 +1276,14 @@ html[data-seen] .splash { display: none; }
 .fa { display: grid; gap: 14px; }
 .fa h3 { font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-top: 6px; }
 .fa-empty { padding: 24px 0; text-align: center; font-size: .9375rem; color: var(--text-2); }
+.fa-skel .sk { display: block; border-radius: 8px; background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: fa-shimmer 1.2s ease-in-out infinite; }
+.fa-skel .sk-big { width: 64px; height: 40px; } .fa-skel .sk-stars { width: 96px; height: 18px; } .fa-skel .sk-small { width: 80px; height: 12px; }
+.fa-skel .sk-title { width: 120px; height: 12px; margin-top: 6px; } .fa-skel .sk-line { width: 100%; height: 14px; } .fa-skel .sk-line.short { width: 60%; }
+.fa-skel .fa-dist small { display: block; height: 10px; }
+@keyframes fa-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .fa-skel .sk { animation: none; } }
+.fa:not(.fa-skel) { animation: fa-in .2s ease-out both; }
+@keyframes fa-in { from { opacity: 0; } }
 .fa-stars { display: inline-flex; gap: 2px; color: var(--text-3); vertical-align: middle; }
 .fa-stars .icon { fill: none; } .fa-stars .icon.on { fill: var(--gold); color: var(--gold); }
 .fa-sum { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
