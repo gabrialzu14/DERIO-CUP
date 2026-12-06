@@ -17,7 +17,7 @@ import { smooth } from "../lib/smooth";
 import { scrollToTop } from "../lib/scroll";
 import { useLang, pick as byLang } from "../lib/i18n";
 import { EngineContext, OpenTeamContext, makeEngine } from "../lib/engine";
-import { BRAND, SB_URL, koWinner, sbHeaders, tournamentTag, type G, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
+import { BRAND, SB_URL, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
 import type { useTheme } from "../lib/useTheme";
 
 export type TabId = "inicio" | "partidos" | "clasificacion" | "fases" | "mas" | "equipo";
@@ -47,7 +47,7 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
   const teamKey = tn.idPrefix ? "derio-cup-team:" + tn.id : "derio-cup-team", cacheKey = "derio-cup-cache-v2" + (tn.idPrefix ? ":" + tn.id : "");
 
   const [selected, setSelected] = useState<string | null>(() => store.get(teamKey)), [choosing, setChoosing] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabId>(() => routeFromHash(tn.teams.map(t => t.id)).tab), [viewTeam, setViewTeam] = useState<string | null>(() => routeFromHash(tn.teams.map(t => t.id)).team), [group, setGroup] = useState<G>("A"), [phase, setPhase] = useState<"oro" | "plata">("oro");
+  const [tab, setTab] = useState<TabId>(() => routeFromHash(tn.teams.map(t => t.id)).tab), [viewTeam, setViewTeam] = useState<string | null>(() => routeFromHash(tn.teams.map(t => t.id)).team), [group, setGroup] = useState<G>(() => groupsOf(tn)[0] ?? "A"), [phase, setPhase] = useState<"oro" | "plata">("oro");
   const [scores, setScores] = useState<Scores>({}), [koResults, setKoResults] = useState<Results>({});
   const [fanCounts, setFanCounts] = useState<Record<string, number>>({});
   const [loaded, setLoaded] = useState(false), [offline, setOffline] = useState(false), [syncing, setSyncing] = useState(false), [lastSync, setLastSync] = useState<Date | null>(null);
@@ -125,7 +125,7 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
 
   /* ---- torneo terminado (ya hay campeón de Oro y de Plata): se pide la opinión en una ventana, una sola vez por dispositivo (si se cierra o se valora, no vuelve a salir).
          Sale al entrar si ya ha terminado y también en el momento en que termina; si hay otro diálogo abierto (p. ej. quien publica la final), espera a que se cierre. ---- */
-  const tournamentOver = useMemo(() => (["Oro", "Plata"] as const).every(k => !!koWinner(engine.knockout(k, ms, koResults).find(g => g.round === "FINAL")!)), [engine, ms, koResults]);
+  const tournamentOver = useMemo(() => !!tn.ko && (["Oro", "Plata"] as const).every(k => !!koWinner(engine.knockout(k, ms, koResults).find(g => g.round === "FINAL")!)), [engine, tn.ko, ms, koResults]);
   useEffect(() => {
     if (!netDone || !tournamentOver || selected === null || fairplay || askFeedback) return;
     if (askDismissed() || hasRatedAny()) return;

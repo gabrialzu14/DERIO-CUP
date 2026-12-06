@@ -249,6 +249,70 @@ const INFO_2017B_FR: InfoSpec = {
   venueImage: { src: "/ibaiondo-campo.jpg", alt: "Vue aérienne des terrains d’Ibaiondo" },
 };
 
+/* ------------------------------------------------------------------ 2016 (21 y 22 de diciembre · fase de grupos en dos jornadas)
+   Dos torneos de 16 equipos (grupos A–D el 21 y E–H el 22). Las fases finales (27 y 28 de diciembre) aún están por determinar:
+   cuando llegue su dossier se añade `ko` a cada torneo y desaparece el aviso. */
+const D = { crest: "Danok Bat A" }, BGE16 = { crest: "BGE Aiboa" }, SESTAO = { crest: "Sestao River" };
+const TEAMS_2016A: Team[] = [
+  T("santutxu", "Santutxu", "A"), T("gernika", "Gernika", "A"), T("bge-arrigunaga", "BGE Arrigunaga", "A", BGE16), T("derio", "Derio", "A"),
+  T("danok-bat", "Danok Bat", "B", D), T("aurrera-vitoria", "Aurrera de Vitoria", "B"), T("bge-ereaga", "BGE Ereaga", "B", BGE16), T("baskauri", "Baskauri", "B"),
+  T("romo", "Romo", "C"), T("deusto", "Deusto", "C"), T("castro", "Castro", "C"), T("athletic", "Athletic Academy", "C"),
+  T("galdakao", "Galdakao", "D"), T("barakaldo", "Barakaldo", "D"), T("portugalete", "Portugalete", "D"), T("sodupe", "Sodupe", "D"),
+];
+const SCHEDULE_2016A = rows([
+  // Jornada 1
+  ["17:00", 1, "A", "santutxu", "gernika"], ["17:00", 2, "A", "bge-arrigunaga", "derio"],
+  ["17:25", 1, "B", "danok-bat", "aurrera-vitoria"], ["17:25", 2, "B", "bge-ereaga", "baskauri"],
+  ["17:50", 1, "C", "romo", "deusto"], ["17:50", 2, "C", "castro", "athletic"],
+  ["18:15", 1, "D", "galdakao", "barakaldo"], ["18:15", 2, "D", "portugalete", "sodupe"],
+  // Jornada 2
+  ["18:40", 1, "A", "santutxu", "bge-arrigunaga"], ["18:40", 2, "A", "gernika", "derio"],
+  ["19:05", 1, "B", "danok-bat", "bge-ereaga"], ["19:05", 2, "B", "aurrera-vitoria", "baskauri"],
+  ["19:30", 1, "C", "romo", "castro"], ["19:30", 2, "C", "deusto", "athletic"],
+  ["19:55", 1, "D", "galdakao", "portugalete"], ["19:55", 2, "D", "barakaldo", "sodupe"],
+  // Jornada 3
+  ["20:20", 1, "A", "santutxu", "derio"], ["20:20", 2, "A", "gernika", "bge-arrigunaga"],
+  ["20:45", 1, "B", "danok-bat", "baskauri"], ["20:45", 2, "B", "aurrera-vitoria", "bge-ereaga"],
+  ["21:10", 1, "C", "romo", "athletic"], ["21:10", 2, "C", "deusto", "castro"],
+  ["21:35", 1, "D", "galdakao", "sodupe"], ["21:35", 2, "D", "barakaldo", "portugalete"],
+]);
+const TEAMS_2016B: Team[] = [
+  T("leioa", "Leioa", "E"), T("sestao", "Sestao", "E", SESTAO), T("gaztelueta", "Gaztelueta", "E"), T("deusto", "Deusto", "E"),
+  T("loiola-indauchu", "Loiola Indauchu", "F"), T("bermeo", "Bermeo", "F"), T("arenas", "Arenas", "F"), T("trapagaran", "Trapagaran", "F"),
+  T("union-sport", "Union Sport", "G"), T("gurutzeta-berdea", "Gurutzeta Berdea", "G"), T("arrupe", "Sanse", "G", SANSE), T("lakua-arriaga", "Lakua Arriaga", "G"),
+  T("laudio", "Laudio", "H"), T("indautxu", "Indautxu", "H"), T("salesianos", "Salesianos", "H"), T("karabigane", "Karabigane", "H"),
+];
+const SCHEDULE_2016B = rows([
+  // Jornada 1
+  ["17:00", 1, "E", "leioa", "sestao"], ["17:00", 2, "E", "gaztelueta", "deusto"],
+  ["17:25", 1, "F", "loiola-indauchu", "bermeo"], ["17:25", 2, "F", "arenas", "trapagaran"],
+  ["17:50", 1, "G", "union-sport", "gurutzeta-berdea"], ["17:50", 2, "G", "arrupe", "lakua-arriaga"],
+  ["18:15", 1, "H", "laudio", "indautxu"], ["18:15", 2, "H", "salesianos", "karabigane"],
+  // Jornada 2
+  ["18:40", 1, "E", "leioa", "gaztelueta"], ["18:40", 2, "E", "sestao", "deusto"],
+  ["19:05", 1, "F", "loiola-indauchu", "arenas"], ["19:05", 2, "F", "bermeo", "trapagaran"],
+  ["19:30", 1, "G", "union-sport", "arrupe"], ["19:30", 2, "G", "gurutzeta-berdea", "lakua-arriaga"],
+  ["19:55", 1, "H", "laudio", "salesianos"], ["19:55", 2, "H", "indautxu", "karabigane"],
+  // Jornada 3
+  ["20:20", 1, "E", "leioa", "deusto"], ["20:20", 2, "E", "sestao", "gaztelueta"],
+  ["20:45", 1, "F", "loiola-indauchu", "trapagaran"], ["20:45", 2, "F", "bermeo", "arenas"],
+  ["21:10", 1, "G", "union-sport", "lakua-arriaga"], ["21:10", 2, "G", "gurutzeta-berdea", "arrupe"],
+  ["21:35", 1, "H", "laudio", "karabigane"], ["21:35", 2, "H", "indautxu", "salesianos"],
+]);
+/* Mismas normas que 2015; comida de 7 € (bocadillo) y calendario de fases finales según el dossier de grupos. */
+const INFO_2016: InfoSpec = {
+  ...INFO_2017B,
+  intro: "Derio Cup es un torneo de fútbol base organizado por el CD Derio, que se lleva a cabo en el Campo de Fútbol de Ibaiondo (Derio). Lo forman 16 equipos, divididos en 4 grupos de 4 equipos, con Fase de grupos. Las fases finales se jugarán el domingo 27 de diciembre (1.º y 2.º de cada grupo) y el lunes 28 de diciembre (3.º y 4.º de cada grupo).",
+};
+const INFO_2016_EU: InfoSpec = {
+  ...INFO_2017B_EU,
+  intro: "Derio Cup CD Deriok antolatzen duen oinarrizko futbol txapelketa da, eta Ibaiondoko Futbol Zelaian (Derio) jokatzen da. 16 taldek hartzen dute parte, 4 taldeko 4 multzotan banatuta, multzo-faserako. Azken faseak abenduaren 27an, igandean (multzo bakoitzeko 1.a eta 2.a), eta abenduaren 28an, astelehenean (multzo bakoitzeko 3.a eta 4.a), jokatuko dira.",
+};
+const INFO_2016_FR: InfoSpec = {
+  ...INFO_2017B_FR,
+  intro: "La Derio Cup est un tournoi de football des jeunes organisé par le CD Derio au terrain de football d’Ibaiondo (Derio). Il réunit 16 équipes, réparties en 4 groupes de 4, avec une phase de groupes. Les phases finales se joueront le dimanche 27 décembre (1er et 2e de chaque groupe) et le lundi 28 décembre (3e et 4e de chaque groupe).",
+};
+
 export const TOURNAMENTS: Tournament[] = [
   {
     id: "2018", name: "Derio Cup", category: "2018", season: "2026/27", date: "2026-12-06",
@@ -267,6 +331,18 @@ export const TOURNAMENTS: Tournament[] = [
     info: { ...INFO_2015, venueImage: { src: "/ibaiondo-campo.jpg", alt: "Plano aéreo de los campos de Ibaiondo" } },
     infoEu: { ...INFO_2015_EU, venueImage: { src: "/ibaiondo-campo.jpg", alt: "Ibaiondoko zelaien ikuspegi aireko planoa" } },
     infoFr: { ...INFO_2015_FR, venueImage: { src: "/ibaiondo-campo.jpg", alt: "Vue aérienne des terrains d’Ibaiondo" } },
+  },
+  {
+    id: "2016a", name: "Derio Cup", category: "2016", season: "2026/27", date: "2026-12-21",
+    venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016a-",
+    teams: TEAMS_2016A, schedule: SCHEDULE_2016A,
+    info: INFO_2016, infoEu: INFO_2016_EU, infoFr: INFO_2016_FR,
+  },
+  {
+    id: "2016b", name: "Derio Cup", category: "2016", season: "2026/27", date: "2026-12-22",
+    venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016b-",
+    teams: TEAMS_2016B, schedule: SCHEDULE_2016B,
+    info: INFO_2016, infoEu: INFO_2016_EU, infoFr: INFO_2016_FR,
   },
   {
     id: "2017b", name: "Derio Cup", category: "2017", season: "2026/27", date: "2026-12-23",

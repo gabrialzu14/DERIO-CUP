@@ -95,6 +95,12 @@ export function PhaseNote({ kind }: { kind: "Oro" | "Plata" }) {
   return <p className={"phase-note " + (kind === "Oro" ? "oro" : "plata")}><Icon name="pin" size={16} />{t(<span>Toda la Fase {kind} se disputa en el <b>C{koField(kind)}</b>.</span>, <span>{phaseName(kind, "eu")} osorik <b>Z{koField(kind)} zelaian</b> jokatzen da.</span>, <span>Toute la {phaseName(kind, "fr")} se joue sur le <b>T{koField(kind)}</b>.</span>)}</p>;
 }
 
+/** Aviso cuando el torneo aún no tiene fases finales definidas (`ko` sin rellenar en editions.ts). */
+export function FinalsTbd() {
+  const { t } = useLang();
+  return <EmptyState icon="trophy" title={t("Fases finales por determinar", "Azken faseak zehazteke daude", "Phases finales à déterminer")} text={t("Se publicarán aquí cuando termine la fase de grupos.", "Multzo-fasea amaitzean hemen argitaratuko dira.", "Elles seront publiées ici à la fin de la phase de groupes.")} />;
+}
+
 export function EmptyState({ icon, title, text }: { icon: IconName; title: string; text?: string }) {
   return (
     <div className="empty">
