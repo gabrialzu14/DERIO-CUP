@@ -15,4 +15,5 @@ export const fieldInitial = (l: Lang) => pick(l, "C", "Z", "T");
 export const koCode = (code: string, l: Lang) => pick(l, code, code === "FINAL" ? "FINALA" : code, code === "FINAL" ? "FINALE" : code.replace(/^CF/, "QF").replace(/^SF/, "DF"));
 /** «Ganador CF1» → «CF1 irabazlea» / «Vainqueur QF1». Las etiquetas A1, B2… no cambian. */
 export const koLabel = (label: string, l: Lang) => pick(l, label, label.replace(/^Ganador (.+)$/, "$1 irabazlea"), label.replace(/^Ganador (.+)$/, (_, c: string) => "Vainqueur " + koCode(c, "fr")));
+export const fansTotal = (n: number, l: Lang) => pick(l, `${n} ${n === 1 ? "aficionado" : "aficionados"}`, `${n} zale`, `${n} ${n > 1 ? "supporters" : "supporter"}`);
 export const followers = (n: number, l: Lang) => pick(l, `${n} ${n === 1 ? "seguidor" : "seguidores"}`, `${n} jarraitzaile`, `${n} ${n > 1 ? "supporters" : "supporter"}`);

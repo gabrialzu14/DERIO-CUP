@@ -35,10 +35,11 @@ export function TeamLink({ id, className = "", children }: { id: string; classNa
   return <button type="button" className={className + " team-link"} onClick={() => open(id)} aria-label={t("Ver el perfil de ", "Ikusi profila: ", "Voir le profil de l’équipe ") + T(id).name}>{children}</button>;
 }
 
-export function SectionHead({ title, icon, cup, action }: { title: string; icon?: IconName; cup?: boolean; action?: { label: string; onClick: () => void } }) {
+export function SectionHead({ title, icon, cup, action, meta }: { title: string; icon?: IconName; cup?: boolean; meta?: string; action?: { label: string; onClick: () => void } }) {
   return (
     <div className="section-head">
       <h2>{cup && <CupMark size={22} className="sec-cup" />}{icon && <Icon name={icon} size={20} />}{title}</h2>
+      {meta && <small className="sec-meta">{meta}</small>}
       {action && <button type="button" className="link-btn" onClick={action.onClick}>{action.label}<Icon name="chevron" size={16} /></button>}
     </div>
   );

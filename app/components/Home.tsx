@@ -6,7 +6,7 @@ import { BrandName, Crest, CupMark, KOGameRow, PhaseNote, TeamLink, LiveBadge, M
 import { Bracket } from "./Fases";
 import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
-import { fieldName, followers, groupName, koCode, koLabel, phaseName } from "../lib/labels";
+import { fansTotal, fieldName, followers, groupName, koCode, koLabel, phaseName } from "../lib/labels";
 import { BRAND, byTime, koWinner, madridNow, tournamentTag, validKO, type G, type KOGame, type KOKind, type Match, type ResultRow } from "../lib/tournament";
 import type { TabId } from "./TournamentApp";
 
@@ -194,7 +194,9 @@ function TeamCard({ id, ms, koResults, onOpen }: { id: string; ms: Match[]; koRe
 
 function FanRanking({ counts }: { counts: Record<string, number> }) {
   const { T } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
-  const list = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).filter(([id, n]) => n > 0 && !!T(id));
+  const list = Object.entries(counts).sort((a, b) => b[1] - a[1]).filter(([id, n]) => n > 0 && !!T(id));
+  const total = list.reduce((a, [, n]) => a + n, 0);
+  list.splice(5);
   if (!list.length) return (
     <section>
       <SectionHead title={t("Afición", "Zaleak", "Supporters")} icon="fans" />
@@ -203,7 +205,7 @@ function FanRanking({ counts }: { counts: Record<string, number> }) {
   );
   return (
     <section>
-      <SectionHead title={t("Afición", "Zaleak", "Supporters")} icon="fans" />
+      <SectionHead title={t("Afición", "Zaleak", "Supporters")} icon="fans" meta={fansTotal(total, lang)} />
       <ol className="fans">
         {list.map(([id, n], i) => <li key={id}><TeamLink id={id} className="fan-row"><b className="rank">{i + 1}</b><Crest id={id} size={30} /><span>{T(id).name}</span><small>{followers(n, lang)}</small></TeamLink></li>)}
       </ol>
