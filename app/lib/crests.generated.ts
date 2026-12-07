@@ -26,6 +26,7 @@ export const CRESTS: Readonly<Record<string, string>> = {
   "gaztelueta": "#1c2e57",
   "gernika": "#80d639",
   "gurutzeta-berdea": "#529453",
+  "indartsu": "#089036",
   "indautxu": "#c8302c",
   "karabigane": "#e61c25",
   "lagun-artea": "#a01c28",

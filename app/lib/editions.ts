@@ -279,24 +279,24 @@ const SCHEDULE_2016_D1 = rows([
 const TEAMS_2016_D2: Team[] = [
   T("leioa", "Leioa", "E"), T("sestao", "Sestao", "E", SESTAO), T("gaztelueta", "Gaztelueta", "E"), T("deusto-e", "Deusto", "E", { pick: "Deusto (grupo E)" }),
   T("loiola-indauchu", "Loiola Indauchu", "F"), T("bermeo", "Bermeo", "F"), T("arenas", "Arenas", "F"), T("trapagaran", "Trapagaran", "F"),
-  T("union-sport", "Union Sport", "G"), T("gurutzeta-berdea", "Gurutzeta Berdea", "G"), T("arrupe", "Sanse", "G", SANSE), T("lakua-arriaga", "Lakua Arriaga", "G"),
+  T("indartsu", "Indartsu", "G"), T("gurutzeta-berdea", "Gurutzeta Berdea", "G"), T("arrupe", "Sanse", "G", SANSE), T("lakua-arriaga", "Lakua Arriaga", "G"),
   T("laudio", "Laudio", "H"), T("indautxu", "Indautxu", "H"), T("salesianos", "Salesianos", "H"), T("karabigane", "Karabigane", "H"),
 ];
 const SCHEDULE_2016_D2 = rows([
   // Jornada 1
   ["17:00", 1, "E", "leioa", "sestao"], ["17:00", 2, "E", "gaztelueta", "deusto-e"],
   ["17:25", 1, "F", "loiola-indauchu", "bermeo"], ["17:25", 2, "F", "arenas", "trapagaran"],
-  ["17:50", 1, "G", "union-sport", "gurutzeta-berdea"], ["17:50", 2, "G", "arrupe", "lakua-arriaga"],
+  ["17:50", 1, "G", "indartsu", "gurutzeta-berdea"], ["17:50", 2, "G", "arrupe", "lakua-arriaga"],
   ["18:15", 1, "H", "laudio", "indautxu"], ["18:15", 2, "H", "salesianos", "karabigane"],
   // Jornada 2
   ["18:40", 1, "E", "leioa", "gaztelueta"], ["18:40", 2, "E", "sestao", "deusto-e"],
   ["19:05", 1, "F", "loiola-indauchu", "arenas"], ["19:05", 2, "F", "bermeo", "trapagaran"],
-  ["19:30", 1, "G", "union-sport", "arrupe"], ["19:30", 2, "G", "gurutzeta-berdea", "lakua-arriaga"],
+  ["19:30", 1, "G", "indartsu", "arrupe"], ["19:30", 2, "G", "gurutzeta-berdea", "lakua-arriaga"],
   ["19:55", 1, "H", "laudio", "salesianos"], ["19:55", 2, "H", "indautxu", "karabigane"],
   // Jornada 3
   ["20:20", 1, "E", "leioa", "deusto-e"], ["20:20", 2, "E", "sestao", "gaztelueta"],
   ["20:45", 1, "F", "loiola-indauchu", "trapagaran"], ["20:45", 2, "F", "bermeo", "arenas"],
-  ["21:10", 1, "G", "union-sport", "lakua-arriaga"], ["21:10", 2, "G", "gurutzeta-berdea", "arrupe"],
+  ["21:10", 1, "G", "indartsu", "lakua-arriaga"], ["21:10", 2, "G", "gurutzeta-berdea", "arrupe"],
   ["21:35", 1, "H", "laudio", "karabigane"], ["21:35", 2, "H", "indautxu", "salesianos"],
 ]);
 const DAY1 = "2026-12-21", DAY2 = "2026-12-22";
