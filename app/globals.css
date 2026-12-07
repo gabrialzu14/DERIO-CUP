@@ -1375,3 +1375,4 @@ html:has(.landing), body:has(.landing) { overflow: hidden; height: 100%; }
   .landing-head .wordmark { font-size: 2.125rem; }
   .landing-head p { margin-top: 4px; }
 }
+.landing-head { padding-top: 18px; }
