@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { TOURNAMENTS } from "./editions";
-import { daysOf, isUpcoming, type Tournament } from "./tournament";
+import { dateParts, daysOf, isUpcoming, type Tournament } from "./tournament";
 
 /** Modo web (app incrustada en cdderio.com): SOLO si la dirección lleva «?web=1». Nada más lo activa
     (ni iframe, ni tamaño de pantalla, ni dispositivo). Sin el parámetro, la app es la de siempre. */
@@ -42,4 +42,10 @@ export function webTournaments(current: Tournament): Tournament[] {
   const set = new Map<string, Tournament>();
   for (const t of [...TOURNAMENTS].sort((a, b) => first(a).localeCompare(first(b)))) if (isUpcoming(t) || t.id === current.id) set.set(t.id, t);
   return [...set.values()];
+}
+
+/** Etiqueta corta de cada pestaña de torneo: «2015 · 8 dic», «2016 · 21-22 dic». */
+export function webTabLabel(t: Tournament, locale: string) {
+  const ds = daysOf(t).map(d => dateParts(d, locale)), a = ds[0], z = ds[ds.length - 1];
+  return `${t.category} · ${ds.length > 1 ? `${a.day}-${z.day} ${z.monthShort}` : `${a.day} ${a.monthShort}`}`;
 }

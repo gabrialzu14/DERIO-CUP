@@ -1414,10 +1414,10 @@ html[data-web] .web-team:first-child { grid-column: 1 / -1; }
   html[data-web] .banner { max-width: 1376px; margin-inline: auto; }
 
   /* Inicio a 3 columnas: próximo partido y resultados | grupos | afición (colocación por CSS, el contenido es el mismo) */
-  html[data-web] .home { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .9fr); gap: 20px 28px; align-items: start; grid-auto-flow: row; }
-  html[data-web] .home > * { grid-column: 1; }
-  html[data-web] .home > [aria-labelledby="home-ko"], html[data-web] .home > [aria-labelledby="home-phases"] { grid-column: 2; grid-row: 1 / span 4; }
-  html[data-web] .home > section:last-child { grid-column: 3; grid-row: 1 / span 4; }
+  html[data-web] .screen.home { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .9fr); gap: 20px 28px; align-items: start; grid-auto-flow: row; }
+  html[data-web] .screen.home > * { grid-column: 1; }
+  html[data-web] .screen.home > [aria-labelledby="home-ko"], html[data-web] .screen.home > [aria-labelledby="home-phases"] { grid-column: 2; grid-row: 1 / span 4; }
+  html[data-web] .screen.home > section:last-child { grid-column: 3; grid-row: 1 / span 4; }
   html[data-web] .cols-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   html[data-web] .field-col, html[data-web] .phase-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
   html[data-web] .field-col > section { display: grid; gap: 10px; align-content: start; }

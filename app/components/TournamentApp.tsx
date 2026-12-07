@@ -13,6 +13,7 @@ import { Manager, ACCESS, AUTH_KEY, MANAGER_ACCESS_EVENT } from "./Manager";
 import { Dialog } from "./Dialog";
 import { Feedback, hasRatedAny, askDismissed, markAskDismissed } from "./Feedback";
 import { Welcome } from "./Welcome";
+import { webTabLabel } from "../lib/web";
 import { revealInstantly, startReveal } from "../lib/reveal";
 import { smooth } from "../lib/smooth";
 import { scrollToTop } from "../lib/scroll";
@@ -177,7 +178,7 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
   if (!validTeam && !web) return <EngineContext.Provider value={engine}><Welcome choosing={choosing} onPick={pick} onNeutral={neutral} onBack={exit} /></EngineContext.Provider>;
   const mine = validTeam ? selected! : webTeam;
 
-  const tnTabs = (cls: string) => web && web.tournaments.length > 1 ? <div className={"web-tn " + cls} role="group" aria-label={t("Torneo", "Txapelketa", "Tournoi")}>{web.tournaments.map(x => <button key={x.id} type="button" aria-current={x.id === tn.id ? "true" : undefined} onClick={() => x.id !== tn.id && web.onSwitch(x.id)}>{tournamentTag(x, locale)}</button>)}</div> : null;
+  const tnTabs = (cls: string) => web && web.tournaments.length > 1 ? <div className={"web-tn " + cls} role="group" aria-label={t("Torneo", "Txapelketa", "Tournoi")}>{web.tournaments.map(x => <button key={x.id} type="button" aria-current={x.id === tn.id ? "true" : undefined} onClick={() => x.id !== tn.id && web.onSwitch(x.id)}>{webTabLabel(x, locale)}</button>)}</div> : null;
   const activeNav = tab === "equipo" ? (viewTeam === mine ? "inicio" : fromTab.current) : tab;
   return (
     <EngineContext.Provider value={engine}>
