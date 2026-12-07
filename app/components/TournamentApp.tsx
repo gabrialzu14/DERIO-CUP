@@ -184,9 +184,8 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
               <span><BrandName as="b" /><small>{tournamentTag(tn, locale)}</small></span>
             </button>
             <div className="header-actions">
-              {isManager && <button type="button" className="icon-btn edit-btn" aria-label={t("Gestión de resultados", "Emaitzen kudeaketa", "Gestion des scores")} onClick={() => setManagerOpen(true)}><Icon name="pencil" size={20} /></button>}
-              {mine === "neutral" && isManager && <span className="icon-btn" aria-hidden="true" />}
               {mine !== "neutral" && <button type="button" className="icon-btn avatar" aria-label={t("Mi equipo: ", "Nire taldea: ", "Mon équipe : ") + engine.T(mine).name} onClick={() => go("equipo", { team: mine })}><Crest id={mine} size={26} /></button>}
+              {isManager && <button type="button" className="icon-btn edit-btn" aria-label={t("Gestión de resultados", "Emaitzen kudeaketa", "Gestion des scores")} onClick={() => setManagerOpen(true)}><Icon name="pencil" size={20} /></button>}
               <button type="button" className={"icon-btn" + (syncing ? " is-spinning" : "")} aria-label={t("Actualizar resultados", "Eguneratu emaitzak", "Actualiser les scores")} onClick={() => load(true)}><Icon name="refresh" size={20} /></button>
               <button type="button" className="icon-btn" aria-label={resolved === "dark" ? t("Cambiar a modo claro", "Aldatu modu argira", "Passer en mode clair") : t("Cambiar a modo oscuro", "Aldatu modu ilunera", "Passer en mode sombre")} onClick={toggle}><Icon name={resolved === "dark" ? "sun" : "moon"} size={20} /></button>
             </div>
