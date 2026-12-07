@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Dialog } from "./Dialog";
-import { FeedbackAdmin } from "./FeedbackAdmin";
+import { FeedbackAdmin, cachedFeedback, loadFeedback } from "./FeedbackAdmin";
 import { useLang } from "../lib/i18n";
 import { fieldName, groupName, kindName, koCode, koLabel } from "../lib/labels";
 import { Crest } from "./ui";
@@ -10,7 +10,7 @@ import { useEngine } from "../lib/engine";
 import { SB_KEY, SB_URL, byTime, validKO, type KOGame, type Match, type ResultRow } from "../lib/tournament";
 
 // El acceso real lo valida la función de Supabase; este código solo evita pulsaciones accidentales.
-const ACCESS = "1802", AUTH_KEY = "derio-cup-manager-auth-v2";
+export const ACCESS = "1802", AUTH_KEY = "derio-cup-manager-auth-v2", MANAGER_ACCESS_EVENT = "derio-cup-manager-access";
 type Scores = Record<string, [number, number]>;
 type Results = Record<string, ResultRow>;
 type Payload = { match_id: string; home_score: number; away_score: number; home_penalties?: number | null; away_penalties?: number | null; home_team: string | null; away_team: string | null; phase: string; round: string };
@@ -20,11 +20,21 @@ const json = { "Content-Type": "application/json", apikey: SB_KEY };
 
 export function Manager({ ms, koResults, setKoResults, scores, setScores, onClose }: Props) {
   const { t } = useLang();
-  const { knockout, isGroupId: isGroup } = useEngine();
+  const { knockout, isGroupId: isGroup, tn } = useEngine();
   const [ok, setOk] = useState(() => { try { return localStorage.getItem(AUTH_KEY) === ACCESS; } catch { return false; } });
   const [code, setCode] = useState(ok ? ACCESS : "");
   const [err, setErr] = useState(""), [opinions, setOpinions] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
+  // Estrella rellena = ya ha llegado alguna opinión del torneo; vacía = ninguna todavía.
+  const [reviews, setReviews] = useState(() => cachedFeedback(tn.id)?.length ?? 0);
+  useEffect(() => {
+    if (!ok) return;
+    let live = true;
+    const check = () => loadFeedback(ACCESS, tn.id).then(j => { if (live) setReviews(j.length); }).catch(() => {});
+    check();
+    const timer = setInterval(check, 60000);
+    return () => { live = false; clearInterval(timer); };
+  }, [ok, tn.id]);
   const [saved, setSaved] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ payload: Payload; previous: [number, number] | ResultRow | undefined } | null>(null);
 
@@ -69,9 +79,9 @@ export function Manager({ ms, koResults, setKoResults, scores, setScores, onClos
 
   return (
     <Dialog title={!ok ? t("Acceso responsables", "Arduradunen sarbidea", "Accès organisateurs") : opinions ? t("Opiniones del torneo", "Txapelketaren iritziak", "Avis sur le tournoi") : t("Gestión de resultados", "Emaitzen kudeaketa", "Gestion des scores")} onClose={onClose} wide
-      action={ok ? <button type="button" className={"icon-btn fb-open" + (opinions ? " is-on" : "")} aria-pressed={opinions} aria-label={opinions ? t("Volver a los resultados", "Itzuli emaitzetara", "Retour aux scores") : t("Ver opiniones del torneo", "Ikusi txapelketaren iritziak", "Voir les avis sur le tournoi")} title={opinions ? t("Volver a los resultados", "Itzuli emaitzetara", "Retour aux scores") : t("Ver opiniones del torneo", "Ikusi txapelketaren iritziak", "Voir les avis sur le tournoi")} onClick={() => setOpinions(o => !o)}><Icon name="star" /></button> : undefined}>
+      action={ok ? <button type="button" className={"icon-btn fb-open" + (opinions ? " is-on" : "") + (reviews ? " has-reviews" : "")} aria-pressed={opinions} aria-label={opinions ? t("Volver a los resultados", "Itzuli emaitzetara", "Retour aux scores") : t("Ver opiniones del torneo", "Ikusi txapelketaren iritziak", "Voir les avis sur le tournoi") + (reviews ? ` (${reviews})` : "")} title={opinions ? t("Volver a los resultados", "Itzuli emaitzetara", "Retour aux scores") : t("Ver opiniones del torneo", "Ikusi txapelketaren iritziak", "Voir les avis sur le tournoi")} onClick={() => setOpinions(o => !o)}><Icon name="star" />{reviews > 0 && <span className="fb-count" aria-hidden="true">{reviews > 99 ? "99+" : reviews}</span>}</button> : undefined}>
       {!ok ? (
-        <form className="manager-login" onSubmit={e => { e.preventDefault(); if (code === ACCESS) { try { localStorage.setItem(AUTH_KEY, ACCESS); } catch {} setOk(true); setErr(""); } else setErr(t("Código incorrecto", "Kode okerra", "Code incorrect")); }}>
+        <form className="manager-login" onSubmit={e => { e.preventDefault(); if (code === ACCESS) { try { localStorage.setItem(AUTH_KEY, ACCESS); } catch {} window.dispatchEvent(new Event(MANAGER_ACCESS_EVENT)); setOk(true); setErr(""); } else setErr(t("Código incorrecto", "Kode okerra", "Code incorrect")); }}>
           <p>{t("Introduce el código de acceso para gestionar los resultados del torneo.", "Sartu sarbide-kodea txapelketaren emaitzak kudeatzeko.", "Saisissez le code d’accès pour gérer les scores du tournoi.")}</p>
           <label className="field"><span>{t("Código de acceso", "Sarbide-kodea", "Code d’accès")}</span>
             <input type="password" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={code} aria-invalid={!!err} aria-describedby={err ? "mgr-err" : undefined} onChange={e => setCode(e.currentTarget.value.replace(/\D/g, "").slice(0, 4))} />

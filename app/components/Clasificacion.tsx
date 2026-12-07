@@ -9,11 +9,11 @@ import { useWebWide } from "../lib/web";
 import { byTime, type G, type Match } from "../lib/tournament";
 
 export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setGroup: (g: G) => void; ms: Match[]; onRules: () => void }) {
-  const { T, groups, complete, table, zoneFor } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
+  const { tn, T, groups, complete, table, zoneFor } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
   const tb = table(group, ms), gm = ms.filter(m => m.group === group).sort(byTime);
   const rounds = [gm.slice(0, 2), gm.slice(2, 4), gm.slice(4, 6)];
   const done = complete(group, ms), wide = useWebWide();
-  // Modo web en pantalla ancha: los 4 grupos a la vez, en 2×2.
+  // Modo web en pantalla ancha: todos los grupos a la vez (2×2).
   if (wide) return (
     <div className="screen">
       <div className="screen-title-row"><h1 className="screen-title">{t("Clasificaciones", "Sailkapenak", "Classements")}</h1><button type="button" className="link-btn" onClick={onRules}><Icon name="sort" size={18} strokeWidth={2.6} className="icon sort-ico" />{t("Desempates", "Irizpideak", "Départage")}</button></div>
@@ -45,7 +45,7 @@ export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setG
 
 /** Tabla de un grupo (también en el perfil de equipo, con ese equipo destacado). */
 export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; highlight?: string }) {
-  const { T, groups, complete, table } = useEngine(), { t } = useLang();
+  const { tn, T, groups, complete, table } = useEngine(), { t } = useLang();
   const tb = table(group, ms), done = complete(group, ms);
   // Cuando cambia el orden (llega un resultado), cada fila se desliza desde su posición anterior (técnica FLIP).
   const card = useRef<HTMLDivElement>(null), prev = useRef<{ group: G; top: Map<string, number> } | null>(null);
@@ -82,7 +82,7 @@ export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; hi
             <span role="cell">{r.pj}</span><span role="cell">{r.gf}</span><span role="cell">{r.gc}</span><span role="cell">{r.dg > 0 ? "+" + r.dg : r.dg}</span><span role="cell" className="c-pts"><b>{r.pts}</b></span>
           </div>))}
       </div>
-      <div className="legend"><span><i className="dot gold" />{t("Fase Oro", "Urrezko fasea", "Phase Or")}</span><span><i className="dot silver" />{t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</span>{done && <span className="done"><Icon name="check" size={14} />{t("Grupo cerrado", "Multzoa itxita", "Groupe terminé")}</span>}</div>
+      <div className="legend"><span><i className="dot gold" />{tn.ko ? t("Fase Oro", "Urrezko fasea", "Phase Or") : t("1.º y 2.º", "1.a eta 2.a", "1er et 2e")}</span><span><i className="dot silver" />{tn.ko ? t("Fase Plata", "Zilarrezko fasea", "Phase Argent") : t("3.º y 4.º", "3.a eta 4.a", "3e et 4e")}</span>{done && <span className="done"><Icon name="check" size={14} />{t("Grupo cerrado", "Multzoa itxita", "Groupe terminé")}</span>}</div>
     </>
   );
 }

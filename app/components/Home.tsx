@@ -1,14 +1,14 @@
 "use client";
-import { useWebWide } from "../lib/web";
 import { useState, type CSSProperties } from "react";
 import { Icon } from "./icons";
 import { clubTone } from "../lib/crests";
-import { BrandName, Crest, CupMark, KOGameRow, PhaseNote, TeamLink, LiveBadge, MatchRow, SectionHead, TabPanel, Tabs } from "./ui";
+import { BrandName, Crest, CupMark, FinalsTbd, KOGameRow, PhaseNote, TeamLink, LiveBadge, MatchRow, SectionHead, TabPanel, Tabs } from "./ui";
 import { Bracket } from "./Fases";
+import { useWebWide } from "../lib/web";
 import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
 import { fansTotal, fieldName, followers, groupName, koCode, koLabel, phaseName } from "../lib/labels";
-import { BRAND, byTime, koWinner, madridNow, tournamentTag, validKO, type G, type KOGame, type KOKind, type Match, type ResultRow } from "../lib/tournament";
+import { BRAND, byTime, daysOf, dayShort, koWinner, madridNow, tournamentTag, validKO, type G, type KOGame, type KOKind, type Match, type ResultRow } from "../lib/tournament";
 import type { TabId } from "./TournamentApp";
 
 type Props = { ms: Match[]; koResults: Record<string, ResultRow>; selected: string; fanCounts: Record<string, number>; loaded: boolean; go: (t: TabId, o?: { group?: G; phase?: "oro" | "plata"; team?: string }) => void };
@@ -18,10 +18,10 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
   const neutral = selected === "neutral", wide = useWebWide();
   const groupsDone = groups.every(g => complete(g, ms));
   const oro = knockout("Oro", ms, koResults), plata = knockout("Plata", ms, koResults);
-  const live = ms.filter(m => matchState(m.time, m.hs !== null) === "live");
+  const live = ms.filter(m => matchState(m.time, m.hs !== null, m.date) === "live");
   const pending = ms.filter(m => m.hs === null).sort(byTime);
-  const oroFinal = oro.find(g => g.round === "FINAL")!, plataFinal = plata.find(g => g.round === "FINAL")!;
-  const finished = !!koWinner(oroFinal) && !!koWinner(plataFinal);
+  const hasKO = !!tn.ko, oroFinal = oro.find(g => g.round === "FINAL"), plataFinal = plata.find(g => g.round === "FINAL");
+  const finished = !!oroFinal && !!plataFinal && !!koWinner(oroFinal) && !!koWinner(plataFinal);
   const nextKO = [...oro, ...plata].filter(g => g.home && g.away && !validKO(g)).sort(byTime)[0];
   // Eliminatorias que se están jugando ahora (también cuentan como «En juego»).
   const koLive = [...oro, ...plata].filter(g => g.home && g.away && !validKO(g) && matchState(g.time, false) === "live");
@@ -32,18 +32,17 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
   const koPhase = koPick ?? (!neutral && !inKO(oro) && inKO(plata) ? "plata" : "oro");
   const played = ms.filter(m => m.hs !== null).length;
   // «Primer partido» / «En juego»: todos los que empiezan a la misma hora (uno por campo).
-  const asGame = (m: Match): HeroGame => ({ id: m.id, home: m.home, away: m.away, time: m.time, field: m.field, where: "g:" + m.group });
+  const asGame = (m: Match): HeroGame => ({ id: m.id, home: m.home, away: m.away, time: m.time, date: m.date, field: m.field, where: "g:" + m.group });
   const koGame = (g: KOGame): HeroGame => ({ id: g.id, home: g.home!, away: g.away!, time: g.time, field: g.field, where: "k:" + g.kind + " · " + g.code });
-  const heroGames: HeroGame[] = live.length ? live.map(asGame) : koLive.length ? koLive.map(koGame) : pending.length ? pending.filter(m => m.time === pending[0].time).map(asGame) : nextKO ? [...oro, ...plata].filter(g => g.home && g.away && !validKO(g) && g.time === nextKO.time).map(koGame) : [];
+  const heroGames: HeroGame[] = live.length ? live.map(asGame) : koLive.length ? koLive.map(koGame) : pending.length ? pending.filter(m => m.time === pending[0].time && m.date === pending[0].date).map(asGame) : nextKO ? [...oro, ...plata].filter(g => g.home && g.away && !validKO(g) && g.time === nextKO.time).map(koGame) : [];
 
-  const heroEl = (<>
-      {finished ? <Podium oro={oroFinal} plata={plataFinal} /> : <MatchHero games={heroGames} kind={live.length || koLive.length ? "live" : "next"} loaded={loaded} />}
-  </>);
-  const teamEl = (<>
+  return (
+    <div className="screen home">
+      {finished ? <Podium oro={oroFinal!} plata={plataFinal!} /> : <MatchHero games={heroGames} kind={live.length || koLive.length ? "live" : "next"} loaded={loaded} />}
+
       {!neutral && <TeamCard id={selected} ms={ms} koResults={koResults} onOpen={() => go("equipo", { team: selected })} />}
-  </>);
-  const phasesEl = (<>
-      {groupsDone ? <section aria-labelledby="home-ko">
+
+      {hasKO && groupsDone ? <section aria-labelledby="home-ko">
         <SectionHead title={t("Fases finales", "Azken faseak", "Phases finales")} cup />
         <h2 id="home-ko" className="sr-only">{t("Fases finales", "Azken faseak", "Phases finales")}</h2>
         <Tabs label={t("Fase final", "Azken fasea", "Phase finale")} idPrefix="home-ko" value={koPhase} onChange={setKoPick} items={[
@@ -56,11 +55,11 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
       </section> : <section aria-labelledby="home-phases">
         <SectionHead title={t("Torneo", "Txapelketa", "Tournoi")} cup />
         <h2 id="home-phases" className="sr-only">{t("Fases del torneo", "Txapelketaren faseak", "Phases du tournoi")}</h2>
-        <Tabs label={t("Fase del torneo", "Txapelketaren fasea", "Phase du tournoi")} idPrefix="home-phase" value={phase} onChange={setPhase} items={[
+        {hasKO && <Tabs label={t("Fase del torneo", "Txapelketaren fasea", "Phase du tournoi")} idPrefix="home-phase" value={phase} onChange={setPhase} items={[
           { key: "grupos", label: t("Grupos", "Multzoak", "Groupes") }, { key: "oro", label: <><i className="dot gold" aria-hidden="true" />{t("Oro", "Urrea", "Or")}</> }, { key: "plata", label: <><i className="dot silver" aria-hidden="true" />{t("Plata", "Zilarra", "Argent")}</> },
-        ]} />
-        <TabPanel idPrefix="home-phase" tab={phase}>
-          {phase === "grupos" ? <>
+        ]} />}
+        <TabPanel idPrefix="home-phase" tab={hasKO ? phase : "grupos"}>
+          {!hasKO || phase === "grupos" ? <>
             <div className="progress-row"><div className="progress" role="progressbar" aria-label={t("Partidos de grupos jugados", "Jokatutako multzo-partidak", "Matchs de groupe joués")} aria-valuemin={0} aria-valuemax={ms.length} aria-valuenow={played}><span style={{ width: (played / ms.length) * 100 + "%" }} /></div><small>{played}/{ms.length} {t("partidos", "partida", "matchs")}</small></div>
             <div className="group-grid">
               {groups.map(g => (
@@ -70,6 +69,7 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
                 </button>
               ))}
             </div>
+            {!hasKO && <FinalsTbd />}
           </> : <>
             <PhaseNote kind={phase === "oro" ? "Oro" : "Plata"} />
             <p className="note">{phase === "oro" ? t("Pasan los dos primeros de cada grupo.", "Multzo bakoitzeko lehen bi taldeak sailkatzen dira.", "Les deux premiers de chaque groupe se qualifient.") : t("Pasan el tercero y el cuarto de cada grupo.", "Multzo bakoitzeko hirugarren eta laugarren taldeak sailkatzen dira.", "Le troisième et le quatrième de chaque groupe se qualifient.")}</p>
@@ -77,51 +77,35 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
           </>}
         </TabPanel>
       </section>}
-  </>);
-  const nextEl = (<>
+
       {!finished && pending.length > 0 && <section>
         <SectionHead icon="ball" title={live.length ? t("A continuación", "Jarraian", "À suivre") : t("Próximos partidos", "Hurrengo partidak", "Prochains matchs")} action={{ label: t("Calendario", "Egutegia", "Programme"), onClick: () => go("partidos") }} />
         <div className="match-list">{pending.filter(m => !live.includes(m)).slice(0, 4).map(m => <MatchRow key={m.id} m={m} groupAbove />)}</div>
       </section>}
-  </>);
-  // Modo web en pantalla ancha: tres columnas (próximo partido y resultados | grupos | afición).
-  const results = [...ms.filter(m => m.hs !== null)].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 4);
-  if (wide) return (
-    <div className="screen home home-wide">
-      <div className="home-col">{heroEl}{teamEl}{nextEl}
-        {results.length > 0 && <section>
-          <SectionHead icon="check" title={t("Resultados", "Emaitzak", "Résultats")} action={{ label: t("Calendario", "Egutegia", "Programme"), onClick: () => go("partidos") }} />
-          <div className="match-list">{results.map(m => <MatchRow key={m.id} m={m} groupAbove />)}</div>
-        </section>}
-      </div>
-      <div className="home-col">{phasesEl}</div>
-      <div className="home-col"><FanRanking counts={fanCounts} /></div>
-    </div>
-  );
-  return (
-    <div className="screen home">
-      {heroEl}
-      {teamEl}
-      {phasesEl}
-      {nextEl}
+
+      {wide && ms.some(m => m.hs !== null) && <section className="home-results">
+        <SectionHead icon="check" title={t("Resultados", "Emaitzak", "Résultats")} action={{ label: t("Calendario", "Egutegia", "Programme"), onClick: () => go("partidos") }} />
+        <div className="match-list">{[...ms.filter(m => m.hs !== null)].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || b.time.localeCompare(a.time)).slice(0, 4).map(m => <MatchRow key={m.id} m={m} groupAbove />)}</div>
+      </section>}
+
       <FanRanking counts={fanCounts} />
     </div>
   );
 }
 
-type HeroGame = { id: string; home: string; away: string; time: string; field: number; where: string };
+type HeroGame = { id: string; date?: string; home: string; away: string; time: string; field: number; where: string };
 
 /** Tarjeta de «Primer partido» / «En juego»: los partidos simultáneos, uno por campo, separados por una línea fina. */
 function MatchHero({ games, kind, loaded }: { games: HeroGame[]; kind: "live" | "next"; loaded?: boolean }) {
   const { tn, T } = useEngine(), { t, lang, locale } = useLang(), eu = lang === "eu";
-  const today = madridNow().date === tn.date;
+  const today = daysOf(tn).includes(madridNow().date);
   if (!games.length) return <section className="hero"><div className="hero-top"><span className="eyebrow">{tournamentTag(tn, locale)}</span></div><p className="hero-title">{loaded ? t("Fase de grupos finalizada", "Multzo-fasea amaitu da", "Phase de groupes terminée") : t("Cargando resultados…", "Emaitzak kargatzen…", "Chargement des scores…")}</p></section>;
   const where = (w: string) => (w.startsWith("g:") ? groupName(w.slice(2), lang) : phaseName(w.slice(2).split(" · ")[0] as KOKind, lang) + " · " + koCode(w.split(" · ")[1], lang));
   const sorted = [...games].sort((a, b) => a.field - b.field);
   const common = new Set(sorted.map(g => g.where)).size === 1; // mismo grupo en todas las columnas: se indica una sola vez, arriba a la derecha
   return (
     <section className={"hero" + (kind === "live" ? " hero-live" : "")} aria-label={kind === "live" ? t("Partidos en juego", "Jokoan dauden partidak", "Matchs en cours") : t("Próximo partido", "Hurrengo partida", "Prochain match")}>
-      <div className="hero-top">{kind === "live" ? <span className="eyebrow live">{t("Ahora mismo", "Orain bertan", "En ce moment")}</span> : <span className="eyebrow">{today ? t("Próximo partido", "Hurrengo partida", "Prochain match") : t("Primer partido", "Lehen partida", "Premier match")}</span>}{common && <small className="hero-where">{where(sorted[0].where)}</small>}</div>
+      <div className="hero-top">{kind === "live" ? <span className="eyebrow live">{t("Ahora mismo", "Orain bertan", "En ce moment")}</span> : <span className="eyebrow">{today ? t("Próximo partido", "Hurrengo partida", "Prochain match") : t("Primer partido", "Lehen partida", "Premier match")}{daysOf(tn).length > 1 && sorted[0].date ? " · " + dayShort(sorted[0].date, locale) : ""}</span>}{common && <small className="hero-where">{where(sorted[0].where)}</small>}</div>
       <div className={"hero-cols" + (sorted.length > 1 ? " two" : "")}>
         {sorted.map((g, i) => (
           <div key={g.id} className="hero-col-wrap">
@@ -131,7 +115,7 @@ function MatchHero({ games, kind, loaded }: { games: HeroGame[]; kind: "live" | 
               <small className="hero-field">{fieldName(g.field, lang)}</small>
               <div className="hero-pair">
                 <TeamLink id={g.home} className="hero-team"><Crest id={g.home} size={48} /><b>{T(g.home).name}</b></TeamLink>
-                <span className="hero-mid">{kind === "live" ? <LiveBadge /> : <b>{g.time}</b>}</span>
+                <div className="hero-mid">{kind === "live" ? <LiveBadge /> : <b>{g.time}</b>}</div>
                 <TeamLink id={g.away} className="hero-team"><Crest id={g.away} size={48} /><b>{T(g.away).name}</b></TeamLink>
               </div>
             </div>
@@ -167,13 +151,13 @@ function Podium({ oro, plata }: { oro: KOGame; plata: KOGame }) {
 }
 
 function TeamCard({ id, ms, koResults, onOpen }: { id: string; ms: Match[]; koResults: Record<string, ResultRow>; onOpen: () => void }) {
-  const { T, knockout, matchState } = useEngine(), { t: tr, lang } = useLang(), eu = lang === "eu";
+  const { tn, T, knockout, matchState } = useEngine(), { t: tr, lang, locale } = useLang(), eu = lang === "eu";
   const t = T(id), tone = clubTone(t.crest ?? t.name, id);
   // Próximo partido del equipo: primero los de grupos; si ya acabaron, su próxima eliminatoria.
   const groupNext = ms.filter(m => (m.home === id || m.away === id) && m.hs === null).sort(byTime)[0];
   const koNext = groupNext ? undefined : (["Oro", "Plata"] as const).flatMap(k => knockout(k, ms, koResults)).filter(g => (g.home === id || g.away === id) && !validKO(g)).sort(byTime)[0];
   const next = groupNext
-    ? { time: groupNext.time, field: groupNext.field, opp: groupNext.home === id ? groupNext.away : groupNext.home, oppLabel: "", where: groupName(groupNext.group, lang), live: matchState(groupNext.time, false) === "live" }
+    ? { time: groupNext.time, field: groupNext.field, opp: groupNext.home === id ? groupNext.away : groupNext.home, oppLabel: "", where: groupName(groupNext.group, lang), live: matchState(groupNext.time, false, groupNext.date) === "live", day: groupNext.date }
     : koNext ? { time: koNext.time, field: koNext.field, opp: koNext.home === id ? koNext.away : koNext.home, oppLabel: koNext.home === id ? koNext.awayLabel : koNext.homeLabel, where: phaseName(koNext.kind, lang) + " · " + koCode(koNext.code, lang), live: matchState(koNext.time, false) === "live" } : null;
   const oppName = next ? (next.opp ? T(next.opp).name : koLabel(next.oppLabel, lang)) : "";
   // Sin partidos pendientes: su último partido de fase final dice cómo ha terminado (tarjeta reducida)
@@ -202,7 +186,7 @@ function TeamCard({ id, ms, koResults, onOpen }: { id: string; ms: Match[]; koRe
     <button type="button" className="team-card" onClick={onOpen} aria-label={next ? `${tr("Mi equipo", "Nire taldea", "Mon équipe")}: ${t.name} ${tr("contra", "eta", "contre")} ${oppName}, ${next.time}` : `${tr("Mi equipo", "Nire taldea", "Mon équipe")}: ${t.name}`} style={{ "--tc-bg": tone.bg, "--tc-fg": tone.fg } as CSSProperties}>
       <span className="team-card-label">
         {next?.live ? <LiveBadge /> : <span>{tr("Próximo partido", "Hurrengo partida", "Prochain match")}</span>}
-        {next && <span className="team-card-where">{next.where}</span>}
+        {next && <span className="team-card-where">{daysOf(tn).length > 1 && "day" in next && next.day ? dayShort(next.day, locale) + " · " : ""}{next.where}</span>}
       </span>
       {next ? (
         <span className="duel">

@@ -11,7 +11,7 @@ export function makeEngine(tn: Tournament) {
   /** Empate total: se mantiene el orden del dossier (antes de jugar, la clasificación sigue el orden de la lista). */
   const order = (id: string) => tn.teams.findIndex(t => t.id === id);
   const teamIds = (g: G) => tn.teams.filter(t => t.group === g).map(t => t.id);
-  const matches: Match[] = tn.schedule.map(m => ({ ...m, id: tn.idPrefix + "grupo-" + m.group + "-" + m.time.replace(":", "") + "-c" + m.field, hs: null, as: null }));
+  const matches: Match[] = tn.schedule.map(m => ({ ...m, date: m.date ?? tn.date, id: tn.idPrefix + "grupo-" + m.group + "-" + m.time.replace(":", "") + "-c" + m.field, hs: null, as: null }));
 
   /** ¿Este id de resultado pertenece a este torneo? (la edición original no lleva prefijo) */
   const owns = (id: string) => (tn.idPrefix ? id.startsWith(tn.idPrefix) : /^(grupo|oro|plata)-/.test(id));
@@ -60,10 +60,12 @@ export function makeEngine(tn: Tournament) {
     return null;
   }
 
-  function matchState(time: string, done: boolean): MatchState {
+  function matchState(time: string, done: boolean, date?: string): MatchState {
     if (done) return "final";
     const n = madridNow();
-    if (n.date !== tn.date) return "pending";
+    const day = date ?? tn.date;
+    if (n.date < day) return "pending";
+    if (n.date > day) return "awaiting";
     const t = minutes(time);
     return n.mins >= t && n.mins < t + tn.matchMinutes ? "live" : n.mins >= t + tn.matchMinutes ? "awaiting" : "pending";
   }
@@ -78,24 +80,26 @@ export function makeEngine(tn: Tournament) {
   const koField = (kind: KOKind) => (kind === "Oro" ? 1 : 2) as 1 | 2;
 
   function knockout(kind: KOKind, ms: Match[], results: Record<string, ResultRow>): KOGame[] {
+    const ko = tn.ko;
+    if (!ko) return []; // fases finales por determinar
     const field = koField(kind), k = kind.toLowerCase(), p = tn.idPrefix, oro = kind === "Oro";
     const game = (code: string, round: KOGame["round"], time: string, home: string | null, away: string | null, homeLabel: string, awayLabel: string): KOGame => {
       const id = p + k + "-" + code.toLowerCase();
       return { id, kind, round, code, time, field, home, away, homeLabel, awayLabel, result: results[id] };
     };
     // Torneos de 8 equipos (2 grupos): se empieza en semifinales, cruzando los grupos (A1–B2, B1–A2 / A3–B4, B3–A4).
-    if (!tn.ko.cf) {
+    if (!ko.cf) {
       const qs = oro ? [["A1", "B2"], ["B1", "A2"]] : [["A3", "B4"], ["B3", "A4"]];
-      const sf = qs.map((q, i) => game("SF" + (i + 1), "SF", tn.ko.sf[i], seed(q[0], ms), seed(q[1], ms), q[0], q[1]));
-      return [...sf, game("FINAL", "FINAL", tn.ko.final, koWinner(sf[0]), koWinner(sf[1]), "Ganador SF1", "Ganador SF2")];
+      const sf = qs.map((q, i) => game("SF" + (i + 1), "SF", ko.sf[i], seed(q[0], ms), seed(q[1], ms), q[0], q[1]));
+      return [...sf, game("FINAL", "FINAL", ko.final, koWinner(sf[0]), koWinner(sf[1]), "Ganador SF1", "Ganador SF2")];
     }
     const qs = oro ? [["A1", "B2"], ["B1", "A2"], ["C1", "D2"], ["D1", "C2"]] : [["A3", "B4"], ["B3", "A4"], ["C3", "D4"], ["D3", "C4"]];
-    const cf = qs.map((q, i) => game("CF" + (i + 1), "CF", tn.ko.cf![i], seed(q[0], ms), seed(q[1], ms), q[0], q[1]));
+    const cf = qs.map((q, i) => game("CF" + (i + 1), "CF", ko.cf![i], seed(q[0], ms), seed(q[1], ms), q[0], q[1]));
     const sf = [
-      game("SF1", "SF", tn.ko.sf[0], koWinner(cf[0]), koWinner(cf[2]), "Ganador CF1", "Ganador CF3"),
-      game("SF2", "SF", tn.ko.sf[1], koWinner(cf[1]), koWinner(cf[3]), "Ganador CF2", "Ganador CF4"),
+      game("SF1", "SF", ko.sf[0], koWinner(cf[0]), koWinner(cf[2]), "Ganador CF1", "Ganador CF3"),
+      game("SF2", "SF", ko.sf[1], koWinner(cf[1]), koWinner(cf[3]), "Ganador CF2", "Ganador CF4"),
     ];
-    return [...cf, ...sf, game("FINAL", "FINAL", tn.ko.final, koWinner(sf[0]), koWinner(sf[1]), "Ganador SF1", "Ganador SF2")];
+    return [...cf, ...sf, game("FINAL", "FINAL", ko.final, koWinner(sf[0]), koWinner(sf[1]), "Ganador SF1", "Ganador SF2")];
   }
 
   /** Clave con la que se registra la afición de un equipo en este torneo. */

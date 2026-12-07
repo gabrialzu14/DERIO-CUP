@@ -9,15 +9,16 @@ import { Clasificacion } from "./Clasificacion";
 import { Fases } from "./Fases";
 import { Team } from "./Team";
 import { More } from "./More";
+import { Manager, ACCESS, AUTH_KEY, MANAGER_ACCESS_EVENT } from "./Manager";
 import { Dialog } from "./Dialog";
 import { Feedback, hasRatedAny, askDismissed, markAskDismissed } from "./Feedback";
 import { Welcome } from "./Welcome";
-import { startReveal } from "../lib/reveal";
+import { revealInstantly, startReveal } from "../lib/reveal";
 import { smooth } from "../lib/smooth";
 import { scrollToTop } from "../lib/scroll";
 import { useLang, pick as byLang } from "../lib/i18n";
 import { EngineContext, OpenTeamContext, makeEngine } from "../lib/engine";
-import { BRAND, SB_URL, koWinner, sbHeaders, tournamentTag, type G, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
+import { BRAND, SB_URL, daysOf, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
 import type { useTheme } from "../lib/useTheme";
 
 export type TabId = "inicio" | "partidos" | "clasificacion" | "fases" | "mas" | "equipo";
@@ -41,7 +42,7 @@ const routeFromHash = (teams: string[]): { tab: TabId; team: string | null } => 
   return { tab: TAB_IDS.includes(h as TabId) ? (h as TabId) : "inicio", team: null };
 };
 
-/** Modo web (incrustada en cdderio.com): torneos como pestañas en la cabecera y cambio de torneo desde ahí. */
+/** Modo web (?web=1, incrustada en cdderio.com): torneos como pestañas en la cabecera y cambio de torneo desde ahí. */
 export type WebMode = { tournaments: Tournament[]; onSwitch: (id: string) => void };
 
 export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; onExit: () => void; themeCtl: ReturnType<typeof useTheme>; web?: WebMode }) {
@@ -49,10 +50,10 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
   // La edición original conserva sus claves antiguas para no perder la elección de equipo.
   const teamKey = tn.idPrefix ? "derio-cup-team:" + tn.id : "derio-cup-team", cacheKey = "derio-cup-cache-v2" + (tn.idPrefix ? ":" + tn.id : "");
 
-  // En modo web no hay bienvenida ni «Elige tu equipo»: se entra sin equipo elegido o con el Derio, y se cambia desde la cabecera.
+  // Modo web: sin bienvenida ni «Elige tu equipo»; se entra con el Derio (o sin equipo) y se cambia desde la cabecera. No se lee ni se guarda el equipo de la app normal.
   const webTeam = tn.teams.some(x => x.id === "derio") ? "derio" : "neutral", [teamDlg, setTeamDlg] = useState(false);
-  const [selected, setSelected] = useState<string | null>(() => store.get(teamKey) ?? (web ? webTeam : null)), [choosing, setChoosing] = useState<string | null>(null);
-  const [tab, setTab] = useState<TabId>(() => routeFromHash(tn.teams.map(t => t.id)).tab), [viewTeam, setViewTeam] = useState<string | null>(() => routeFromHash(tn.teams.map(t => t.id)).team), [group, setGroup] = useState<G>("A"), [phase, setPhase] = useState<"oro" | "plata">("oro");
+  const [selected, setSelected] = useState<string | null>(() => web ? webTeam : store.get(teamKey)), [choosing, setChoosing] = useState<string | null>(null);
+  const [tab, setTab] = useState<TabId>(() => routeFromHash(tn.teams.map(t => t.id)).tab), [viewTeam, setViewTeam] = useState<string | null>(() => routeFromHash(tn.teams.map(t => t.id)).team), [group, setGroup] = useState<G>(() => groupsOf(tn)[0] ?? "A"), [phase, setPhase] = useState<"oro" | "plata">("oro");
   const [scores, setScores] = useState<Scores>({}), [koResults, setKoResults] = useState<Results>({});
   const [fanCounts, setFanCounts] = useState<Record<string, number>>({});
   const [loaded, setLoaded] = useState(false), [offline, setOffline] = useState(false), [syncing, setSyncing] = useState(false), [lastSync, setLastSync] = useState<Date | null>(null);
@@ -115,22 +116,30 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
       setFanCounts(z);
     } catch {}
   }, [engine]);
+  // Lápiz de la cabecera: solo para quien ha canjeado el código de responsable.
+  const [isManager, setIsManager] = useState(false), [managerOpen, setManagerOpen] = useState(false);
+  useEffect(() => {
+    const read = () => { try { setIsManager(localStorage.getItem(AUTH_KEY) === ACCESS); } catch { setIsManager(false); } };
+    read(); window.addEventListener("storage", read); window.addEventListener(MANAGER_ACCESS_EVENT, read);
+    return () => { window.removeEventListener("storage", read); window.removeEventListener(MANAGER_ACCESS_EVENT, read); };
+  }, []);
   useEffect(() => {
     load(); loadFans();
     // Refresco automático solo el día del torneo (hora de Madrid): cada minuto con la app a la vista y al volver a ella.
     // El resto de días se carga al abrir y con el botón de actualizar.
-    const live = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()) === tn.date;
-    const timer = setInterval(() => { if (live() && document.visibilityState === "visible") { load(); loadFans(); } }, 60000);
-    const onVisible = () => { if (live() && document.visibilityState === "visible") load(); };
+    const live = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+    const days = daysOf(tn); const isDay = () => days.includes(live());
+    const timer = setInterval(() => { if (isDay() && document.visibilityState === "visible") { load(); loadFans(); } }, 60000);
+    const onVisible = () => { if (isDay() && document.visibilityState === "visible") load(); };
     window.addEventListener("online", onVisible); document.addEventListener("visibilitychange", onVisible);
     return () => { clearInterval(timer); window.removeEventListener("online", onVisible); document.removeEventListener("visibilitychange", onVisible); };
-  }, [load, loadFans, tn.date]);
+  }, [load, loadFans, tn]);
 
   const ms = useMemo(() => engine.matches.map(m => (scores[m.id] ? { ...m, hs: scores[m.id][0], as: scores[m.id][1] } : m)), [engine, scores]);
 
   /* ---- torneo terminado (ya hay campeón de Oro y de Plata): se pide la opinión en una ventana, una sola vez por dispositivo (si se cierra o se valora, no vuelve a salir).
          Sale al entrar si ya ha terminado y también en el momento en que termina; si hay otro diálogo abierto (p. ej. quien publica la final), espera a que se cierre. ---- */
-  const tournamentOver = useMemo(() => (["Oro", "Plata"] as const).every(k => !!koWinner(engine.knockout(k, ms, koResults).find(g => g.round === "FINAL")!)), [engine, ms, koResults]);
+  const tournamentOver = useMemo(() => !!tn.ko && (["Oro", "Plata"] as const).every(k => !!koWinner(engine.knockout(k, ms, koResults).find(g => g.round === "FINAL")!)), [engine, tn.ko, ms, koResults]);
   useEffect(() => {
     if (web || !netDone || !tournamentOver || selected === null || fairplay || askFeedback) return;
     if (askDismissed() || hasRatedAny()) return;
@@ -155,10 +164,13 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
     setTimeout(() => { store.set(teamKey, id); smooth(() => { setSelected(id); setChoosing(null); setFairplay(true); }); scrollToTop(); history.replaceState(null, "", window.location.pathname); setTab("inicio"); }, 220);
   };
   const neutral = () => { store.set(teamKey, "neutral"); setSelected("neutral"); setFairplay(true); scrollToTop(); setTab("inicio"); };
-  const changeTeam = () => { if (web) { setTeamDlg(true); return; } store.del(teamKey); setSelected(null); };
-  const webPick = (id: string) => { store.set(teamKey, id); setSelected(id); setTeamDlg(false); };
+  const changeTeam = () => { store.del(teamKey); setSelected(null); };
+  const webPick = (id: string) => { setSelected(id); setTeamDlg(false); };
   const exit = () => { history.replaceState(null, "", window.location.pathname); onExit(); };
 
+  // Pantallas ya vistas: se corre antes de que el observador de cambios marque los recuadros nuevos.
+  const visited = useRef(new Set<string>());
+  useLayoutEffect(() => { const key = tab + "|" + (viewTeam ?? ""); if (visited.current.has(key)) revealInstantly(); visited.current.add(key); }, [tab, viewTeam]);
   useLayoutEffect(() => { const m = mainRef.current; return m ? startReveal(m) : undefined; }, [selected]); // antes del primer pintado: los recuadros nacen ocultos y no hay destello
   useSlider(tabsRef, "[aria-current=page]", tab + "|" + viewTeam + "|" + selected);
   const validTeam = selected === "neutral" || (!!selected && tn.teams.some(t => t.id === selected));
@@ -185,12 +197,14 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
             <div className="header-actions">
               {web && <button type="button" className="icon-btn" aria-label={t("Cambiar de equipo", "Aldatu taldea", "Changer d’équipe")} onClick={() => setTeamDlg(true)}><Icon name="switch" size={20} /></button>}
               {mine !== "neutral" && <button type="button" className="icon-btn avatar" aria-label={t("Mi equipo: ", "Nire taldea: ", "Mon équipe : ") + engine.T(mine).name} onClick={() => go("equipo", { team: mine })}><Crest id={mine} size={26} /></button>}
+              {isManager && <button type="button" className="icon-btn edit-btn" aria-label={t("Gestión de resultados", "Emaitzen kudeaketa", "Gestion des scores")} onClick={() => setManagerOpen(true)}><Icon name="pencil" size={20} /></button>}
               <button type="button" className={"icon-btn" + (syncing ? " is-spinning" : "")} aria-label={t("Actualizar resultados", "Eguneratu emaitzak", "Actualiser les scores")} onClick={() => load(true)}><Icon name="refresh" size={20} /></button>
               <button type="button" className="icon-btn" aria-label={resolved === "dark" ? t("Cambiar a modo claro", "Aldatu modu argira", "Passer en mode clair") : t("Cambiar a modo oscuro", "Aldatu modu ilunera", "Passer en mode sombre")} onClick={toggle}><Icon name={resolved === "dark" ? "sun" : "moon"} size={20} /></button>
             </div>
           </div>
-        {tnTabs("web-tn-m")}
+          {tnTabs("web-tn-m")}
         </header>
+        {isManager && managerOpen && <Manager ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} onClose={() => setManagerOpen(false)} />}
 
         {offline && <div className="banner" role="status"><Icon name="wifi" size={18} /><span>{t("Sin conexión. Mostrando los últimos datos guardados.", "Ez dago konexiorik. Gordetako azken datuak ikusten ari zara.", "Hors connexion. Affichage des dernières données enregistrées.")}</span><button type="button" onClick={() => load(true)}>{t("Reintentar", "Saiatu berriro", "Réessayer")}</button></div>}
 
