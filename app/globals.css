@@ -1358,14 +1358,20 @@ html:has(.landing), body:has(.landing) { overflow: hidden; height: 100%; }
 .landing { --cup: clamp(72px, 15dvh, 150px); }
 .landing-cup { width: var(--cup) !important; height: calc(var(--cup) * 1.1) !important; }
 .landing-head .wordmark { margin-top: clamp(6px, 1.6dvh, 14px); }
-.landing-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-.landing-list::-webkit-scrollbar { display: none; }
-.landing .sponsors { margin-top: auto; padding-top: clamp(10px, 2.4dvh, 28px); flex: 0 0 auto; }
+/* La lista ocupa el hueco entre el logo y los colaboradores: con más torneos, las tarjetas se encogen (y su contenido con ellas). */
+.landing-list { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; gap: clamp(4px, 1.1dvh, 10px); overflow: hidden; }
+.landing-list > .list-title { flex: 0 0 auto; }
+.landing .tourney-card { flex: 1 1 0; min-height: 0; max-height: 88px; padding-block: 0; container-type: size; }
+.landing .date-tile { --d: min(62px, 74cqh); height: var(--d); width: calc(var(--d) * .935); border-radius: calc(var(--d) * .26); }
+.landing .date-tile b { font-size: calc(var(--d) * .42); }
+.landing .date-tile.multi b { font-size: calc(var(--d) * .29); }
+.landing .date-tile small { margin-top: calc(var(--d) * .06); font-size: calc(var(--d) * .18); }
+.landing .tourney-text b { font-size: min(1.375rem, 30cqh); }
+.landing .when-pill { font-size: min(.6875rem, 17cqh); padding: min(3px, 4cqh) min(9px, 14cqh); }
+.landing .tourney-card > .icon { width: min(20px, 30cqh); height: min(20px, 30cqh); }
+.landing .sponsors { margin-top: 0; padding-top: clamp(10px, 2.4dvh, 28px); flex: 0 0 auto; }
 @media (max-height: 720px) {
   .landing { --cup: clamp(60px, 11dvh, 150px); }
   .landing-head .wordmark { font-size: 2.125rem; }
   .landing-head p { margin-top: 4px; }
-  .landing-list { gap: 8px; }
-  .landing .tourney-card { min-height: 72px; padding-block: 8px; }
-  .landing .date-tile { height: 56px; }
 }

@@ -42,7 +42,7 @@ export function Landing({ tournaments, onSelect, themeButton }: { tournaments: T
       </section>
       <section className="sponsors" aria-labelledby={uid + "-s"}>
         <span className="sponsors-rule" aria-hidden="true" />
-        <h2 id={uid + "-s"} className="sponsors-label">{tr("Patrocinadores", "Babesleak", "Partenaires")}</h2>
+        <h2 id={uid + "-s"} className="sponsors-label">{tr("Colaboradores", "Laguntzaileak", "Collaborateurs")}</h2>
         <ul className="sponsors-list">
           {SPONSORS.map(s => {
             const asset = sponsorAsset(s.id);
