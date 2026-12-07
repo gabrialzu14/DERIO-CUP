@@ -41,12 +41,17 @@ const routeFromHash = (teams: string[]): { tab: TabId; team: string | null } => 
   return { tab: TAB_IDS.includes(h as TabId) ? (h as TabId) : "inicio", team: null };
 };
 
-export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit: () => void; themeCtl: ReturnType<typeof useTheme> }) {
+/** Modo web (incrustada en cdderio.com): torneos como pestañas en la cabecera y cambio de torneo desde ahí. */
+export type WebMode = { tournaments: Tournament[]; onSwitch: (id: string) => void };
+
+export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; onExit: () => void; themeCtl: ReturnType<typeof useTheme>; web?: WebMode }) {
   const engine = useMemo(() => makeEngine(tn), [tn]);
   // La edición original conserva sus claves antiguas para no perder la elección de equipo.
   const teamKey = tn.idPrefix ? "derio-cup-team:" + tn.id : "derio-cup-team", cacheKey = "derio-cup-cache-v2" + (tn.idPrefix ? ":" + tn.id : "");
 
-  const [selected, setSelected] = useState<string | null>(() => store.get(teamKey)), [choosing, setChoosing] = useState<string | null>(null);
+  // En modo web no hay bienvenida ni «Elige tu equipo»: se entra sin equipo elegido o con el Derio, y se cambia desde la cabecera.
+  const webTeam = tn.teams.some(x => x.id === "derio") ? "derio" : "neutral", [teamDlg, setTeamDlg] = useState(false);
+  const [selected, setSelected] = useState<string | null>(() => store.get(teamKey) ?? (web ? webTeam : null)), [choosing, setChoosing] = useState<string | null>(null);
   const [tab, setTab] = useState<TabId>(() => routeFromHash(tn.teams.map(t => t.id)).tab), [viewTeam, setViewTeam] = useState<string | null>(() => routeFromHash(tn.teams.map(t => t.id)).team), [group, setGroup] = useState<G>("A"), [phase, setPhase] = useState<"oro" | "plata">("oro");
   const [scores, setScores] = useState<Scores>({}), [koResults, setKoResults] = useState<Results>({});
   const [fanCounts, setFanCounts] = useState<Record<string, number>>({});
@@ -127,7 +132,7 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
          Sale al entrar si ya ha terminado y también en el momento en que termina; si hay otro diálogo abierto (p. ej. quien publica la final), espera a que se cierre. ---- */
   const tournamentOver = useMemo(() => (["Oro", "Plata"] as const).every(k => !!koWinner(engine.knockout(k, ms, koResults).find(g => g.round === "FINAL")!)), [engine, ms, koResults]);
   useEffect(() => {
-    if (!netDone || !tournamentOver || selected === null || fairplay || askFeedback) return;
+    if (web || !netDone || !tournamentOver || selected === null || fairplay || askFeedback) return;
     if (askDismissed() || hasRatedAny()) return;
     let id = 0;
     const tryOpen = () => { if (document.querySelector("dialog[open]")) id = window.setTimeout(tryOpen, 4000); else { setAskFeedback(true); markAskDismissed(); } };
@@ -150,15 +155,17 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
     setTimeout(() => { store.set(teamKey, id); smooth(() => { setSelected(id); setChoosing(null); setFairplay(true); }); scrollToTop(); history.replaceState(null, "", window.location.pathname); setTab("inicio"); }, 220);
   };
   const neutral = () => { store.set(teamKey, "neutral"); setSelected("neutral"); setFairplay(true); scrollToTop(); setTab("inicio"); };
-  const changeTeam = () => { store.del(teamKey); setSelected(null); };
+  const changeTeam = () => { if (web) { setTeamDlg(true); return; } store.del(teamKey); setSelected(null); };
+  const webPick = (id: string) => { store.set(teamKey, id); setSelected(id); setTeamDlg(false); };
   const exit = () => { history.replaceState(null, "", window.location.pathname); onExit(); };
 
   useLayoutEffect(() => { const m = mainRef.current; return m ? startReveal(m) : undefined; }, [selected]); // antes del primer pintado: los recuadros nacen ocultos y no hay destello
   useSlider(tabsRef, "[aria-current=page]", tab + "|" + viewTeam + "|" + selected);
   const validTeam = selected === "neutral" || (!!selected && tn.teams.some(t => t.id === selected));
-  if (!validTeam) return <EngineContext.Provider value={engine}><Welcome choosing={choosing} onPick={pick} onNeutral={neutral} onBack={exit} /></EngineContext.Provider>;
-  const mine = selected!;
+  if (!validTeam && !web) return <EngineContext.Provider value={engine}><Welcome choosing={choosing} onPick={pick} onNeutral={neutral} onBack={exit} /></EngineContext.Provider>;
+  const mine = validTeam ? selected! : webTeam;
 
+  const tnTabs = (cls: string) => web && web.tournaments.length > 1 ? <div className={"web-tn " + cls} role="group" aria-label={t("Torneo", "Txapelketa", "Tournoi")}>{web.tournaments.map(x => <button key={x.id} type="button" aria-current={x.id === tn.id ? "true" : undefined} onClick={() => x.id !== tn.id && web.onSwitch(x.id)}>{tournamentTag(x, locale)}</button>)}</div> : null;
   const activeNav = tab === "equipo" ? (viewTeam === mine ? "inicio" : fromTab.current) : tab;
   return (
     <EngineContext.Provider value={engine}>
@@ -171,12 +178,18 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
               <CupMark size={30} className="brand-grad" />
               <span><BrandName as="b" /><small>{tournamentTag(tn, locale)}</small></span>
             </button>
+            {web && <nav className="web-nav" aria-label={t("Navegación principal", "Nabigazio nagusia", "Navigation principale")}>
+              {NAV.map(n => <button key={n.id} type="button" aria-current={activeNav === n.id ? "page" : undefined} onClick={() => go(n.id)}>{navLabel[n.id] ?? n.label}</button>)}
+            </nav>}
+            {tnTabs("web-tn-d")}
             <div className="header-actions">
+              {web && <button type="button" className="icon-btn" aria-label={t("Cambiar de equipo", "Aldatu taldea", "Changer d’équipe")} onClick={() => setTeamDlg(true)}><Icon name="switch" size={20} /></button>}
               {mine !== "neutral" && <button type="button" className="icon-btn avatar" aria-label={t("Mi equipo: ", "Nire taldea: ", "Mon équipe : ") + engine.T(mine).name} onClick={() => go("equipo", { team: mine })}><Crest id={mine} size={26} /></button>}
               <button type="button" className={"icon-btn" + (syncing ? " is-spinning" : "")} aria-label={t("Actualizar resultados", "Eguneratu emaitzak", "Actualiser les scores")} onClick={() => load(true)}><Icon name="refresh" size={20} /></button>
               <button type="button" className="icon-btn" aria-label={resolved === "dark" ? t("Cambiar a modo claro", "Aldatu modu argira", "Passer en mode clair") : t("Cambiar a modo oscuro", "Aldatu modu ilunera", "Passer en mode sombre")} onClick={toggle}><Icon name={resolved === "dark" ? "sun" : "moon"} size={20} /></button>
             </div>
           </div>
+        {tnTabs("web-tn-m")}
         </header>
 
         {offline && <div className="banner" role="status"><Icon name="wifi" size={18} /><span>{t("Sin conexión. Mostrando los últimos datos guardados.", "Ez dago konexiorik. Gordetako azken datuak ikusten ari zara.", "Hors connexion. Affichage des dernières données enregistrées.")}</span><button type="button" onClick={() => load(true)}>{t("Reintentar", "Saiatu berriro", "Réessayer")}</button></div>}
@@ -187,7 +200,7 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
           {tab === "clasificacion" && <Clasificacion group={group} setGroup={setGroup} ms={ms} onRules={() => setRules(true)} />}
           {tab === "fases" && <Fases kind={phase} setKind={setPhase} ms={ms} koResults={koResults} />}
           {tab === "equipo" && viewTeam && <Team key={viewTeam} id={viewTeam} ms={ms} koResults={koResults} back={back} isMine={viewTeam === mine} goGroup={g => go("clasificacion", { group: g })} />}
-          {tab === "mas" && <More ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} changeTeam={changeTeam} changeTournament={exit} theme={theme} setTheme={setTheme} />}
+          {tab === "mas" && <More ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} changeTeam={changeTeam} changeTournament={web ? undefined : exit} theme={theme} setTheme={setTheme} />}
           {lastSync && tab !== "mas" && <p className="sync-note">{t("Actualizado a las ", "Eguneratuta: ", "Mis à jour à ")}{lastSync.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}</p>}
         </main>
 
@@ -200,6 +213,12 @@ export function TournamentApp({ tn, onExit, themeCtl }: { tn: Tournament; onExit
           </ul>
         </nav>, document.body)}
 
+        {teamDlg && <Dialog title={t("Cambiar de equipo", "Aldatu taldea", "Changer d’équipe")} onClose={() => setTeamDlg(false)}>
+          <div className="web-teams">
+            <button type="button" className={"web-team" + (mine === "neutral" ? " on" : "")} onClick={() => webPick("neutral")}><CupMark size={26} /><b>{t("Sin equipo (ver todo)", "Talderik gabe (dena ikusi)", "Sans équipe (tout voir)")}</b></button>
+            {tn.teams.map(x => <button key={x.id} type="button" className={"web-team" + (mine === x.id ? " on" : "")} onClick={() => webPick(x.id)}><Crest id={x.id} size={26} /><b>{x.name}</b></button>)}
+          </div>
+        </Dialog>}
         {askFeedback && <Dialog title={t("Danos tu opinión y ayúdanos a mejorar", "Eman iezaguzu zure iritzia eta lagun gaitzazu hobetzen", "Donnez-nous votre avis et aidez-nous à nous améliorer")} onClose={closeFeedback} compact><Feedback popup onClose={closeFeedback} /></Dialog>}
         {fairplay && <Dialog title={t("¡ANIMA A TU EQUIPO!", "ANIMATU ZURE TALDEA!", "ENCOURAGEZ VOTRE ÉQUIPE !")} onClose={() => setFairplay(false)} compact centered>
           <div className="fairplay">

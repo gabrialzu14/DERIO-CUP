@@ -1,4 +1,5 @@
 "use client";
+import { useWebWide } from "../lib/web";
 import { useState, type CSSProperties } from "react";
 import { Icon } from "./icons";
 import { clubTone } from "../lib/crests";
@@ -14,7 +15,7 @@ type Props = { ms: Match[]; koResults: Record<string, ResultRow>; selected: stri
 
 export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) {
   const { tn, groups, complete, knockout, matchState, table, teamIds } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
-  const neutral = selected === "neutral";
+  const neutral = selected === "neutral", wide = useWebWide();
   const groupsDone = groups.every(g => complete(g, ms));
   const oro = knockout("Oro", ms, koResults), plata = knockout("Plata", ms, koResults);
   const live = ms.filter(m => matchState(m.time, m.hs !== null) === "live");
@@ -35,12 +36,13 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
   const koGame = (g: KOGame): HeroGame => ({ id: g.id, home: g.home!, away: g.away!, time: g.time, field: g.field, where: "k:" + g.kind + " · " + g.code });
   const heroGames: HeroGame[] = live.length ? live.map(asGame) : koLive.length ? koLive.map(koGame) : pending.length ? pending.filter(m => m.time === pending[0].time).map(asGame) : nextKO ? [...oro, ...plata].filter(g => g.home && g.away && !validKO(g) && g.time === nextKO.time).map(koGame) : [];
 
-  return (
-    <div className="screen home">
+  const heroEl = (<>
       {finished ? <Podium oro={oroFinal} plata={plataFinal} /> : <MatchHero games={heroGames} kind={live.length || koLive.length ? "live" : "next"} loaded={loaded} />}
-
+  </>);
+  const teamEl = (<>
       {!neutral && <TeamCard id={selected} ms={ms} koResults={koResults} onOpen={() => go("equipo", { team: selected })} />}
-
+  </>);
+  const phasesEl = (<>
       {groupsDone ? <section aria-labelledby="home-ko">
         <SectionHead title={t("Fases finales", "Azken faseak", "Phases finales")} cup />
         <h2 id="home-ko" className="sr-only">{t("Fases finales", "Azken faseak", "Phases finales")}</h2>
@@ -75,12 +77,33 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
           </>}
         </TabPanel>
       </section>}
-
+  </>);
+  const nextEl = (<>
       {!finished && pending.length > 0 && <section>
         <SectionHead icon="ball" title={live.length ? t("A continuación", "Jarraian", "À suivre") : t("Próximos partidos", "Hurrengo partidak", "Prochains matchs")} action={{ label: t("Calendario", "Egutegia", "Programme"), onClick: () => go("partidos") }} />
         <div className="match-list">{pending.filter(m => !live.includes(m)).slice(0, 4).map(m => <MatchRow key={m.id} m={m} groupAbove />)}</div>
       </section>}
-
+  </>);
+  // Modo web en pantalla ancha: tres columnas (próximo partido y resultados | grupos | afición).
+  const results = [...ms.filter(m => m.hs !== null)].sort((a, b) => b.time.localeCompare(a.time)).slice(0, 4);
+  if (wide) return (
+    <div className="screen home home-wide">
+      <div className="home-col">{heroEl}{teamEl}{nextEl}
+        {results.length > 0 && <section>
+          <SectionHead icon="check" title={t("Resultados", "Emaitzak", "Résultats")} action={{ label: t("Calendario", "Egutegia", "Programme"), onClick: () => go("partidos") }} />
+          <div className="match-list">{results.map(m => <MatchRow key={m.id} m={m} groupAbove />)}</div>
+        </section>}
+      </div>
+      <div className="home-col">{phasesEl}</div>
+      <div className="home-col"><FanRanking counts={fanCounts} /></div>
+    </div>
+  );
+  return (
+    <div className="screen home">
+      {heroEl}
+      {teamEl}
+      {phasesEl}
+      {nextEl}
       <FanRanking counts={fanCounts} />
     </div>
   );

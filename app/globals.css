@@ -1330,3 +1330,43 @@ html[data-seen] .splash { display: none; }
 .bkv-champ .crest { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
 .bkv-champ b { font-size: 1.5rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
 .bkv-champ small { font-size: .6875rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+
+/* ---------- Modo web (incrustada en cdderio.com: ?web=1 o dentro de un iframe) ---------- */
+html[data-web] .splash { display: none; }
+.web-nav, .web-tn.web-tn-d { display: none; }
+.web-tn { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-2); overflow-x: auto; scrollbar-width: none; }
+.web-tn::-webkit-scrollbar { display: none; }
+.web-tn button { flex: 1 0 auto; min-height: 36px; padding-inline: 12px; border-radius: 10px; font-size: .8125rem; font-weight: 700; color: var(--text-2); white-space: nowrap; transition: background-color .15s, color .15s, box-shadow .15s; }
+.web-tn button:hover { color: var(--text); }
+.web-tn button[aria-current="true"] { background: var(--seg-on); color: var(--text); box-shadow: 0 1px 2px var(--shadow), 0 0 0 1px var(--line); }
+.web-tn-m { width: calc(100% - 32px); max-width: 648px; margin: 0 auto 10px; }
+.web-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 0 8px; }
+.web-team { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 14px; background: var(--surface-2); text-align: left; font-size: .875rem; line-height: 1.2; }
+.web-team b { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.web-team.on { box-shadow: inset 0 0 0 2px var(--accent); }
+.web-team:first-child { grid-column: 1 / -1; }
+
+@media (min-width: 1024px) {
+  html[data-web] .web-tn-m { display: none; }
+  html[data-web] .web-tn.web-tn-d { display: flex; }
+  html[data-web] .tabbar { display: none; }
+  html[data-web] .app-header-in { max-width: 1440px; padding-inline: 32px; gap: 20px; }
+  html[data-web] .brand { flex: 0 0 auto; }
+  html[data-web] .web-nav { display: flex; gap: 2px; margin-inline: auto; }
+  html[data-web] .web-nav button { height: 40px; padding-inline: 16px; border-radius: 12px; font-size: .875rem; font-weight: 700; color: var(--text-2); transition: background-color .15s, color .15s; }
+  html[data-web] .web-nav button:hover { color: var(--text); background: var(--surface-2); }
+  html[data-web] .web-nav button[aria-current="page"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+  html[data-web] .header-actions { margin-right: -8px; }
+  html[data-web] .main { max-width: 1440px; padding: 24px 32px 40px; }
+  html[data-web] .banner { max-width: 1376px; margin-inline: auto; }
+
+  .home-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .9fr); gap: 28px; align-items: start; }
+  .home-col { display: grid; gap: 20px; align-content: start; min-width: 0; }
+  .home-col > section { display: grid; gap: 10px; align-content: start; }
+  .cols-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .field-col, .phase-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+  .field-col > section { display: grid; gap: 10px; align-content: start; }
+  .field-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .grid-2x2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 28px; align-items: start; }
+  .group-block { display: grid; gap: 12px; align-content: start; min-width: 0; }
+}

@@ -13,6 +13,7 @@ import { LangProvider } from "./lib/i18n";
 import { smooth } from "./lib/smooth";
 import { preloadImages } from "./lib/preload";
 import { ONBOARDED_KEY, isInstalled } from "./lib/platform";
+import { isWeb, pickWebTournament, webTournaments } from "./lib/web";
 
 const TOURNAMENT_KEY = "derio-cup-tournament";
 
@@ -24,6 +25,8 @@ function App() {
   const themeCtl = useTheme();
 
   useEffect(() => {
+    // Modo web (incrustada en la web del club): sin pantalla de carga ni guion de instalación; entra directa al torneo de hoy, al próximo o al último.
+    if (isWeb()) { setCurrent(pickWebTournament().id); setOnboarding(false); setSplash(false); setReady(true); return; }
     // Recuerda el torneo elegido mientras siga vigente; si ya pasó, vuelve a la lista.
     let id: string | null = null;
     try { id = localStorage.getItem(TOURNAMENT_KEY); } catch {}
@@ -54,6 +57,7 @@ function App() {
   if (!ready || splash) return <Splash />;
   if (onboarding) return <Onboarding onDone={finishOnboarding} onSkip={finishOnboarding} themeCtl={themeCtl} />;
   const tn = getTournament(current);
+  if (tn && isWeb()) return <TournamentApp key={tn.id} tn={tn} onExit={() => {}} themeCtl={themeCtl} web={{ tournaments: webTournaments(), onSwitch: id => { smooth(() => setCurrent(id)); scrollToTop(); } }} />;
   if (tn) return <TournamentApp key={tn.id} tn={tn} onExit={() => choose(null)} themeCtl={themeCtl} />;
 
   const upcoming = TOURNAMENTS.filter(isUpcoming).sort((a, b) => a.date.localeCompare(b.date));

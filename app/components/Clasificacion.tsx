@@ -5,13 +5,30 @@ import { Icon } from "./icons";
 import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
 import { groupName } from "../lib/labels";
+import { useWebWide } from "../lib/web";
 import { byTime, type G, type Match } from "../lib/tournament";
 
 export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setGroup: (g: G) => void; ms: Match[]; onRules: () => void }) {
   const { T, groups, complete, table, zoneFor } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
   const tb = table(group, ms), gm = ms.filter(m => m.group === group).sort(byTime);
   const rounds = [gm.slice(0, 2), gm.slice(2, 4), gm.slice(4, 6)];
-  const done = complete(group, ms);
+  const done = complete(group, ms), wide = useWebWide();
+  // Modo web en pantalla ancha: los 4 grupos a la vez, en 2×2.
+  if (wide) return (
+    <div className="screen">
+      <div className="screen-title-row"><h1 className="screen-title">{t("Clasificaciones", "Sailkapenak", "Classements")}</h1><button type="button" className="link-btn" onClick={onRules}><Icon name="sort" size={18} strokeWidth={2.6} className="icon sort-ico" />{t("Desempates", "Irizpideak", "Départage")}</button></div>
+      <div className="grid-2x2">
+        {groups.map(g => { const gms = ms.filter(m => m.group === g).sort(byTime); return (
+          <section key={g} className="group-block">
+            <h2 className="list-title">{groupName(g, lang)}</h2>
+            <GroupTable group={g} ms={ms} />
+            {[gms.slice(0, 2), gms.slice(2, 4), gms.slice(4, 6)].map((round, i) => (
+              <div key={i} className="slot"><h3 className="slot-time">{t(`Jornada ${i + 1}`, `${i + 1}. jardunaldia`, `${i + 1}${i ? "e" : "re"} journée`)}<small>{round[0]?.time}</small></h3><div className="match-list">{round.map(m => <MatchRow key={m.id} m={m} />)}</div></div>
+            ))}
+          </section>); })}
+      </div>
+    </div>
+  );
   return (
     <div className="screen">
       <div className="screen-title-row"><h1 className="screen-title">{t("Clasificaciones", "Sailkapenak", "Classements")}</h1><button type="button" className="link-btn" onClick={onRules}><Icon name="sort" size={18} strokeWidth={2.6} className="icon sort-ico" />{t("Desempates", "Irizpideak", "Départage")}</button></div>

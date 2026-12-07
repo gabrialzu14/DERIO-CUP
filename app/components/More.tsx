@@ -74,7 +74,7 @@ function buildInfo(tn: Tournament, lang: Lang, locale: string): InfoItem[] {
   return items;
 }
 
-type Props = { ms: Match[]; koResults: Record<string, ResultRow>; setKoResults: Dispatch<SetStateAction<Record<string, ResultRow>>>; scores: Record<string, [number, number]>; setScores: Dispatch<SetStateAction<Record<string, [number, number]>>>; changeTeam: () => void; changeTournament: () => void; theme: ThemePref; setTheme: (t: ThemePref) => void };
+type Props = { ms: Match[]; koResults: Record<string, ResultRow>; setKoResults: Dispatch<SetStateAction<Record<string, ResultRow>>>; scores: Record<string, [number, number]>; setScores: Dispatch<SetStateAction<Record<string, [number, number]>>>; changeTeam: () => void; changeTournament?: () => void; theme: ThemePref; setTheme: (t: ThemePref) => void };
 
 export function More({ ms, koResults, setKoResults, scores, setScores, changeTeam, changeTournament, theme, setTheme }: Props) {
   const { tn } = useEngine(), { lang, t, locale } = useLang();
@@ -112,7 +112,7 @@ export function More({ ms, koResults, setKoResults, scores, setScores, changeTea
           </div>
         </div>
         {!installed && <button type="button" className="menu-item" onClick={() => setInstall(true)}><span className="menu-icon"><Icon name="install" /></span><span className="menu-text"><b>{t("Instalar la app", "Instalatu aplikazioa", "Installer l’application")}</b><small>{t("Añádela a tu pantalla de inicio", "Gehitu zure hasierako pantailara", "Ajoutez-la à votre écran d’accueil")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>}
-        <button type="button" className="menu-item" onClick={changeTournament}><span className="menu-icon"><Icon name="list" /></span><span className="menu-text"><b>{t("Cambiar de torneo", "Aldatu txapelketa", "Changer de tournoi")}</b><small>{t("Volver a la lista de torneos", "Itzuli txapelketen zerrendara", "Revenir à la liste des tournois")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>
+        {changeTournament && <button type="button" className="menu-item" onClick={changeTournament}><span className="menu-icon"><Icon name="list" /></span><span className="menu-text"><b>{t("Cambiar de torneo", "Aldatu txapelketa", "Changer de tournoi")}</b><small>{t("Volver a la lista de torneos", "Itzuli txapelketen zerrendara", "Revenir à la liste des tournois")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>}
         <button type="button" className="menu-item" onClick={changeTeam}><span className="menu-icon"><Icon name="switch" /></span><span className="menu-text"><b>{t("Cambiar de equipo", "Aldatu taldea", "Changer d’équipe")}</b><small>{t("Seleccionar otro participante", "Aukeratu beste talde bat", "Choisir une autre équipe")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>
         <button type="button" className="menu-item" onClick={() => setManager(true)}><span className="menu-icon"><Icon name="lock" /></span><span className="menu-text"><b>{t("Acceso responsables", "Arduradunen sarbidea", "Accès organisateurs")}</b><small>{t("Publicación de Resultados", "Emaitzen argitalpena", "Publication des résultats")}</small></span><Icon name="chevron" size={18} className="icon chev" /></button>
       </div>

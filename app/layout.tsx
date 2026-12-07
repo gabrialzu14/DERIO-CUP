@@ -3,6 +3,7 @@ import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { BRAND } from "./lib/tournament";
 import { THEME_COLORS, themeInitScript } from "./lib/theme";
+import { webInitScript } from "./lib/webInit";
 import { RegisterSW } from "./components/RegisterSW";
 
 const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-derio", display: "swap" });
@@ -34,7 +35,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <head><link rel="preload" href="/logo-derio-cup.webp" as="image" type="image/webp" crossOrigin="anonymous" /><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /><script dangerouslySetInnerHTML={{ __html: 'try{if(sessionStorage.getItem("derio-cup-splash"))document.documentElement.setAttribute("data-seen","")}catch(e){}' }} /></head>
+      <head><link rel="preload" href="/logo-derio-cup.webp" as="image" type="image/webp" crossOrigin="anonymous" /><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /><script dangerouslySetInnerHTML={{ __html: 'try{if(sessionStorage.getItem("derio-cup-splash"))document.documentElement.setAttribute("data-seen","")}catch(e){}' }} /><script dangerouslySetInnerHTML={{ __html: webInitScript }} /></head>
       <body className={montserrat.variable}><div id="scroller" className="scroller">{children}</div><RegisterSW /></body>
     </html>
   );

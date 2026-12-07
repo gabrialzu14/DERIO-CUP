@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Crest, CupMark, KOGameRow, PhaseNote, TabPanel, TeamLink, Tabs } from "./ui";
 import { useEngine } from "../lib/engine";
+import { useWebWide } from "../lib/web";
 import { useLang } from "../lib/i18n";
 import { fieldName, koCode, koLabel, phaseName, roundName } from "../lib/labels";
 import { byTime, koWinner, validKO, type KOGame, type KOKind, type Match, type ResultRow } from "../lib/tournament";
@@ -9,22 +10,36 @@ import { byTime, koWinner, validKO, type KOGame, type KOKind, type Match, type R
 const ROUNDS = ["CF", "SF", "FINAL"] as const;
 
 export function Fases({ kind, setKind, ms, koResults }: { kind: "oro" | "plata"; setKind: (k: "oro" | "plata") => void; ms: Match[]; koResults: Record<string, ResultRow> }) {
-  const { T, knockout } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
-  const K: KOKind = kind === "oro" ? "Oro" : "Plata";
-  const games = knockout(K, ms, koResults), champ = koWinner(games.find(g => g.round === "FINAL")!);
+  const { t, lang } = useLang(), wide = useWebWide();
+  // Modo web en pantalla ancha: el cuadro Oro y el Plata, lado a lado.
+  if (wide) return (
+    <div className="screen">
+      <h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1>
+      <div className="cols-2">{(["oro", "plata"] as const).map(k => <section key={k} className="phase-col"><h2 className="list-title"><i className={"dot " + (k === "oro" ? "gold" : "silver")} aria-hidden="true" />{phaseName(k === "oro" ? "Oro" : "Plata", lang)}</h2><PhaseBody kind={k} ms={ms} koResults={koResults} /></section>)}</div>
+    </div>
+  );
   return (
     <div className="screen">
       <h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1>
       <Tabs label={t("Fase final", "Azken fasea", "Phase finale")} idPrefix="fases" value={kind} onChange={setKind} items={[
         { key: "oro", label: <><i className="dot gold" aria-hidden="true" />{phaseName("Oro", lang)}</> }, { key: "plata", label: <><i className="dot silver" aria-hidden="true" />{phaseName("Plata", lang)}</> },
       ]} />
-      <TabPanel idPrefix="fases" tab={kind}>
-        <PhaseNote kind={K} />
-        <p className="note">{kind === "oro" ? t("Pasan los dos primeros de cada grupo.", "Multzo bakoitzeko lehen bi taldeak sailkatzen dira.", "Les deux premiers de chaque groupe se qualifient.") : t("Pasan el tercero y el cuarto de cada grupo.", "Multzo bakoitzeko hirugarren eta laugarren taldeak sailkatzen dira.", "Le troisième et le quatrième de chaque groupe se qualifient.")}</p>
-        {champ && <div className={"champion " + kind}><CupMark size={30} /><div><small>{t(`Campeón Fase ${K}`, `${phaseName(K, "eu")}ren txapelduna`, `Vainqueur ${phaseName(K, "fr")}`)}</small><b>{T(champ).name}</b></div><Crest id={champ} size={52} /></div>}
-        <Bracket kind={K} games={games} />
-      </TabPanel>
+      <TabPanel idPrefix="fases" tab={kind}><PhaseBody kind={kind} ms={ms} koResults={koResults} /></TabPanel>
     </div>
+  );
+}
+
+function PhaseBody({ kind, ms, koResults }: { kind: "oro" | "plata"; ms: Match[]; koResults: Record<string, ResultRow> }) {
+  const { T, knockout } = useEngine(), { t, lang } = useLang();
+  const K: KOKind = kind === "oro" ? "Oro" : "Plata";
+  const games = knockout(K, ms, koResults), champ = koWinner(games.find(g => g.round === "FINAL")!);
+  return (
+    <>
+      <PhaseNote kind={K} />
+      <p className="note">{kind === "oro" ? t("Pasan los dos primeros de cada grupo.", "Multzo bakoitzeko lehen bi taldeak sailkatzen dira.", "Les deux premiers de chaque groupe se qualifient.") : t("Pasan el tercero y el cuarto de cada grupo.", "Multzo bakoitzeko hirugarren eta laugarren taldeak sailkatzen dira.", "Le troisième et le quatrième de chaque groupe se qualifient.")}</p>
+      {champ && <div className={"champion " + kind}><CupMark size={30} /><div><small>{t(`Campeón Fase ${K}`, `${phaseName(K, "eu")}ren txapelduna`, `Vainqueur ${phaseName(K, "fr")}`)}</small><b>{T(champ).name}</b></div><Crest id={champ} size={52} /></div>}
+      <Bracket kind={K} games={games} />
+    </>
   );
 }
 
