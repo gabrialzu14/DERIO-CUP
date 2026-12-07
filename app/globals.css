@@ -1376,3 +1376,11 @@ html:has(.landing), body:has(.landing) { overflow: hidden; height: 100%; }
   .landing-head p { margin-top: 4px; }
 }
 .landing-head { padding-top: 18px; }
+/* Torneo finalizado (aún visible 72 h): tarjeta y fecha apagadas, y etiqueta «Finalizado» oscura que destaca. */
+.tourney-card.is-finished { background: var(--surface-2); }
+.tourney-card.is-finished .date-tile { background: #8a93a6; box-shadow: none; filter: saturate(.2); }
+.tourney-card.is-finished .tourney-text b { color: var(--text-2); }
+.tourney-card.is-finished .when-pill { background: #1c2536; color: #fff; border-color: #1c2536; }
+.tourney-card.is-finished .when-pill i { background: #fff; }
+:root[data-theme="dark"] .tourney-card.is-finished .when-pill { background: #e8ecf5; color: #111826; border-color: #e8ecf5; }
+:root[data-theme="dark"] .tourney-card.is-finished .when-pill i { background: #111826; }

@@ -29,7 +29,7 @@ export function Landing({ tournaments, onSelect, themeButton }: { tournaments: T
         {tournaments.map(t => {
           const ds = daysOf(t), p = dateParts(ds[0], locale), next = ds.find(d => d >= madridNow().date) ?? ds[ds.length - 1];
           return (
-            <button key={t.id} type="button" className="tourney-card" onClick={() => onSelect(t.id)} aria-label={`${BRAND} ${tournamentTag(t, locale)}`}>
+            <button key={t.id} type="button" className={"tourney-card" + (daysUntil(ds[ds.length - 1]) < 0 ? " is-finished" : "")} onClick={() => onSelect(t.id)} aria-label={`${BRAND} ${tournamentTag(t, locale)}`}>
               <span className={"date-tile" + (ds.length > 1 ? " multi" : "") + (lang === "eu" ? " month-first" : "")}><b>{ds.length > 1 ? ds.map(d => dateParts(d, locale).day).join("·") : p.day}</b><small>{p.monthShort}</small></span>
               <span className="tourney-text">
                 <b>{t.category}</b>
