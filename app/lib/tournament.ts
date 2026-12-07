@@ -112,6 +112,8 @@ export const datesLabel = (t: Pick<Tournament, "date" | "dates">, locale = "es-E
 export const datesLong = (t: Pick<Tournament, "date" | "dates">, locale = "es-ES") => joinDays(daysOf(t).map(d => dateParts(d, locale)), locale, "long");
 /** Etiqueta de cabecera: «2015 • 8 de Diciembre». */
 export const tournamentTag = (t: Pick<Tournament, "category" | "date" | "dates">, locale = "es-ES") => {
+  // Torneo ya terminado (pero aún visible): en vez de la fecha se indica «Finalizado».
+  if (daysUntil(daysOf(t).at(-1)!) < 0) return `${t.category} • ${locale.startsWith("eu") ? "Amaituta" : locale.startsWith("fr") ? "Terminé" : "Finalizado"}`;
   const ds = daysOf(t).map(d => dateParts(d, locale));
   // Varios días: mes abreviado («21 y 22 dic») para que quepa en la cabecera junto a los botones.
   return `${t.category} • ${ds.length > 1 ? joinDays(ds.map(p => ({ day: p.day, label: `${p.day} ${p.monthShort}` })), locale, "label") : ds[0].tag}`;
