@@ -13,7 +13,7 @@ import { LangProvider } from "./lib/i18n";
 import { smooth } from "./lib/smooth";
 import { preloadImages } from "./lib/preload";
 import { ONBOARDED_KEY, isInstalled } from "./lib/platform";
-import { isWeb, markWeb, pickWebTournament, webTournaments } from "./lib/web";
+import { isWeb, markWeb, webTournaments } from "./lib/web";
 
 const TOURNAMENT_KEY = "derio-cup-tournament";
 
@@ -25,8 +25,9 @@ function App() {
   const themeCtl = useTheme();
 
   useEffect(() => {
-    // Modo web (solo con ?web=1, incrustada en cdderio.com): sin pantalla de carga ni guion de instalación; entra directa al torneo de hoy, al próximo o al último.
-    if (isWeb()) { markWeb(); setCurrent(pickWebTournament().id); setOnboarding(false); setSplash(false); setReady(true); return; }
+    // Modo web (solo con ?web=1, incrustada en cdderio.com): cada visita empieza de cero en la pantalla de elegir día.
+    // Sin pantalla de carga ni guion de instalación, y sin leer el torneo ni el equipo guardados: la elección vive solo en memoria.
+    if (isWeb()) { markWeb(); setCurrent(null); setOnboarding(false); setSplash(false); setReady(true); return; }
     // Recuerda el torneo elegido mientras siga vigente; si ya pasó, vuelve a la lista.
     let id: string | null = null;
     try { id = localStorage.getItem(TOURNAMENT_KEY); } catch {}
@@ -57,14 +58,17 @@ function App() {
   if (!ready || splash) return <Splash />;
   if (onboarding) return <Onboarding onDone={finishOnboarding} onSkip={finishOnboarding} themeCtl={themeCtl} />;
   const tn = getTournament(current);
-  if (tn && isWeb()) return <TournamentApp key={tn.id} tn={tn} onExit={() => {}} themeCtl={themeCtl} web={{ tournaments: webTournaments(tn), onSwitch: id => { smooth(() => setCurrent(id)); scrollToTop(); } }} />;
+  // Modo web: la elección del día no se guarda (solo estado de React).
+  const chooseWeb = (id: string | null) => { smooth(() => setCurrent(id)); scrollToTop(); };
+  if (tn && isWeb()) return <TournamentApp key={tn.id} tn={tn} onExit={() => {}} themeCtl={themeCtl} web={{ tournaments: webTournaments(tn), onSwitch: chooseWeb, onChooser: () => chooseWeb(null) }} />;
   if (tn) return <TournamentApp key={tn.id} tn={tn} onExit={() => choose(null)} themeCtl={themeCtl} />;
 
   const upcoming = TOURNAMENTS.filter(isUpcoming).sort((a, b) => a.date.localeCompare(b.date));
+  if (isWeb() && !upcoming.length) upcoming.push([...TOURNAMENTS].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!); // modo web: si ya han pasado todos, se ofrece el último
   return (
     <Landing
       tournaments={upcoming}
-      onSelect={choose}
+      onSelect={isWeb() ? chooseWeb : choose}
       themeButton={<button type="button" className="icon-btn" aria-label={themeCtl.resolved === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"} onClick={themeCtl.toggle}><Icon name={themeCtl.resolved === "dark" ? "sun" : "moon"} size={20} /></button>}
     />
   );

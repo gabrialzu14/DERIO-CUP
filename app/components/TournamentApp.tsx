@@ -43,7 +43,7 @@ const routeFromHash = (teams: string[]): { tab: TabId; team: string | null } => 
 };
 
 /** Modo web (?web=1, incrustada en cdderio.com): torneos como pestañas en la cabecera y cambio de torneo desde ahí. */
-export type WebMode = { tournaments: Tournament[]; onSwitch: (id: string) => void };
+export type WebMode = { tournaments: Tournament[]; onSwitch: (id: string) => void; onChooser: () => void };
 
 export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; onExit: () => void; themeCtl: ReturnType<typeof useTheme>; web?: WebMode }) {
   const engine = useMemo(() => makeEngine(tn), [tn]);
@@ -214,7 +214,7 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
           {tab === "clasificacion" && <Clasificacion group={group} setGroup={setGroup} ms={ms} onRules={() => setRules(true)} />}
           {tab === "fases" && <Fases kind={phase} setKind={setPhase} ms={ms} koResults={koResults} />}
           {tab === "equipo" && viewTeam && <Team key={viewTeam} id={viewTeam} ms={ms} koResults={koResults} back={back} isMine={viewTeam === mine} goGroup={g => go("clasificacion", { group: g })} />}
-          {tab === "mas" && <More ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} changeTeam={changeTeam} changeTournament={web ? undefined : exit} theme={theme} setTheme={setTheme} />}
+          {tab === "mas" && <More ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} changeTeam={changeTeam} changeTournament={web ? web.onChooser : exit} theme={theme} setTheme={setTheme} />}
           {lastSync && tab !== "mas" && <p className="sync-note">{t("Actualizado a las ", "Eguneratuta: ", "Mis à jour à ")}{lastSync.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}</p>}
         </main>
 

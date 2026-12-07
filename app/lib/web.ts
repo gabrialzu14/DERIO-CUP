@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { TOURNAMENTS } from "./editions";
-import { daysOf, isUpcoming, madridNow, type Tournament } from "./tournament";
+import { daysOf, isUpcoming, type Tournament } from "./tournament";
 
 /** Modo web (app incrustada en cdderio.com): SOLO si la dirección lleva «?web=1». Nada más lo activa
     (ni iframe, ni tamaño de pantalla, ni dispositivo). Sin el parámetro, la app es la de siempre. */
@@ -36,12 +36,7 @@ export function useWebWide() {
   return w;
 }
 
-const first = (t: Tournament) => daysOf(t)[0], last = (t: Tournament) => daysOf(t).at(-1)!;
-/** Torneo con el que entra el modo web: el de hoy; si no, el próximo; y si ya han pasado todos, el último. */
-export function pickWebTournament(): Tournament {
-  const today = madridNow().date, all = [...TOURNAMENTS].sort((a, b) => first(a).localeCompare(first(b)));
-  return all.find(t => daysOf(t).includes(today)) ?? all.find(t => first(t) > today) ?? all.reduce((a, b) => (last(b) >= last(a) ? b : a));
-}
+const first = (t: Tournament) => daysOf(t)[0];
 /** Torneos que se ofrecen en la cabecera: los que siguen visibles en la app y, siempre, el que se muestra. */
 export function webTournaments(current: Tournament): Tournament[] {
   const set = new Map<string, Tournament>();
