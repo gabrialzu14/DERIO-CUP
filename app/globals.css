@@ -1350,3 +1350,22 @@ html[data-seen] .splash { display: none; }
 .day-title { font-size: .8125rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); margin: 4px 0 10px; }
 .date-tile.multi b { font-size: 1.0625rem; letter-spacing: -.02em; white-space: nowrap; }
 .icon-btn.edit-btn { color: var(--text); }
+/* Pantalla de elegir torneo: ocupa justo la pantalla, sin desplazamiento. El logo y los espacios se adaptan a la altura;
+   si aun así no cupiera (móviles muy bajos), solo la lista de torneos se desplaza por dentro. */
+html:has(.landing), body:has(.landing) { overflow: hidden; height: 100%; }
+.landing { height: 100dvh; min-height: 0; overflow: hidden; padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+.landing-head { padding-bottom: clamp(8px, 2.6dvh, 28px); flex: 0 0 auto; }
+.landing { --cup: clamp(72px, 15dvh, 150px); }
+.landing-cup { width: var(--cup) !important; height: calc(var(--cup) * 1.1) !important; }
+.landing-head .wordmark { margin-top: clamp(6px, 1.6dvh, 14px); }
+.landing-list { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.landing-list::-webkit-scrollbar { display: none; }
+.landing .sponsors { margin-top: auto; padding-top: clamp(10px, 2.4dvh, 28px); flex: 0 0 auto; }
+@media (max-height: 720px) {
+  .landing { --cup: clamp(60px, 11dvh, 150px); }
+  .landing-head .wordmark { font-size: 2.125rem; }
+  .landing-head p { margin-top: 4px; }
+  .landing-list { gap: 8px; }
+  .landing .tourney-card { min-height: 72px; padding-block: 8px; }
+  .landing .date-tile { height: 56px; }
+}
