@@ -37,7 +37,7 @@ export type Tournament = {
   /** Categoría que se muestra, p. ej. «2015» o «Benjamín 2017». */
   category: string;
   season: string;
-  /** Fecha del torneo (YYYY-MM-DD, hora de Madrid). Pasado ese día se oculta de la lista. */
+  /** Fecha del torneo (YYYY-MM-DD, hora de Madrid). Se oculta 72 horas después de su último día. */
   date: string;
   /** Torneos de varios días: todas las fechas, en orden (la primera es `date`). */
   dates?: string[];
@@ -125,7 +125,9 @@ export function daysUntil(iso: string) {
 /** Textos informativos y sede en el idioma elegido (con el castellano como respaldo). */
 export const infoFor = (t: Pick<Tournament, "info" | "infoEu" | "infoFr">, lang: string): InfoSpec => (lang === "eu" && t.infoEu) || (lang === "fr" && t.infoFr) || t.info;
 export const venueFor = (t: Pick<Tournament, "venue" | "venueEu" | "venueFr">, lang: string) => (lang === "eu" && t.venueEu) || (lang === "fr" && t.venueFr) || t.venue;
-export const isUpcoming = (t: Pick<Tournament, "date" | "dates">) => daysOf(t).at(-1)! >= madridNow().date;
+/** Un torneo sigue visible hasta 72 horas después de acabar (el último día, hasta su final, más 3 días). */
+export const VISIBLE_AFTER_DAYS = 3;
+export const isUpcoming = (t: Pick<Tournament, "date" | "dates">) => daysUntil(daysOf(t).at(-1)!) >= -VISIBLE_AFTER_DAYS;
 
 /* ---------- Supabase (lectura pública con clave publishable) ---------- */
 export const SB_URL = "https://qxhphzesbxlojcqjmswm.supabase.co";
