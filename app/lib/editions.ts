@@ -280,47 +280,47 @@ const SCHEDULE_2015B = rows([
    cuando llegue su dossier se añade `ko` al torneo y desaparece el aviso. */
 const D = { crest: "Danok Bat A" }, BGE16 = { crest: "BGE Aiboa" }, SESTAO = { crest: "Sestao River" };
 const TEAMS_2016_D1: Team[] = [
-  T("santutxu", "Santutxu", "A"), T("gernika", "Gernika", "A"), T("bge-arrigunaga", "BGE Arrigunaga", "A", BGE16), T("derio", "Derio", "A"),
+  T("santutxu", "Santutxu", "A"), T("gernika", "Gernika", "A"), T("bge-arrigunaga", "BGE Arrigunaga", "A", BGE16), T("leioa", "Leioa", "A"),
   T("danok-bat", "Danok Bat", "B", D), T("aurrera-vitoria", "Aurrera de Vitoria", "B"), T("bge-ereaga", "BGE Ereaga", "B", BGE16), T("baskauri", "Baskauri", "B"),
   T("romo", "Romo", "C"), T("deusto-c", "Deusto", "C", { pick: "Deusto (grupo C)" }), T("castro", "Castro", "C"), T("athletic", "Athletic Academy", "C"),
   T("galdakao", "Galdakao", "D"), T("barakaldo", "Barakaldo", "D"), T("portugalete", "Portugalete", "D"), T("sodupe", "Sodupe", "D"),
 ];
 const SCHEDULE_2016_D1 = rows([
   // Jornada 1
-  ["17:00", 1, "A", "santutxu", "gernika"], ["17:00", 2, "A", "bge-arrigunaga", "derio"],
+  ["17:00", 1, "A", "santutxu", "gernika"], ["17:00", 2, "A", "bge-arrigunaga", "leioa"],
   ["17:25", 1, "B", "danok-bat", "aurrera-vitoria"], ["17:25", 2, "B", "bge-ereaga", "baskauri"],
   ["17:50", 1, "C", "romo", "deusto-c"], ["17:50", 2, "C", "castro", "athletic"],
   ["18:15", 1, "D", "galdakao", "barakaldo"], ["18:15", 2, "D", "portugalete", "sodupe"],
   // Jornada 2
-  ["18:40", 1, "A", "santutxu", "bge-arrigunaga"], ["18:40", 2, "A", "gernika", "derio"],
+  ["18:40", 1, "A", "santutxu", "bge-arrigunaga"], ["18:40", 2, "A", "gernika", "leioa"],
   ["19:05", 1, "B", "danok-bat", "bge-ereaga"], ["19:05", 2, "B", "aurrera-vitoria", "baskauri"],
   ["19:30", 1, "C", "romo", "castro"], ["19:30", 2, "C", "deusto-c", "athletic"],
   ["19:55", 1, "D", "galdakao", "portugalete"], ["19:55", 2, "D", "barakaldo", "sodupe"],
   // Jornada 3
-  ["20:20", 1, "A", "santutxu", "derio"], ["20:20", 2, "A", "gernika", "bge-arrigunaga"],
+  ["20:20", 1, "A", "santutxu", "leioa"], ["20:20", 2, "A", "gernika", "bge-arrigunaga"],
   ["20:45", 1, "B", "danok-bat", "baskauri"], ["20:45", 2, "B", "aurrera-vitoria", "bge-ereaga"],
   ["21:10", 1, "C", "romo", "athletic"], ["21:10", 2, "C", "deusto-c", "castro"],
   ["21:35", 1, "D", "galdakao", "sodupe"], ["21:35", 2, "D", "barakaldo", "portugalete"],
 ]);
 const TEAMS_2016_D2: Team[] = [
-  T("leioa", "Leioa", "E"), T("sestao", "Sestao", "E", SESTAO), T("gaztelueta", "Gaztelueta", "E"), T("deusto-e", "Deusto", "E", { pick: "Deusto (grupo E)" }),
+  T("derio", "Derio", "E"), T("sestao", "Sestao", "E", SESTAO), T("gaztelueta", "Gaztelueta", "E"), T("deusto-e", "Deusto", "E", { pick: "Deusto (grupo E)" }),
   T("loiola-indauchu", "Loiola Indauchu", "F"), T("bermeo", "Bermeo", "F"), T("arenas", "Arenas", "F"), T("trapagaran", "Trapagaran", "F"),
   T("indartsu", "Indartsu", "G"), T("gurutzeta-berdea", "Gurutzeta Berdea", "G"), T("arrupe", "Sanse", "G", SANSE), T("lakua-arriaga", "Lakua Arriaga", "G"),
   T("laudio", "Laudio", "H"), T("indautxu", "Indautxu", "H"), T("salesianos", "Salesianos", "H"), T("karabigane", "Karabigane", "H"),
 ];
 const SCHEDULE_2016_D2 = rows([
   // Jornada 1
-  ["17:00", 1, "E", "leioa", "sestao"], ["17:00", 2, "E", "gaztelueta", "deusto-e"],
+  ["17:00", 1, "E", "derio", "sestao"], ["17:00", 2, "E", "gaztelueta", "deusto-e"],
   ["17:25", 1, "F", "loiola-indauchu", "bermeo"], ["17:25", 2, "F", "arenas", "trapagaran"],
   ["17:50", 1, "G", "indartsu", "gurutzeta-berdea"], ["17:50", 2, "G", "arrupe", "lakua-arriaga"],
   ["18:15", 1, "H", "laudio", "indautxu"], ["18:15", 2, "H", "salesianos", "karabigane"],
   // Jornada 2
-  ["18:40", 1, "E", "leioa", "gaztelueta"], ["18:40", 2, "E", "sestao", "deusto-e"],
+  ["18:40", 1, "E", "derio", "gaztelueta"], ["18:40", 2, "E", "sestao", "deusto-e"],
   ["19:05", 1, "F", "loiola-indauchu", "arenas"], ["19:05", 2, "F", "bermeo", "trapagaran"],
   ["19:30", 1, "G", "indartsu", "arrupe"], ["19:30", 2, "G", "gurutzeta-berdea", "lakua-arriaga"],
   ["19:55", 1, "H", "laudio", "salesianos"], ["19:55", 2, "H", "indautxu", "karabigane"],
   // Jornada 3
-  ["20:20", 1, "E", "leioa", "deusto-e"], ["20:20", 2, "E", "sestao", "gaztelueta"],
+  ["20:20", 1, "E", "derio", "deusto-e"], ["20:20", 2, "E", "sestao", "gaztelueta"],
   ["20:45", 1, "F", "loiola-indauchu", "trapagaran"], ["20:45", 2, "F", "bermeo", "arenas"],
   ["21:10", 1, "G", "indartsu", "lakua-arriaga"], ["21:10", 2, "G", "gurutzeta-berdea", "arrupe"],
   ["21:35", 1, "H", "laudio", "karabigane"], ["21:35", 2, "H", "indautxu", "salesianos"],
