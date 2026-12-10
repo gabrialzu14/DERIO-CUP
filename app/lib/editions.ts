@@ -249,6 +249,32 @@ const INFO_2017B_FR: InfoSpec = {
   venueImage: { src: "/ibaiondo-campo.jpg", alt: "Vue aérienne des terrains d’Ibaiondo" },
 };
 
+/* ------------------------------------------------------------------ 2015 B (26 de diciembre · 16 equipos, un solo día)
+   Mismas normas, comida y fases finales que el 2015 del 8 de diciembre; cambian equipos y horarios (11:30–19:00). */
+const TEAMS_2015B: Team[] = [
+  T("santurtzi", "Santurtzi", "A"), T("gazteak", "Gazteak", "A"), T("aranguren", "Aranguren", "A"), T("ariz", "Ariz", "A"),
+  T("zuazo", "Zuazo", "B"), T("ermua", "Ermua Blues", "B"), T("athletic", "Athletic Academy", "B"), T("derio", "Derio", "B"),
+  T("mungia", "Mungia", "C"), T("zorrotza", "Zorrotza", "C"), T("galdakao", "Galdakao", "C"), T("basurto", "Basurto", "C"),
+  T("betolatza", "Betolatza", "D"), T("arratia", "Arratia", "D"), T("baskauri", "Baskauri", "D"), T("gernika", "Gernika", "D"),
+];
+const SCHEDULE_2015B = rows([
+  // Jornada 1
+  ["11:30", 1, "A", "santurtzi", "gazteak"], ["11:30", 2, "A", "aranguren", "ariz"],
+  ["11:55", 1, "B", "zuazo", "ermua"], ["11:55", 2, "B", "athletic", "derio"],
+  ["12:20", 1, "C", "mungia", "zorrotza"], ["12:20", 2, "C", "galdakao", "basurto"],
+  ["12:45", 1, "D", "betolatza", "arratia"], ["12:45", 2, "D", "baskauri", "gernika"],
+  // Jornada 2
+  ["13:10", 1, "A", "santurtzi", "aranguren"], ["13:10", 2, "A", "gazteak", "ariz"],
+  ["13:35", 1, "B", "zuazo", "athletic"], ["13:35", 2, "B", "ermua", "derio"],
+  ["14:00", 1, "C", "mungia", "galdakao"], ["14:00", 2, "C", "zorrotza", "basurto"],
+  ["14:25", 1, "D", "betolatza", "baskauri"], ["14:25", 2, "D", "arratia", "gernika"],
+  // Jornada 3
+  ["14:50", 1, "A", "santurtzi", "ariz"], ["14:50", 2, "A", "gazteak", "aranguren"],
+  ["15:15", 1, "B", "zuazo", "derio"], ["15:15", 2, "B", "ermua", "athletic"],
+  ["15:40", 1, "C", "mungia", "basurto"], ["15:40", 2, "C", "zorrotza", "galdakao"],
+  ["16:05", 1, "D", "betolatza", "gernika"], ["16:05", 2, "D", "arratia", "baskauri"],
+]);
+
 /* ------------------------------------------------------------------ 2016 (21 y 22 de diciembre · un solo torneo, fase de grupos en dos días)
    Un torneo de 32 equipos (grupos A–D el 21 y E–H el 22). Las fases finales (27 y 28 de diciembre) aún están por determinar:
    cuando llegue su dossier se añade `ko` al torneo y desaparece el aviso. */
@@ -331,6 +357,15 @@ export const TOURNAMENTS: Tournament[] = [
     venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2015-",
     teams: TEAMS_2015, schedule: SCHEDULE_2015,
     ko: { cf: ["15:15", "15:40", "16:05", "16:30"], sf: ["16:55", "17:20"], final: "17:45" },
+    info: { ...INFO_2015, venueImage: { src: "/ibaiondo-campo.jpg", alt: "Plano aéreo de los campos de Ibaiondo" } },
+    infoEu: { ...INFO_2015_EU, venueImage: { src: "/ibaiondo-campo.jpg", alt: "Ibaiondoko zelaien ikuspegi aireko planoa" } },
+    infoFr: { ...INFO_2015_FR, venueImage: { src: "/ibaiondo-campo.jpg", alt: "Vue aérienne des terrains d’Ibaiondo" } },
+  },
+  {
+    id: "2015b", name: "Derio Cup", category: "2015", season: "2026/27", date: "2026-12-26",
+    venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2015b-",
+    teams: TEAMS_2015B, schedule: SCHEDULE_2015B,
+    ko: { cf: ["16:30", "16:55", "17:20", "17:45"], sf: ["18:10", "18:35"], final: "19:00" },
     info: { ...INFO_2015, venueImage: { src: "/ibaiondo-campo.jpg", alt: "Plano aéreo de los campos de Ibaiondo" } },
     infoEu: { ...INFO_2015_EU, venueImage: { src: "/ibaiondo-campo.jpg", alt: "Ibaiondoko zelaien ikuspegi aireko planoa" } },
     infoFr: { ...INFO_2015_FR, venueImage: { src: "/ibaiondo-campo.jpg", alt: "Vue aérienne des terrains d’Ibaiondo" } },
