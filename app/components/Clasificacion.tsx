@@ -82,7 +82,7 @@ export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; hi
             <span role="cell">{r.pj}</span><span role="cell">{r.gf}</span><span role="cell">{r.gc}</span><span role="cell">{r.dg > 0 ? "+" + r.dg : r.dg}</span><span role="cell" className="c-pts"><b>{r.pts}</b></span>
           </div>))}
       </div>
-      <div className="legend"><span><i className="dot gold" />{tn.ko ? t("Fase Oro", "Urrezko fasea", "Phase Or") : t("1.º y 2.º", "1.a eta 2.a", "1er et 2e")}</span><span><i className="dot silver" />{tn.ko ? t("Fase Plata", "Zilarrezko fasea", "Phase Argent") : t("3.º y 4.º", "3.a eta 4.a", "3e et 4e")}</span>{done && <span className="done"><Icon name="check" size={14} />{t("Grupo cerrado", "Multzoa itxita", "Groupe terminé")}</span>}</div>
+      <div className="legend"><span><i className="dot gold" />{t("Fase Oro", "Urrezko fasea", "Phase Or")}</span><span><i className="dot silver" />{t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</span>{done && <span className="done"><Icon name="check" size={14} />{t("Grupo cerrado", "Multzoa itxita", "Groupe terminé")}</span>}</div>
     </>
   );
 }

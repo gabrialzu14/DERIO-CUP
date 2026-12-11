@@ -424,7 +424,7 @@ button.menu-item:active { background: var(--surface-3); }
 .manager-bar b { color: var(--accent); font-weight: 800; }
 .manager-bar span { color: var(--text-2); font-weight: 600; }
 .manager-login { display: grid; gap: 14px; }
-.manager-card { display: grid; gap: 8px; padding: 12px; box-shadow: none; background: var(--surface-2); border-color: transparent; }
+.manager-card { scroll-margin-top: 8px; display: grid; gap: 8px; padding: 12px; box-shadow: none; background: var(--surface-2); border-color: transparent; }
 .manager-card.is-locked { opacity: .6; }
 .manager-meta { display: flex; align-items: center; gap: 8px; font-size: .75rem; font-weight: 600; color: var(--text-3); }
 .manager-meta b { font-size: .9375rem; font-weight: 800; color: var(--text); }

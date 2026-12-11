@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Dialog } from "./Dialog";
 import { FeedbackAdmin, cachedFeedback, loadFeedback } from "./FeedbackAdmin";
 import { useLang } from "../lib/i18n";
@@ -77,6 +77,19 @@ export function Manager({ ms, koResults, setKoResults, scores, setScores, onClos
   const kos = (["Oro", "Plata"] as const).flatMap(k => knockout(k, ms, koResults)).sort((a, b) => byTime(a, b) || a.field - b.field);
   const done = Object.keys(scores).length;
 
+  // Al abrir la gestión, salta a los partidos en juego: el primero sin resultado publicado (y su pareja del otro campo).
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (!ok || opinions) { jumped.current = false; return; }
+    if (jumped.current) return;
+    jumped.current = true;
+    const id = ms.slice().sort(byTime).find(m => !scores[m.id])?.id ?? kos.find(g => !validKO(g) && g.home && g.away)?.id;
+    if (!id) return;
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`.manager-card[data-mid="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "start" })));
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ok, opinions]);
+
   return (
     <Dialog title={!ok ? t("Acceso responsables", "Arduradunen sarbidea", "Accès organisateurs") : opinions ? t("Opiniones del torneo", "Txapelketaren iritziak", "Avis sur le tournoi") : t("Gestión de resultados", "Emaitzen kudeaketa", "Gestion des scores")} onClose={onClose} wide
       action={ok ? <button type="button" className={"icon-btn fb-open" + (opinions ? " is-on" : "") + (reviews ? " has-reviews" : "")} aria-pressed={opinions} aria-label={opinions ? t("Volver a los resultados", "Itzuli emaitzetara", "Retour aux scores") : t("Ver opiniones del torneo", "Ikusi txapelketaren iritziak", "Voir les avis sur le tournoi") + (reviews ? ` (${reviews})` : "")} title={opinions ? t("Volver a los resultados", "Itzuli emaitzetara", "Retour aux scores") : t("Ver opiniones del torneo", "Ikusi txapelketaren iritziak", "Voir les avis sur le tournoi")} onClick={() => setOpinions(o => !o)}><Icon name="star" />{reviews > 0 && <span className="fb-count" aria-hidden="true">{reviews > 99 ? "99+" : reviews}</span>}</button> : undefined}>
@@ -120,7 +133,7 @@ function ManagerMatch({ m, current, saving, save, remove }: { m: Match; current?
   const [h, setH] = useState(current?.[0]?.toString() ?? ""), [a, setA] = useState(current?.[1]?.toString() ?? "");
   useEffect(() => { setH(current?.[0]?.toString() ?? ""); setA(current?.[1]?.toString() ?? ""); }, [current]);
   return (
-    <div className="manager-card">
+    <div className="manager-card" data-mid={m.id}>
       <div className="manager-meta"><b>{m.time}</b><span>{groupName(m.group, lang)} · {fieldName(m.field, lang)}</span>{current && <span className="badge done">{tr("Publicado", "Argitaratuta", "Publié")}</span>}</div>
       <div className="manager-team"><Crest id={m.home} size={28} /><span>{T(m.home).name}</span><Score value={h} set={setH} label={tr("Goles ", "Golak: ", "Buts : ") + T(m.home).name} /></div>
       <div className="manager-team"><Crest id={m.away} size={28} /><span>{T(m.away).name}</span><Score value={a} set={setA} label={tr("Goles ", "Golak: ", "Buts : ") + T(m.away).name} /></div>
@@ -142,7 +155,7 @@ function ManagerKO({ g, saving, save, remove }: { g: KOGame; saving: boolean; sa
   const tie = h !== "" && a !== "" && Number(h) === Number(a), locked = !g.home || !g.away;
   const name = (id: string | null, label: string) => (id ? T(id).name : koLabel(label, lang));
   return (
-    <div className={"manager-card" + (locked ? " is-locked" : "")}>
+    <div className={"manager-card" + (locked ? " is-locked" : "")} data-mid={g.id}>
       <div className="manager-meta"><b>{g.time}</b><span>{kindName(g.kind, lang)} · {koCode(g.code, lang)} · {fieldName(g.field, lang)}</span>{valid && <span className="badge done">{tr("Publicado", "Argitaratuta", "Publié")}</span>}</div>
       <div className="manager-team">{g.home ? <Crest id={g.home} size={28} /> : <i className="crest-ph sm" />}<span className={g.home ? "" : "tbd"}>{name(g.home, g.homeLabel)}</span><Score value={h} set={set(0)} label={tr("Goles ", "Golak: ", "Buts : ") + name(g.home, g.homeLabel)} disabled={!g.home} /></div>
       <div className="manager-team">{g.away ? <Crest id={g.away} size={28} /> : <i className="crest-ph sm" />}<span className={g.away ? "" : "tbd"}>{name(g.away, g.awayLabel)}</span><Score value={a} set={set(1)} label={tr("Goles ", "Golak: ", "Buts : ") + name(g.away, g.awayLabel)} disabled={!g.away} /></div>
