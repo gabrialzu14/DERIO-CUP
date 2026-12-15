@@ -1473,19 +1473,44 @@ html[data-web] .web-team:first-child { grid-column: 1 / -1; }
 .fs-br p i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
 .fs-br p b { font-size: .8125rem; font-weight: 900; color: var(--text); }
 .fs-br small { font-size: .625rem; font-weight: 700; color: var(--text-2); line-height: 1.3; }
-.fs-flow { display: flex; align-items: center; gap: 1px; margin-top: 3px; }
+.fs-flow { display: flex; align-items: center; margin-top: 3px; }
 .fs-flow span { flex: 1 1 auto; background: var(--cs); border-radius: 6px; padding: 4px 3px; text-align: center; font-size: .625rem; font-weight: 800; color: var(--text); white-space: nowrap; }
 .fs-flow span.fin { background: var(--c); color: light-dark(#fff, #0c1b33); }
-.fs-flow em { font-style: normal; font-weight: 900; color: var(--c); font-size: .8125rem; }
-.fs-arrows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 0; }
-.fs-arrows span { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .6875rem; font-weight: 800; color: var(--bg2); text-align: center; }
-.fs-arrows span::before { content: ""; width: 2px; height: 12px; border-radius: 1px; background: currentColor; }
-.fs-arrows span::after { content: ""; width: 0; height: 0; border-inline: 7px solid transparent; border-top: 8px solid currentColor; }
-/* despliegue: cada paso se abre de arriba abajo; las flechas se dibujan hacia abajo entre paso y paso */
+.fs-flow > i { flex: 0 0 5px; height: 1.5px; background: var(--c); }
+.fs-c { margin-left: auto; font-size: .625rem; font-weight: 900; color: var(--c); border: 1.5px solid var(--c); border-radius: 6px; padding: 1px 5px; line-height: 1.3; }
+/* conectores entre pasos: sólo líneas, con la etiqueta en medio */
+.fs-arrows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fs-arrows span { display: flex; flex-direction: column; align-items: center; }
+.fs-arrows span::before, .fs-arrows span::after { content: ""; width: 1.5px; height: 10px; background: linear-gradient(var(--line-strong), color-mix(in srgb, var(--bg2) 55%, transparent)); }
+.fs-arrows span::after { background: linear-gradient(color-mix(in srgb, var(--bg2) 55%, transparent), var(--line-strong)); }
+.fs-arrows b { font-size: .6875rem; font-weight: 800; color: var(--bg2); background: color-mix(in srgb, var(--bg2) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--bg2) 22%, transparent); border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+/* despliegue: cada paso se abre de arriba abajo y su contenido entra detrás, en orden; las líneas se trazan hacia abajo */
 @media (prefers-reduced-motion: no-preference) {
+  .fs { --ez: cubic-bezier(.22, 1, .36, 1); }
   .fs:not(.fs-all) .fs-step:not(.fs-in), .fs:not(.fs-all) .fs-arrows:not(.fs-in) span { opacity: 0; }
-  .fs-step.fs-in { animation: fs-unfold .62s cubic-bezier(.23, 1, .32, 1) var(--d, 0ms) both; }
-  .fs-arrows.fs-in span { animation: fs-drop .36s cubic-bezier(.23, 1, .32, 1) var(--d, 0ms) both; }
+  .fs-step.fs-in { animation: fs-unfold .8s var(--ez) var(--d, 0ms) both; }
+  .fs-step.fs-in .fs-n { animation: fs-pop .55s cubic-bezier(.34, 1.5, .64, 1) calc(var(--d, 0ms) + 120ms) both; }
+  .fs-step.fs-in > header > div { animation: fs-slide .6s var(--ez) calc(var(--d, 0ms) + 170ms) both; }
+  .fs-step.fs-in .fs-day { animation: fs-rise .65s var(--ez) calc(var(--d, 0ms) + 240ms) both; }
+  .fs-step.fs-in .fs-day:nth-child(2) { animation-delay: calc(var(--d, 0ms) + 330ms); }
+  .fs-step.fs-in .fs-g1 span, .fs-step.fs-in .fs-g2 > div, .fs-step.fs-in .fs-br { animation: fs-tile .5s var(--ez) calc(var(--d, 0ms) + 360ms + var(--k, 0) * 55ms) both; }
+  .fs-step.fs-in .fs-day:nth-child(2) :is(.fs-g1 span, .fs-g2 > div, .fs-br) { --o: 90ms; }
+  .fs-step.fs-in :is(.fs-g1 span, .fs-g2 > div, .fs-br) { animation-delay: calc(var(--d, 0ms) + 360ms + var(--o, 0ms) + var(--k, 0) * 55ms); }
+  :is(.fs-g1 span, .fs-g2 > div, .fs-br):nth-child(2) { --k: 1; } :is(.fs-g1 span, .fs-g2 > div, .fs-br):nth-child(3) { --k: 2; } :is(.fs-g1 span, .fs-g2 > div, .fs-br):nth-child(4) { --k: 3; }
+  .fs-step.fs-in .fs-flow > * { animation: fs-fade .4s var(--ez) calc(var(--d, 0ms) + 560ms + var(--o, 0ms) + var(--k, 0) * 55ms + var(--f, 0) * 70ms) both; }
+  .fs-flow > :nth-child(2) { --f: 1; } .fs-flow > :nth-child(3) { --f: 2; } .fs-flow > :nth-child(4) { --f: 3; } .fs-flow > :nth-child(5) { --f: 4; }
+  .fs-flow > i { transform-origin: left; }
+  .fs-step.fs-in .fs-flow > i { animation-name: fs-line-x; }
+  .fs-arrows.fs-in span::before { animation: fs-line-y .32s var(--ez) var(--d, 0ms) both; }
+  .fs-arrows.fs-in span b { animation: fs-pop .45s var(--ez) calc(var(--d, 0ms) + 180ms) both; }
+  .fs-arrows.fs-in span::after { animation: fs-line-y .32s var(--ez) calc(var(--d, 0ms) + 300ms) both; }
+  .fs-arrows span::before, .fs-arrows span::after { transform-origin: top; }
 }
-@keyframes fs-unfold { from { opacity: 0; transform: translateY(-8px); clip-path: inset(0 0 100% 0 round 18px); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 18px); } }
-@keyframes fs-drop { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes fs-unfold { from { opacity: 0; clip-path: inset(0 0 100% 0 round 18px); } 30% { opacity: 1; } to { opacity: 1; clip-path: inset(0 0 0 0 round 18px); } }
+@keyframes fs-pop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
+@keyframes fs-slide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes fs-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fs-tile { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fs-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fs-line-x { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes fs-line-y { from { transform: scaleY(0); } to { transform: none; } }

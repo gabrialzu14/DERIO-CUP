@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { getTournament } from "../lib/editions";
+import { fieldInitial } from "../lib/labels";
 import { useLang } from "../lib/i18n";
 import { daysOf, type Tournament } from "../lib/tournament";
 
@@ -22,7 +23,7 @@ export function schemeRoot(tn: Tournament) {
 }
 
 export function FormatScheme({ root, minutes }: { root: Tournament; minutes: number }) {
-  const { t, locale } = useLang();
+  const { t, locale, lang } = useLang();
   const ref = useRef<HTMLDivElement>(null);
   // Cada paso se despliega a su turno; si aún queda por debajo, espera a que se baje hasta él.
   useEffect(() => {
@@ -59,8 +60,8 @@ export function FormatScheme({ root, minutes }: { root: Tournament; minutes: num
 
   const flow = (cf: boolean) => (
     <div className="fs-flow">
-      {cf && <><span>{t("Cuartos", "Laurdenak", "Quarts")}</span><em aria-hidden="true">›</em></>}
-      <span>{t("Semis", "Erdiak", "Demies")}</span><em aria-hidden="true">›</em>
+      {cf && <><span>{t("Cuartos", "Laurdenak", "Quarts")}</span><i aria-hidden="true" /></>}
+      <span>{t("Semis", "Erdiak", "Demies")}</span><i aria-hidden="true" />
       <span className="fin">{t("Final", "Finala", "Finale")}</span>
     </div>
   );
@@ -79,11 +80,11 @@ export function FormatScheme({ root, minutes }: { root: Tournament; minutes: num
         </div>
       </section>
 
-      <div className="fs-arrows" style={{ "--d": "760ms" } as CSSProperties} aria-hidden="true">
-        {days.map(d => <span key={d.tn.id}>{posLabel(d.pos)}</span>)}
+      <div className="fs-arrows" style={{ "--d": "900ms" } as CSSProperties} aria-hidden="true">
+        {days.map(d => <span key={d.tn.id}><b>{posLabel(d.pos)}</b></span>)}
       </div>
 
-      <section className="fs-step" style={{ "--d": "1000ms" } as CSSProperties}>
+      <section className="fs-step" style={{ "--d": "1150ms" } as CSSProperties}>
         <header><span className="fs-n">2</span><div><b>{t("Segunda fase de grupos", "Bigarren multzo-fasea", "Deuxième phase de groupes")}</b></div></header>
         <div className="fs-cols">
           {days.map(d => (
@@ -101,18 +102,18 @@ export function FormatScheme({ root, minutes }: { root: Tournament; minutes: num
         </div>
       </section>
 
-      <div className="fs-arrows" style={{ "--d": "1580ms" } as CSSProperties} aria-hidden="true">
-        {days.map(d => <span key={d.tn.id}>{dayLabel(d.tn.date)}</span>)}
+      <div className="fs-arrows" style={{ "--d": "2000ms" } as CSSProperties} aria-hidden="true">
+        {days.map(d => <span key={d.tn.id}><b>{dayLabel(d.tn.date)}</b></span>)}
       </div>
 
-      <section className="fs-step" style={{ "--d": "1820ms" } as CSSProperties}>
+      <section className="fs-step" style={{ "--d": "2250ms" } as CSSProperties}>
         <header><span className="fs-n">3</span><div><b>{t("Fase final", "Azken fasea", "Phase finale")}</b></div></header>
         <div className="fs-cols">
           {days.map(d => (
             <div key={d.tn.id} className="fs-day">
               <p className="fs-dh"><b>{dayFull(d.tn.date)}</b><span>{d.koTime}</span></p>
-              <div className="fs-br oro"><p><i /><b>{t("Fase Oro", "Urrezko fasea", "Phase Or")}</b></p><small>{t("1.º y 2.º de cada grupo · Campo 1", "Multzo bakoitzeko 1.a eta 2.a · 1. zelaia", "1er et 2e de chaque groupe · Terrain 1")}</small>{flow(d.cf)}</div>
-              <div className="fs-br plata"><p><i /><b>{t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</b></p><small>{t("3.º y 4.º de cada grupo · Campo 2", "Multzo bakoitzeko 3.a eta 4.a · 2. zelaia", "3e et 4e de chaque groupe · Terrain 2")}</small>{flow(d.cf)}</div>
+              <div className="fs-br oro"><p><i /><b>{t("Fase Oro", "Urrezko fasea", "Phase Or")}</b><span className="fs-c">{fieldInitial(lang)}1</span></p><small>{t("1.º y 2.º de cada grupo", "Multzo bakoitzeko 1.a eta 2.a", "1er et 2e de chaque groupe")}</small>{flow(d.cf)}</div>
+              <div className="fs-br plata"><p><i /><b>{t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</b><span className="fs-c">{fieldInitial(lang)}2</span></p><small>{t("3.º y 4.º de cada grupo", "Multzo bakoitzeko 3.a eta 4.a", "3e et 4e de chaque groupe")}</small>{flow(d.cf)}</div>
             </div>
           ))}
         </div>
