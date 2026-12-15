@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { getTournament } from "../lib/editions";
 import { fieldInitial } from "../lib/labels";
 import { useLang } from "../lib/i18n";
@@ -20,6 +20,32 @@ export function schemeRoot(tn: Tournament) {
   if (tn.finals) return tn;
   const p = tn.seedsFrom ? getTournament(tn.seedsFrom) : null;
   return p?.finals ? p : null;
+}
+
+/** Recuadro de un paso con su borde dibujado: dos trazos que salen del centro de arriba y se cierran abajo. */
+function Step({ d, children }: { d: number; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null), [box, setBox] = useState<[number, number] | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setBox([el.offsetWidth, el.offsetHeight]));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  let paths: string[] = [];
+  if (box) {
+    const [w, h] = box, s = .75, r = 18 - s, x0 = s, y0 = s, x1 = w - s, y1 = h - s, cx = w / 2;
+    paths = [
+      `M${cx} ${y0}H${x0 + r}A${r} ${r} 0 0 0 ${x0} ${y0 + r}V${y1 - r}A${r} ${r} 0 0 0 ${x0 + r} ${y1}H${cx}`,
+      `M${cx} ${y0}H${x1 - r}A${r} ${r} 0 0 1 ${x1} ${y0 + r}V${y1 - r}A${r} ${r} 0 0 1 ${x1 - r} ${y1}H${cx}`,
+    ];
+  }
+  return (
+    <section ref={ref} className="fs-step" data-drawn={box ? "" : undefined} style={{ "--d": `${d}ms` } as CSSProperties}>
+      {box && <svg className="fs-frame" width={box[0]} height={box[1]} aria-hidden="true">{paths.map(p => <path key={p.slice(-12) + p.length} d={p} pathLength={1} />)}</svg>}
+      {children}
+    </section>
+  );
 }
 
 export function FormatScheme({ root, minutes }: { root: Tournament; minutes: number }) {
@@ -68,7 +94,7 @@ export function FormatScheme({ root, minutes }: { root: Tournament; minutes: num
 
   return (
     <div ref={ref} className="fs" aria-label={t("Así funciona el torneo", "Horrela doa txapelketa", "Comment se déroule le tournoi")}>
-      <section className="fs-step" style={{ "--d": "180ms" } as CSSProperties}>
+      <Step d={180}>
         <header><span className="fs-n">1</span><div><b>{t("Fase de grupos", "Multzo-fasea", "Phase de groupes")}</b><small>{t(`${phase1.reduce((n, d) => n + d.groups.length, 0)} grupos de ${per} · todos contra todos`, `${per} taldeko ${phase1.reduce((n, d) => n + d.groups.length, 0)} multzo · guztiak guztien aurka`, `${phase1.reduce((n, d) => n + d.groups.length, 0)} groupes de ${per} · chacun contre tous`)}</small></div></header>
         <div className="fs-cols">
           {phase1.map(d => (
@@ -78,13 +104,13 @@ export function FormatScheme({ root, minutes }: { root: Tournament; minutes: num
             </div>
           ))}
         </div>
-      </section>
+      </Step>
 
-      <div className="fs-arrows" style={{ "--d": "900ms" } as CSSProperties} aria-hidden="true">
+      <div className="fs-arrows" style={{ "--d": "3150ms" } as CSSProperties} aria-hidden="true">
         {days.map(d => <span key={d.tn.id}><b>{posLabel(d.pos)}</b></span>)}
       </div>
 
-      <section className="fs-step" style={{ "--d": "1150ms" } as CSSProperties}>
+      <Step d={4400}>
         <header><span className="fs-n">2</span><div><b>{t("Segunda fase de grupos", "Bigarren multzo-fasea", "Deuxième phase de groupes")}</b></div></header>
         <div className="fs-cols">
           {days.map(d => (
@@ -100,13 +126,13 @@ export function FormatScheme({ root, minutes }: { root: Tournament; minutes: num
             </div>
           ))}
         </div>
-      </section>
+      </Step>
 
-      <div className="fs-arrows" style={{ "--d": "2000ms" } as CSSProperties} aria-hidden="true">
+      <div className="fs-arrows" style={{ "--d": "7400ms" } as CSSProperties} aria-hidden="true">
         {days.map(d => <span key={d.tn.id}><b>{dayLabel(d.tn.date)}</b></span>)}
       </div>
 
-      <section className="fs-step" style={{ "--d": "2250ms" } as CSSProperties}>
+      <Step d={8650}>
         <header><span className="fs-n">3</span><div><b>{t("Fase final", "Azken fasea", "Phase finale")}</b></div></header>
         <div className="fs-cols">
           {days.map(d => (
@@ -117,7 +143,7 @@ export function FormatScheme({ root, minutes }: { root: Tournament; minutes: num
             </div>
           ))}
         </div>
-      </section>
+      </Step>
     </div>
   );
 }

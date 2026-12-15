@@ -1485,28 +1485,39 @@ html[data-web] .web-team:first-child { grid-column: 1 / -1; }
 .fs-arrows span::after { background: linear-gradient(color-mix(in srgb, var(--bg2) 55%, transparent), var(--line-strong)); }
 .fs-arrows b { font-size: .6875rem; font-weight: 800; color: var(--bg2); background: color-mix(in srgb, var(--bg2) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--bg2) 22%, transparent); border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
 /* despliegue: cada paso se abre de arriba abajo y su contenido entra detrás, en orden; las líneas se trazan hacia abajo */
+.fs-step { position: relative; }
+.fs-step[data-drawn] { border-color: transparent; }
+.fs-frame { position: absolute; inset: -1.5px; pointer-events: none; overflow: visible; }
+.fs-frame path { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; }
+.fs-arrows span::before, .fs-arrows span::after { height: 14px; }
 @media (prefers-reduced-motion: no-preference) {
+  /* Parte por parte: 1) se dibuja el recuadro; 2) número y título; 3) se rellena el primer día y, al acabar, el segundo;
+     4) avanza la línea hasta el siguiente recuadro, que repite lo mismo. */
   .fs { --ez: cubic-bezier(.22, 1, .36, 1); }
-  .fs:not(.fs-all) .fs-step:not(.fs-in), .fs:not(.fs-all) .fs-arrows:not(.fs-in) span { opacity: 0; }
-  .fs-step.fs-in { animation: fs-unfold .8s var(--ez) var(--d, 0ms) both; }
-  .fs-step.fs-in .fs-n { animation: fs-pop .55s cubic-bezier(.34, 1.5, .64, 1) calc(var(--d, 0ms) + 120ms) both; }
-  .fs-step.fs-in > header > div { animation: fs-slide .6s var(--ez) calc(var(--d, 0ms) + 170ms) both; }
-  .fs-step.fs-in .fs-day { animation: fs-rise .65s var(--ez) calc(var(--d, 0ms) + 240ms) both; }
-  .fs-step.fs-in .fs-day:nth-child(2) { animation-delay: calc(var(--d, 0ms) + 330ms); }
-  .fs-step.fs-in .fs-g1 span, .fs-step.fs-in .fs-g2 > div, .fs-step.fs-in .fs-br { animation: fs-tile .5s var(--ez) calc(var(--d, 0ms) + 360ms + var(--k, 0) * 55ms) both; }
-  .fs-step.fs-in .fs-day:nth-child(2) :is(.fs-g1 span, .fs-g2 > div, .fs-br) { --o: 90ms; }
-  .fs-step.fs-in :is(.fs-g1 span, .fs-g2 > div, .fs-br) { animation-delay: calc(var(--d, 0ms) + 360ms + var(--o, 0ms) + var(--k, 0) * 55ms); }
-  :is(.fs-g1 span, .fs-g2 > div, .fs-br):nth-child(2) { --k: 1; } :is(.fs-g1 span, .fs-g2 > div, .fs-br):nth-child(3) { --k: 2; } :is(.fs-g1 span, .fs-g2 > div, .fs-br):nth-child(4) { --k: 3; }
-  .fs-step.fs-in .fs-flow > * { animation: fs-fade .4s var(--ez) calc(var(--d, 0ms) + 560ms + var(--o, 0ms) + var(--k, 0) * 55ms + var(--f, 0) * 70ms) both; }
-  .fs-flow > :nth-child(2) { --f: 1; } .fs-flow > :nth-child(3) { --f: 2; } .fs-flow > :nth-child(4) { --f: 3; } .fs-flow > :nth-child(5) { --f: 4; }
+  .fs:not(.fs-all) .fs-step:not(.fs-in) .fs-frame path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .fs:not(.fs-all) .fs-step:not(.fs-in) > :not(.fs-frame), .fs:not(.fs-all) .fs-arrows:not(.fs-in) span { opacity: 0; }
+  .fs-step.fs-in .fs-frame path { stroke-dasharray: 1; animation: fs-draw .9s cubic-bezier(.65, 0, .35, 1) var(--d, 0ms) both; }
+  .fs-step { --fs-o2: 900ms; --fs-gap: 90ms; }
+  .fs-step:last-child { --fs-o2: 1700ms; }
+  .fs-step.fs-in .fs-n { animation: fs-pop .55s cubic-bezier(.34, 1.5, .64, 1) calc(var(--d, 0ms) + 650ms) both; }
+  .fs-step.fs-in > header > div { animation: fs-slide .6s var(--ez) calc(var(--d, 0ms) + 760ms) both; }
+  .fs-day { --fs-o: 0ms; }
+  .fs-day:nth-child(2) { --fs-o: var(--fs-o2); }
+  .fs-step.fs-in .fs-day { animation: fs-rise .6s var(--ez) calc(var(--d, 0ms) + 1000ms + var(--fs-o)) both; }
+  :is(.fs-g1 span, .fs-g2 > div) { --fs-k: 0; }
+  :is(.fs-g1 span, .fs-g2 > div):nth-child(2) { --fs-k: 1; } :is(.fs-g1 span, .fs-g2 > div):nth-child(3) { --fs-k: 2; } :is(.fs-g1 span, .fs-g2 > div):nth-child(4) { --fs-k: 3; }
+  .fs-br { --fs-gap: 500ms; --fs-k: 0; } .fs-br:nth-child(3) { --fs-k: 1; }
+  .fs-step.fs-in :is(.fs-g1 span, .fs-g2 > div, .fs-br) { animation: fs-tile .5s var(--ez) calc(var(--d, 0ms) + 1200ms + var(--fs-o) + var(--fs-k) * var(--fs-gap)) both; }
+  .fs-flow > * { --fs-f: 0; } .fs-flow > :nth-child(2) { --fs-f: 1; } .fs-flow > :nth-child(3) { --fs-f: 2; } .fs-flow > :nth-child(4) { --fs-f: 3; } .fs-flow > :nth-child(5) { --fs-f: 4; }
+  .fs-step.fs-in .fs-flow > * { animation: fs-fade .4s var(--ez) calc(var(--d, 0ms) + 1400ms + var(--fs-o) + var(--fs-k) * var(--fs-gap) + var(--fs-f) * 100ms) both; }
   .fs-flow > i { transform-origin: left; }
   .fs-step.fs-in .fs-flow > i { animation-name: fs-line-x; }
-  .fs-arrows.fs-in span::before { animation: fs-line-y .32s var(--ez) var(--d, 0ms) both; }
-  .fs-arrows.fs-in span b { animation: fs-pop .45s var(--ez) calc(var(--d, 0ms) + 180ms) both; }
-  .fs-arrows.fs-in span::after { animation: fs-line-y .32s var(--ez) calc(var(--d, 0ms) + 300ms) both; }
   .fs-arrows span::before, .fs-arrows span::after { transform-origin: top; }
+  .fs-arrows.fs-in span::before { animation: fs-line-y .5s cubic-bezier(.65, 0, .35, 1) var(--d, 0ms) both; }
+  .fs-arrows.fs-in span b { animation: fs-pop .45s var(--ez) calc(var(--d, 0ms) + 450ms) both; }
+  .fs-arrows.fs-in span::after { animation: fs-line-y .5s cubic-bezier(.65, 0, .35, 1) calc(var(--d, 0ms) + 750ms) both; }
 }
-@keyframes fs-unfold { from { opacity: 0; clip-path: inset(0 0 100% 0 round 18px); } 30% { opacity: 1; } to { opacity: 1; clip-path: inset(0 0 0 0 round 18px); } }
+@keyframes fs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes fs-pop { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: none; } }
 @keyframes fs-slide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 @keyframes fs-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
