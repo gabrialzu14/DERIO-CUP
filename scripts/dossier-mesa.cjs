@@ -23,7 +23,12 @@ const { TOURNAMENTS } = require(path.join(tmp, "editions.js"));
 const { crestFor } = require(path.join(tmp, "crests.js"));
 
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
-const list = TOURNAMENTS.filter(t => (ONLY.length ? ONLY.includes(t.id) : t.date >= today));
+/** Torneos de varios días (2016: grupos A–D el 21 y E–H el 22): una hoja de mesa por día, solo con los equipos y partidos de ese día. */
+const byDay = t => (!t.dates ? [t] : t.dates.map(d => {
+  const schedule = t.schedule.filter(m => (m.date ?? t.date) === d), groups = new Set(schedule.map(m => m.group));
+  return { ...t, id: `${t.id}-${d.slice(8)}`, date: d, dates: undefined, schedule, teams: t.teams.filter(x => groups.has(x.group)), dayOf: t };
+}));
+const list = TOURNAMENTS.filter(t => (ONLY.length ? ONLY.includes(t.id) : (t.dates ?? [t.date]).at(-1) >= today)).flatMap(byDay).filter(t => !ONLY.length || t.date >= today || ONLY.includes(t.dayOf?.id ?? t.id));
 if (!list.length && require.main === module) { console.log("No hay torneos que generar."); process.exit(0); }
 
 const QRDATA = JSON.parse(fs.readFileSync(path.join(__dirname, "qr-app.json"), "utf8")); // QR de la app (python segno, corrección H)
@@ -65,13 +70,14 @@ function build(tn) {
   const times = [...new Set(matches.map(m => m.time))].sort();
   const seedName = s => `${s[1]}º Grupo ${s[0]}`; // «A1» → «1º Grupo A»
   // 16 equipos (4 grupos): cuartos, semifinales y final · 8 equipos (2 grupos): semifinales y final.
-  const hasCF = !!tn.ko.cf;
+  // Sin `ko`: las fases finales se juegan otro día (2016: 27 y 28 de diciembre); la hoja es solo de grupos.
+  const hasKO = !!tn.ko, hasCF = hasKO && !!tn.ko.cf;
   const QS = hasCF
     ? { Oro: [["A1", "B2"], ["B1", "A2"], ["C1", "D2"], ["D1", "C2"]], Plata: [["A3", "B4"], ["B3", "A4"], ["C3", "D4"], ["D3", "C4"]] }
     : { Oro: [["A1", "B2"], ["B1", "A2"]], Plata: [["A3", "B4"], ["B3", "A4"]] };
   const FIELD = { Oro: 1, Plata: 2 };
   const ko = [];
-  for (const kind of ["Oro", "Plata"]) {
+  for (const kind of hasKO ? ["Oro", "Plata"] : []) {
     if (hasCF) {
       QS[kind].forEach((q, i) => ko.push({ kind, code: "CF" + (i + 1), round: "Cuartos de final", time: tn.ko.cf[i], field: FIELD[kind], home: seedName(q[0]), away: seedName(q[1]) }));
       ko.push({ kind, code: "SF1", round: "Semifinal", time: tn.ko.sf[0], field: FIELD[kind], home: "Ganador CF1", away: "Ganador CF3" });
@@ -145,7 +151,7 @@ function build(tn) {
   const rowsK = koTimes.map(t => { const gs = ko.filter(g => g.time === t); return `<tr class="kor"><td class="t">${t}</td>${[1, 2].map(f => { const g = gs.find(x => x.field === f); return `<td class="${g ? (g.kind === "Oro" ? "oro" : "plata") : ""}">${g ? `<small>Fase ${g.kind} · ${g.code === "FINAL" ? "Final" : g.code}</small>${esc(g.home)} – ${esc(g.away)}` : ""}</td>`; }).join("")}<td class="ok"><i></i></td></tr>`; }).join("");
   pages.push(page(`${pageHead("Horario del día", "Todos los partidos por orden de hora")}
     <table class="sched"><thead><tr><th>Hora</th><th>Campo 1 (C1)</th><th>Campo 2 (C2)</th><th>Hecho</th></tr></thead>
-    <tbody><tr class="sep"><td colspan="4">Fase de grupos</td></tr>${rowsG}<tr class="sep"><td colspan="4">Fases finales</td></tr>${rowsK}</tbody></table>`));
+    <tbody><tr class="sep"><td colspan="4">Fase de grupos</td></tr>${rowsG}${hasKO ? `<tr class="sep"><td colspan="4">Fases finales</td></tr>${rowsK}` : ""}</tbody></table>`));
   // 3 · fase de grupos: hasta 4 franjas por página, repartidas por igual (12 → 4+4+4 · 6 → 3+3)
   const perPage = Math.ceil(times.length / Math.ceil(times.length / 4));
   for (let i = 0; i < times.length; i += perPage) {
@@ -162,13 +168,14 @@ function build(tn) {
   pages.push(page(`${pageHead("Clasificaciones", "Victoria 3 · Empate 1 · Derrota 0")}
     <div class="gts">${groups.map(gTable).join("")}</div>
     <div class="tb"><b>Desempates</b><ol>${info.tiebreaks.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>
-    <div class="crosses">${cross("Oro")}${cross("Plata")}</div>`));
+    ${hasKO ? `<div class="crosses">${cross("Oro")}${cross("Plata")}</div>` : `<div class="tb"><b>Fases finales</b><ol><li>1.º y 2.º de cada grupo → domingo 27 de diciembre</li><li>3.º y 4.º de cada grupo → lunes 28 de diciembre</li></ol></div>`}`));
   // 5 · fases finales: 3 franjas por página
   for (let i = 0; i < koTimes.length; i += 3) {
     const chunk = koTimes.slice(i, i + 3).map(t => slot(t, ko.filter(g => g.time === t).sort((a, b) => a.field - b.field).map(koCard).join(""), ko.find(g => g.time === t).round)).join("");
     pages.push(page(`${pageHead("Fases finales", "Fase Oro en C1 · Fase Plata en C2")}${chunk}`));
   }
-  { const lastKO = pages[pages.length - 1], slotsLast = (lastKO.match(/class="slot"/g) || []).length;
+  if (!hasKO) pages[pages.length - 1] = insertEnd(pages[pages.length - 1], appBlock()); // sin fases finales sobra sitio en la de clasificaciones
+  else { const lastKO = pages[pages.length - 1], slotsLast = (lastKO.match(/class="slot"/g) || []).length;
     if (slotsLast <= 1) pages[pages.length - 1] = insertEnd(lastKO, appBlock());
     else pages.push(page(`${pageHead("Instala la app", "Para quien pregunte dónde se instala")}${appBlock()}`)); }
   const total = pages.length;
