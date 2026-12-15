@@ -100,7 +100,7 @@ export function FinalsTbd() {
   const { t } = useLang(), { tn } = useEngine();
   // Fases finales que se juegan otros días (2016): ya tienen cuadro, que se completa con esta clasificación.
   if (tn.finals) return (
-    <EmptyState icon="trophy" title={t("Fases finales", "Azken faseak", "Phases finales")} text={t("Los equipos se colocan solos al terminar cada grupo. Consulta los cuadros en «Fases».", "Taldeak bere kabuz kokatzen dira multzo bakoitza amaitzean. Ikusi koadroak «Faseak» atalean.", "Les équipes se placent automatiquement à la fin de chaque groupe. Consultez les tableaux dans « Phases ».")}>
+    <EmptyState icon="trophy" title={t("Fases finales", "Azken faseak", "Phases finales")} text={t("Al finalizar la fase de grupos, podréis consultar los horarios de la fase final.", "Multzo-fasea amaitzean, azken fasearen ordutegiak kontsultatu ahal izango dituzue.", "À la fin de la phase de groupes, vous pourrez consulter les horaires de la phase finale.")}>
       <dl className="finals-days">
         <div><dt>{t("Domingo 27 dic", "Abenduak 27, igandea", "Dimanche 27 déc.")}</dt><dd>{t("1.º y 2.º de cada grupo", "Multzo bakoitzeko 1.a eta 2.a", "1er et 2e de chaque groupe")}</dd></div>
         <div><dt>{t("Lunes 28 dic", "Abenduak 28, astelehena", "Lundi 28 déc.")}</dt><dd>{t("3.º y 4.º de cada grupo", "Multzo bakoitzeko 3.a eta 4.a", "3e et 4e de chaque groupe")}</dd></div>
