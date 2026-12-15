@@ -753,7 +753,6 @@ button, a, [role="button"], [role="tab"], summary { touch-action: manipulation; 
 .sp-logo { width: 168px; height: auto; overflow: visible; display: block; }
 .sp-path { fill: none; stroke: url(#sp-g); stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: sp-draw var(--d) var(--ease-in-out) var(--t) forwards; }
 .sp-fill { fill: url(#sp-g); opacity: 0; animation: sp-fill .6s var(--ease-out) 1.95s forwards; }
-.sp-spark { fill: #fff; opacity: 0; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px var(--accent)) drop-shadow(0 0 16px var(--red)); }
 .sp-glint { fill: url(#sp-gl); transform: translateX(-300px); animation: sp-glint .85s var(--ease-in-out) 2.3s forwards; }
 .sp-halo { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -190px 0 0 -150px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 38%, transparent), transparent); opacity: 0; animation: sp-halo 1s ease-out 1.95s forwards; pointer-events: none; }
 .sp-word { display: flex; gap: .02em; font-size: 1.5rem; font-weight: 800; letter-spacing: -.04em; color: var(--brand-ink); line-height: 1; }
