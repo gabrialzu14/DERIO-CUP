@@ -11,6 +11,7 @@ import { Manager } from "./Manager";
 import { Onboarding } from "./Onboarding";
 import { LangToggle } from "./LanguageScreen";
 import { Feedback } from "./Feedback";
+import { FormatScheme, schemeRoot } from "./FormatScheme";
 import { pick, useLang, type Lang } from "../lib/i18n";
 import { isInstalled } from "../lib/platform";
 import { useEngine } from "../lib/engine";
@@ -46,9 +47,10 @@ function buildInfo(tn: Tournament, lang: Lang, locale: string): InfoItem[] {
   if (i.parking?.length) items.push({ key: "parking", icon: "car", title: t("Aparcamiento", "Aparkalekua", "Parking"), sub: t("Dónde aparcar el día del torneo", "Non aparkatu txapelketa egunean", "Où se garer le jour du tournoi"), body: <>
     <ParkingMaps /></> });
   const ng = new Set(tn.teams.map(x => x.group)).size, per = Math.round(tn.teams.length / ng);
+  const scheme = schemeRoot(tn);
   items.push({ key: "formato", icon: "trophy", title: t("Formato del torneo", "Txapelketaren formatua", "Format du tournoi"), sub: t("Puntuación, fases y desempates", "Puntuazioa, faseak eta berdinketa hausteak", "Points, phases et départage"), body: <div className="fmt">
     <p className="strip">{tn.teams.length} {t("equipos", "talde", "équipes")} · {ng} {t("grupos", "multzo", "groupes")} · {i.minutes}&apos; {t("por partido", "partida bakoitzeko", "par match")}</p>
-    <ol className="tl">
+    {scheme ? <FormatScheme root={scheme} minutes={i.minutes} /> : <ol className="tl">
       <li><i className="nd" /><b>{t("Fase de grupos", "Multzo-fasea", "Phase de groupes")}</b>
         <p>{t(`${ng} grupos de ${per} equipos. Todos juegan contra todos.`, `${per} taldeko ${ng} multzo. Guztiek guztien aurka jokatzen dute.`, `${ng} groupes de ${per} équipes. Chaque équipe affronte toutes les autres de son groupe.`)}</p>
         <p className="faint">{t("Victoria 3 · Empate 1 · Derrota 0", "Garaipena 3 · Berdinketa 1 · Porrota 0", "Victoire 3 · Nul 1 · Défaite 0")}</p></li>
@@ -58,7 +60,7 @@ function buildInfo(tn: Tournament, lang: Lang, locale: string): InfoItem[] {
         <p><i className="dot silver" /><b>{t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</b><span className="sub">{t("3.º y 4.º de cada grupo", "Multzo bakoitzeko 3.a eta 4.a", "3e et 4e de chaque groupe")}</span></p></li>
       {tn.ko.cf && <li><i className="nd" /><b>{t("Semifinales", "Finalerdiak", "Demi-finales")}</b><p>{t("Pasan los ganadores de cada partido.", "Partida bakoitzeko irabazleak pasatzen dira.", "Les vainqueurs de chaque match avancent.")}</p></li>}
       <li><i className="nd end" /><b>{t("Final", "Finala", "Finale")}</b><p>{t("Una final por fase.", "Fase bakoitzak bere finala du.", "Une finale par phase.")}</p></li></>}
-    </ol>
+    </ol>}
     <h3>{t("Reglas", "Arauak", "Règles")}</h3>
     <p>{t("Los cambios son ", "Aldaketak ", "Les remplacements sont ")}<b>{t("ilimitados", "mugagabeak", "illimités")}</b>{t(" durante todo el partido.", " dira partida osoan zehar.", " pendant tout le match.")}</p>
     {tn.ko && <p className="faint sm">{i.penaltyRule}</p>}

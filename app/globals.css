@@ -1446,3 +1446,46 @@ html[data-web] .web-team:first-child { grid-column: 1 / -1; }
 .finals-days > div { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 4px; }
 .finals-days dt { font-weight: 700; color: var(--text); }
 .finals-days dt::after { content: ":"; }
+/* esquema «Así funciona el torneo» (Formato, 2016): se despliega hacia abajo paso a paso al abrirlo */
+.fs { display: grid; margin-top: 4px; }
+.fs-step { border: 1.5px solid var(--line-strong); border-radius: 18px; padding: 14px 12px 12px; background: var(--surface); }
+.fs-step > header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.fs-step > header b { display: block; font-size: 1rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; color: var(--text); }
+.fs-step > header small { display: block; font-size: .75rem; font-weight: 600; color: var(--text-2); margin-top: 1px; }
+.fs-n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--grad); color: #fff; display: grid; place-items: center; font-size: .9375rem; font-weight: 900; }
+.fs-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fs-day { background: var(--surface-2); border-radius: 13px; padding: 9px 8px; display: grid; gap: 7px; align-content: start; min-width: 0; }
+.fs-dh { display: grid; gap: 1px; }
+.fs-dh b { font-size: .8125rem; font-weight: 900; color: var(--text); }
+.fs-dh span { font-size: .6875rem; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.fs-g1 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fs-g1 span { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 0; text-align: center; font-size: 1.375rem; font-weight: 900; line-height: 1; color: var(--bg2); }
+.fs-g2 { display: grid; gap: 6px; }
+.fs-g2 > div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }
+.fs-g2 b { display: block; font-size: .75rem; font-weight: 900; color: var(--bg2); margin-bottom: 3px; }
+.fs-g2 ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px 6px; }
+.fs-g2 li { font-size: .75rem; font-weight: 800; color: var(--text); }
+.fs-g2 li i { font-style: normal; font-weight: 600; color: var(--text-3); margin-right: 3px; }
+.fs-tm { font-size: .6875rem; font-weight: 700; color: var(--text-2); text-align: center; font-variant-numeric: tabular-nums; }
+.fs-br { --c: var(--gold); --cs: var(--gold-soft); border: 1.5px solid var(--c); border-radius: 11px; padding: 7px 7px 8px; display: grid; gap: 3px; background: var(--surface); }
+.fs-br.plata { --c: var(--silver); --cs: var(--silver-soft); }
+.fs-br p { display: flex; align-items: center; gap: 5px; }
+.fs-br p i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
+.fs-br p b { font-size: .8125rem; font-weight: 900; color: var(--text); }
+.fs-br small { font-size: .625rem; font-weight: 700; color: var(--text-2); line-height: 1.3; }
+.fs-flow { display: flex; align-items: center; gap: 1px; margin-top: 3px; }
+.fs-flow span { flex: 1 1 auto; background: var(--cs); border-radius: 6px; padding: 4px 3px; text-align: center; font-size: .625rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+.fs-flow span.fin { background: var(--c); color: light-dark(#fff, #0c1b33); }
+.fs-flow em { font-style: normal; font-weight: 900; color: var(--c); font-size: .8125rem; }
+.fs-arrows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 0; }
+.fs-arrows span { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .6875rem; font-weight: 800; color: var(--bg2); text-align: center; }
+.fs-arrows span::before { content: ""; width: 2px; height: 12px; border-radius: 1px; background: currentColor; }
+.fs-arrows span::after { content: ""; width: 0; height: 0; border-inline: 7px solid transparent; border-top: 8px solid currentColor; }
+/* despliegue: cada paso se abre de arriba abajo; las flechas se dibujan hacia abajo entre paso y paso */
+@media (prefers-reduced-motion: no-preference) {
+  .fs:not(.fs-all) .fs-step:not(.fs-in), .fs:not(.fs-all) .fs-arrows:not(.fs-in) span { opacity: 0; }
+  .fs-step.fs-in { animation: fs-unfold .62s cubic-bezier(.23, 1, .32, 1) var(--d, 0ms) both; }
+  .fs-arrows.fs-in span { animation: fs-drop .36s cubic-bezier(.23, 1, .32, 1) var(--d, 0ms) both; }
+}
+@keyframes fs-unfold { from { opacity: 0; transform: translateY(-8px); clip-path: inset(0 0 100% 0 round 18px); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0 round 18px); } }
+@keyframes fs-drop { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
