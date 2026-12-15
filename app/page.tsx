@@ -5,8 +5,8 @@ import { Icon } from "./components/icons";
 import { Landing } from "./components/Landing";
 import { Splash, SPLASH_MS } from "./components/Welcome";
 import { TournamentApp } from "./components/TournamentApp";
-import { TOURNAMENTS, getTournament } from "./lib/editions";
-import { isUpcoming } from "./lib/tournament";
+import { TOURNAMENTS, getTournament, siblingsOf } from "./lib/editions";
+import { daysOf, isListed, madridNow, type Tournament } from "./lib/tournament";
 import { useTheme } from "./lib/useTheme";
 import { Onboarding } from "./components/Onboarding";
 import { LangProvider } from "./lib/i18n";
@@ -32,12 +32,12 @@ function App() {
     let id: string | null = null;
     try { id = localStorage.getItem(TOURNAMENT_KEY); } catch {}
     const tn = getTournament(id);
-    setCurrent(tn && isUpcoming(tn) ? tn.id : null);
+    setCurrent(tn && isListed(tn) ? tn.id : null);
     // Guion de instalación: solo en el navegador, la primera vez y si aún no ha elegido torneo.
     let done = false; try { done = !!localStorage.getItem(ONBOARDED_KEY); } catch {}
-    setOnboarding(!isInstalled() && !done && !(tn && isUpcoming(tn)));
+    setOnboarding(!isInstalled() && !done && !(tn && isListed(tn)));
     setReady(true);
-    const imgs = preloadImages(TOURNAMENTS.filter(isUpcoming), tn && isUpcoming(tn) ? tn.id : null); // durante la pantalla de carga
+    const imgs = preloadImages(TOURNAMENTS.filter(isListed), tn && isListed(tn) ? tn.id : null); // durante la pantalla de carga
     let seen = false;
     try { seen = !!sessionStorage.getItem("derio-cup-splash"); sessionStorage.setItem("derio-cup-splash", "1"); } catch {}
     if (seen) { setSplash(false); return; }
@@ -61,15 +61,26 @@ function App() {
   // Modo web: la elección del día no se guarda (solo estado de React).
   const chooseWeb = (id: string | null) => { smooth(() => setCurrent(id)); scrollToTop(); };
   if (tn && isWeb()) return <TournamentApp key={tn.id} tn={tn} onExit={() => {}} themeCtl={themeCtl} web={{ tournaments: webTournaments(tn), onSwitch: chooseWeb, onChooser: () => chooseWeb(null) }} />;
-  if (tn) return <TournamentApp key={tn.id} tn={tn} onExit={() => choose(null)} themeCtl={themeCtl} />;
+  if (tn) return <TournamentApp key={tn.id} tn={tn} onExit={() => choose(null)} themeCtl={themeCtl} days={tn.siblings ? { tournaments: siblingsOf(tn), onSwitch: choose } : undefined} />;
 
-  const upcoming = TOURNAMENTS.filter(isUpcoming).sort((a, b) => a.date.localeCompare(b.date));
+  // Los días de unas fases finales comparten tarjeta: se deja solo el primero que siga en la lista.
+  const upcoming = TOURNAMENTS.filter(isListed).filter(t => !t.siblings || siblingsOf(t).find(isListed)?.id === t.id).sort((a, b) => a.date.localeCompare(b.date));
   if (isWeb() && !upcoming.length) upcoming.push([...TOURNAMENTS].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!); // modo web: si ya han pasado todos, se ofrece el último
   return (
     <Landing
       tournaments={upcoming}
-      onSelect={isWeb() ? chooseWeb : choose}
+      onSelect={id => (isWeb() ? chooseWeb : choose)(dayToOpen(id))}
       themeButton={<button type="button" className="icon-btn" aria-label={themeCtl.resolved === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"} onClick={themeCtl.toggle}><Icon name={themeCtl.resolved === "dark" ? "sun" : "moon"} size={20} /></button>}
     />
   );
+}
+
+/** Al tocar una tarjeta de varios días (fases finales): el día en que está su equipo, si ya lo eligió; si no, hoy o el siguiente. */
+function dayToOpen(id: string) {
+  const tn = getTournament(id);
+  if (!tn?.siblings || isWeb()) return id;
+  const ds = siblingsOf(tn).filter(isListed), today = madridNow().date;
+  let mine: Tournament | undefined;
+  try { mine = ds.find(x => { const v = localStorage.getItem("derio-cup-team:" + x.id); return !!v && v !== "neutral"; }); } catch {}
+  return (mine ?? ds.find(x => daysOf(x).at(-1)! >= today) ?? ds.at(-1) ?? tn).id;
 }

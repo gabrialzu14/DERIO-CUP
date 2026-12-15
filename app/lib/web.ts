@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { TOURNAMENTS } from "./editions";
-import { dateParts, daysOf, isUpcoming, type Tournament } from "./tournament";
+import { dateParts, daysOf, isListed, type Tournament } from "./tournament";
 
 /** Modo web (app incrustada en cdderio.com): SOLO si la dirección lleva «?web=1». Nada más lo activa
     (ni iframe, ni tamaño de pantalla, ni dispositivo). Sin el parámetro, la app es la de siempre. */
@@ -40,7 +40,7 @@ const first = (t: Tournament) => daysOf(t)[0];
 /** Torneos que se ofrecen en la cabecera: los que siguen visibles en la app y, siempre, el que se muestra. */
 export function webTournaments(current: Tournament): Tournament[] {
   const set = new Map<string, Tournament>();
-  for (const t of [...TOURNAMENTS].sort((a, b) => first(a).localeCompare(first(b)))) if (isUpcoming(t) || t.id === current.id) set.set(t.id, t);
+  for (const t of [...TOURNAMENTS].sort((a, b) => first(a).localeCompare(first(b)))) if (isListed(t) || t.id === current.id) set.set(t.id, t);
   return [...set.values()];
 }
 

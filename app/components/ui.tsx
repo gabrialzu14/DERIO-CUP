@@ -97,7 +97,9 @@ export function PhaseNote({ kind }: { kind: "Oro" | "Plata" }) {
 
 /** Aviso cuando el torneo aún no tiene fases finales definidas (`ko` sin rellenar en editions.ts). */
 export function FinalsTbd() {
-  const { t } = useLang();
+  const { t } = useLang(), { tn } = useEngine();
+  // Fases finales que se juegan otros días (2016): ya tienen cuadro, que se completa con esta clasificación.
+  if (tn.finals) return <EmptyState icon="trophy" title={t("Fases finales: 27 y 28 de diciembre", "Azken faseak: abenduaren 27a eta 28a", "Phases finales : 27 et 28 décembre")} text={t("27: 1.º y 2.º de cada grupo · 28: 3.º y 4.º. Los cuadros están en «Fases» y se completan al terminar cada grupo.", "27a: multzo bakoitzeko 1.a eta 2.a · 28a: 3.a eta 4.a. Koadroak «Faseak» atalean daude, eta multzo bakoitza amaitzean betetzen dira.", "27 : 1er et 2e de chaque groupe · 28 : 3e et 4e. Les tableaux sont dans « Phases » et se complètent à la fin de chaque groupe.")} />;
   return <EmptyState icon="trophy" title={t("Fases finales por determinar", "Azken faseak zehazteke daude", "Phases finales à déterminer")} text={t("Se publicarán aquí cuando finalice la fase de grupos.", "Multzo-fasea amaitzean hemen argitaratuko dira.", "Elles seront publiées ici à la fin de la phase de groupes.")} />;
 }
 

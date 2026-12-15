@@ -106,7 +106,7 @@ export function makeEngine(tn: Tournament) {
   const fanKey = (teamId: string) => (tn.idPrefix ? tn.idPrefix + teamId : teamId);
   const fanTeam = (key: string) => (tn.idPrefix ? (key.startsWith(tn.idPrefix) ? key.slice(tn.idPrefix.length) : null) : /^\d/.test(key) ? null : key);
 
-  return { tn, groups: GROUP_LIST, T, teamIds, matches, owns, isGroupId, complete, table, zoneFor, matchState, knockout, koField, fanKey, fanTeam };
+  return { tn, groups: GROUP_LIST, T, teamIds, matches, owns, isGroupId, complete, table, zoneFor, matchState, knockout, koField, fanKey, fanTeam, seed };
 }
 
 export type Engine = ReturnType<typeof makeEngine>;

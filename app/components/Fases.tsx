@@ -1,17 +1,20 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Crest, CupMark, FinalsTbd, KOGameRow, PhaseNote, TabPanel, TeamLink, Tabs } from "./ui";
-import { useEngine } from "../lib/engine";
+import { EngineContext, OpenTeamContext, makeEngine, useEngine } from "../lib/engine";
+import { getTournament } from "../lib/editions";
+import { resolveSeeds } from "../lib/seeds";
 import { useWebWide } from "../lib/web";
 import { useLang } from "../lib/i18n";
 import { fieldName, koCode, koLabel, phaseName, roundName } from "../lib/labels";
-import { byTime, koWinner, validKO, type KOGame, type KOKind, type Match, type ResultRow } from "../lib/tournament";
+import { byTime, dateParts, groupsOf, koWinner, validKO, type KOGame, type KOKind, type Match, type ResultRow, type Tournament } from "../lib/tournament";
 
 const ROUNDS = ["CF", "SF", "FINAL"] as const;
 
 export function Fases({ kind, setKind, ms, koResults }: { kind: "oro" | "plata"; setKind: (k: "oro" | "plata") => void; ms: Match[]; koResults: Record<string, ResultRow> }) {
   const { tn, T, knockout } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
   const wide = useWebWide();
+  if (!tn.ko && tn.finals) return <FinalsPreview ids={tn.finals} ms={ms} />;
   if (!tn.ko) return <div className="screen"><h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1><FinalsTbd /></div>;
   // Modo web en pantalla ancha: el cuadro Oro y el Plata, lado a lado.
   if (wide) return (
@@ -110,5 +113,44 @@ function BkGame({ g }: { g: KOGame }) {
         return t.id ? <TeamLink key={i} id={t.id} className={"bk-team" + state}>{inner}</TeamLink> : <div key={i} className={"bk-team" + state}>{inner}</div>;
       })}
     </article>
+  );
+}
+
+/** Fases finales que se juegan otros días como torneos aparte (2016: 27 y 28 de diciembre). Mientras dura la fase de grupos
+    se enseñan sus grupos y sus cuadros; las plazas («1.º Grupo A») se rellenan en cuanto termina cada grupo de origen. */
+function FinalsPreview({ ids, ms }: { ids: string[]; ms: Match[] }) {
+  const { t, lang, locale } = useLang();
+  const days = useMemo(() => ids.map(getTournament).filter((x): x is Tournament => !!x).map(d => resolveSeeds(d, ms)), [ids, ms]);
+  const [day, setDay] = useState(days[0]?.id ?? "");
+  const cur = days.find(d => d.id === day) ?? days[0];
+  const engine = useMemo(() => (cur ? makeEngine(cur) : null), [cur]);
+  if (!cur || !engine) return null;
+  const note = (d: Tournament) => (d.dayNote ? (lang === "eu" ? d.dayNote[1] : lang === "fr" ? d.dayNote[2] : d.dayNote[0]) : "");
+  return (
+    <div className="screen">
+      <h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1>
+      <Tabs label={t("Día de las fases finales", "Azken faseen eguna", "Jour des phases finales")} idPrefix="fdays" value={cur.id} onChange={setDay} items={days.map(d => ({ key: d.id, label: <>{dateParts(d.date, locale).short}</> }))} />
+      <TabPanel idPrefix="fdays" tab={cur.id}>
+        <p className="note">{t(`${dateParts(cur.date, locale).long}: juegan el ${note(cur)} de cada grupo, en 4 grupos nuevos de 4 equipos. Después, Fase Oro y Fase Plata.`, `${dateParts(cur.date, "eu").long}: multzo bakoitzeko ${note(cur)} jokatzen dute, 4 taldeko 4 multzo berritan. Ondoren, Urrezko fasea eta Zilarrezko fasea.`, `${dateParts(cur.date, "fr").long} : les ${note(cur)} de chaque groupe jouent, répartis en 4 nouveaux groupes de 4. Ensuite, Phase Or et Phase Argent.`)}</p>
+        {/* Las plazas aún no son equipos de este torneo: sin perfiles que abrir */}
+        <EngineContext.Provider value={engine}><OpenTeamContext.Provider value={null}>
+          <div className="fp-groups">
+            {groupsOf(cur).map(g => (
+              <section key={g} className="fp-group" aria-label={t(`Grupo ${g}`, `${g} multzoa`, `Groupe ${g}`)}>
+                <h3>{t(`Grupo ${g}`, `${g} multzoa`, `Groupe ${g}`)}</h3>
+                <ul>{cur.teams.filter(x => x.group === g).map(x => <li key={x.id}><Crest id={x.id} size={22} /><span className={x.name.includes("Grupo") ? "tbd" : ""}>{x.name}</span></li>)}</ul>
+              </section>
+            ))}
+          </div>
+          {(["Oro", "Plata"] as const).map(K => (
+            <section key={K} className="fp-phase">
+              <h2 className="list-title"><i className={"dot " + (K === "Oro" ? "gold" : "silver")} aria-hidden="true" />{phaseName(K, lang)}</h2>
+              <PhaseNote kind={K} />
+              <Bracket kind={K} games={engine.knockout(K, engine.matches, {})} compact />
+            </section>
+          ))}
+        </OpenTeamContext.Provider></EngineContext.Provider>
+      </TabPanel>
+    </div>
   );
 }

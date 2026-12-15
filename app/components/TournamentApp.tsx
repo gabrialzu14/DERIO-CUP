@@ -19,7 +19,9 @@ import { smooth } from "../lib/smooth";
 import { scrollToTop } from "../lib/scroll";
 import { useLang, pick as byLang } from "../lib/i18n";
 import { EngineContext, OpenTeamContext, makeEngine } from "../lib/engine";
-import { BRAND, SB_URL, daysOf, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
+import { BRAND, SB_URL, dayShort, daysOf, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type Match, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
+import { getTournament } from "../lib/editions";
+import { groupMatchesOf, resolveSeeds } from "../lib/seeds";
 import type { useTheme } from "../lib/useTheme";
 
 export type TabId = "inicio" | "partidos" | "clasificacion" | "fases" | "mas" | "equipo";
@@ -45,9 +47,17 @@ const routeFromHash = (teams: string[]): { tab: TabId; team: string | null } => 
 
 /** Modo web (?web=1, incrustada en cdderio.com): torneos como pestañas en la cabecera y cambio de torneo desde ahí. */
 export type WebMode = { tournaments: Tournament[]; onSwitch: (id: string) => void; onChooser: () => void };
+/** Torneo repartido en varios días (fases finales del 2016): pestañas de día en la cabecera. */
+export type DaysMode = { tournaments: Tournament[]; onSwitch: (id: string) => void };
 
-export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; onExit: () => void; themeCtl: ReturnType<typeof useTheme>; web?: WebMode }) {
-  const engine = useMemo(() => makeEngine(tn), [tn]);
+export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: Tournament; onExit: () => void; themeCtl: ReturnType<typeof useTheme>; web?: WebMode; days?: DaysMode }) {
+  // Plazas que salen de la clasificación de otro torneo (fases finales): se rellenan con sus resultados.
+  const parent = tn0.seedsFrom ? getTournament(tn0.seedsFrom) : null;
+  const [parentMs, setParentMs] = useState<Match[] | null>(null);
+  const tn = useMemo(() => (parentMs ? resolveSeeds(tn0, parentMs) : tn0), [tn0, parentMs]);
+  /** Motor sin plazas resueltas: estable, para cargar datos (ids y prefijos no cambian al resolver). */
+  const base = useMemo(() => makeEngine(tn0), [tn0]);
+  const engine = useMemo(() => (tn === tn0 ? base : makeEngine(tn)), [tn, tn0, base]);
   // La edición original conserva sus claves antiguas para no perder la elección de equipo.
   const teamKey = tn.idPrefix ? "derio-cup-team:" + tn.id : "derio-cup-team", cacheKey = "derio-cup-cache-v2" + (tn.idPrefix ? ":" + tn.id : "");
 
@@ -65,8 +75,8 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
 
   /* ---- caché del último estado conocido ---- */
   useEffect(() => {
-    try { const c = JSON.parse(store.get(cacheKey) || "null"); if (c) { setScores(c.scores || {}); setKoResults(c.ko || {}); setLoaded(true); } } catch {}
-  }, [cacheKey]);
+    try { const c = JSON.parse(store.get(cacheKey) || "null"); if (c) { setScores(c.scores || {}); setKoResults(c.ko || {}); if (parent && c.seeds) setParentMs(groupMatchesOf(parent, c.seeds)); setLoaded(true); } } catch {}
+  }, [cacheKey, parent]);
 
   /* ---- navegación: cada pantalla es un paso del historial, así que Atrás (móvil/gesto) vuelve a la anterior ---- */
   useEffect(() => { tabRef.current = tab; }, [tab]);
@@ -101,22 +111,30 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
     try {
       const r = await fetch(SB_URL + "/rest/v1/derio_cup_results?select=*", { headers: sbHeaders, cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
-      const rows: ResultRow[] = (await r.json()).filter((x: ResultRow) => engine.owns(x.match_id)), s: Scores = {}, k: Results = {};
-      rows.forEach(x => { if (engine.isGroupId(x.match_id)) s[x.match_id] = [x.home_score, x.away_score]; else k[x.match_id] = x; });
+      const all: ResultRow[] = await r.json(), rows = all.filter(x => base.owns(x.match_id)), s: Scores = {}, k: Results = {};
+      rows.forEach(x => { if (base.isGroupId(x.match_id)) s[x.match_id] = [x.home_score, x.away_score]; else k[x.match_id] = x; });
+      // Resultados de grupos del torneo de origen (solo los necesarios para las plazas).
+      let seeds: ResultRow[] | undefined;
+      if (parent) {
+        const pe = makeEngine(parent);
+        seeds = all.filter(x => pe.owns(x.match_id) && pe.isGroupId(x.match_id)).map(x => ({ match_id: x.match_id, home_score: x.home_score, away_score: x.away_score, home_penalties: null, away_penalties: null }));
+        const pm = groupMatchesOf(parent, seeds);
+        setParentMs(prev => (prev && JSON.stringify(prev) === JSON.stringify(pm) ? prev : pm));
+      }
       setScores(s); setKoResults(k); setLastSync(new Date()); setOffline(false); setLoaded(true);
-      store.set(cacheKey, JSON.stringify({ scores: s, ko: k }));
+      store.set(cacheKey, JSON.stringify({ scores: s, ko: k, ...(seeds ? { seeds } : {}) }));
     } catch { setOffline(true); setLoaded(true); }
     finally { setNetDone(true); if (manual) setTimeout(() => setSyncing(false), 450); }
-  }, [engine, cacheKey]);
+  }, [base, cacheKey, parent]);
   const loadFans = useCallback(async () => {
     try {
       const r = await fetch(SB_URL + "/rest/v1/derio_cup_fans?select=team_id", { headers: sbHeaders, cache: "no-store" });
       if (!r.ok) return;
       const rows: { team_id: string }[] = await r.json(), z: Record<string, number> = {};
-      rows.forEach(x => { const id = engine.fanTeam(x.team_id); if (id) z[id] = (z[id] || 0) + 1; });
+      rows.forEach(x => { const id = base.fanTeam(x.team_id); if (id) z[id] = (z[id] || 0) + 1; });
       setFanCounts(z);
     } catch {}
-  }, [engine]);
+  }, [base]);
   // Lápiz de la cabecera: solo para quien ha canjeado el código de responsable.
   const [isManager, setIsManager] = useState(false), [managerOpen, setManagerOpen] = useState(false);
   useEffect(() => {
@@ -129,12 +147,12 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
     // Refresco automático solo el día del torneo (hora de Madrid): cada minuto con la app a la vista y al volver a ella.
     // El resto de días se carga al abrir y con el botón de actualizar.
     const live = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
-    const days = daysOf(tn); const isDay = () => days.includes(live());
+    const tday = daysOf(tn0); const isDay = () => tday.includes(live());
     const timer = setInterval(() => { if (isDay() && document.visibilityState === "visible") { load(); loadFans(); } }, 60000);
     const onVisible = () => { if (isDay() && document.visibilityState === "visible") load(); };
     window.addEventListener("online", onVisible); document.addEventListener("visibilitychange", onVisible);
     return () => { clearInterval(timer); window.removeEventListener("online", onVisible); document.removeEventListener("visibilitychange", onVisible); };
-  }, [load, loadFans, tn]);
+  }, [load, loadFans, tn0]);
 
   const ms = useMemo(() => engine.matches.map(m => (scores[m.id] ? { ...m, hs: scores[m.id][0], as: scores[m.id][1] } : m)), [engine, scores]);
 
@@ -174,8 +192,10 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
   useLayoutEffect(() => { const key = tab + "|" + (viewTeam ?? ""); if (visited.current.has(key)) revealInstantly(); visited.current.add(key); }, [tab, viewTeam]);
   useLayoutEffect(() => { const m = mainRef.current; return m ? startReveal(m) : undefined; }, [selected]); // antes del primer pintado: los recuadros nacen ocultos y no hay destello
   useSlider(tabsRef, "[aria-current=page]", tab + "|" + viewTeam + "|" + selected);
+  // Fases finales en varios días (fuera del modo web): pestaña por día, con quién juega ese día.
+  const dayTabs = !web && days && days.tournaments.length > 1 ? <div className="day-tn" role="group" aria-label={t("Día", "Eguna", "Jour")}>{days.tournaments.map(x => <button key={x.id} type="button" aria-current={x.id === tn.id ? "true" : undefined} onClick={() => x.id !== tn.id && days.onSwitch(x.id)}><b>{dayShort(x.date, locale)}</b>{x.dayNote && <span>{byLang(lang, ...x.dayNote)}</span>}</button>)}</div> : null;
   const validTeam = selected === "neutral" || (!!selected && tn.teams.some(t => t.id === selected));
-  if (!validTeam && !web) return <EngineContext.Provider value={engine}><Welcome choosing={choosing} onPick={pick} onNeutral={neutral} onBack={exit} /></EngineContext.Provider>;
+  if (!validTeam && !web) return <EngineContext.Provider value={engine}><Welcome choosing={choosing} onPick={pick} onNeutral={neutral} onBack={exit} dayTabs={dayTabs} /></EngineContext.Provider>;
   const mine = validTeam ? selected! : webTeam;
 
   const tnTabs = (cls: string) => web && web.tournaments.length > 1 ? <div className={"web-tn " + cls} role="group" aria-label={t("Torneo", "Txapelketa", "Tournoi")}>{web.tournaments.map(x => <button key={x.id} type="button" aria-current={x.id === tn.id ? "true" : undefined} onClick={() => x.id !== tn.id && web.onSwitch(x.id)}>{webTabLabel(x, locale)}</button>)}</div> : null;
@@ -204,6 +224,7 @@ export function TournamentApp({ tn, onExit, themeCtl, web }: { tn: Tournament; o
             </div>
           </div>
           {tnTabs("web-tn-m")}
+          {dayTabs}
         </header>
         {isManager && managerOpen && <Manager ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} onClose={() => setManagerOpen(false)} />}
 

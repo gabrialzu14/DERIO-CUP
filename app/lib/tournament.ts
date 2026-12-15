@@ -2,7 +2,7 @@
    Los datos de cada edición viven en editions.tsx; la lógica de cálculo, en engine.ts. */
 
 export type G = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H";
-export type Team = { id: string; name: string; group: G; /** Nombre del club para buscar su escudo y color (si difiere de `name`). */ crest?: string; /** Nombre largo al elegir equipo. */ pick?: string };
+export type Team = { id: string; name: string; group: G; /** Nombre del club para buscar su escudo y color (si difiere de `name`). */ crest?: string; /** Nombre largo al elegir equipo. */ pick?: string; /** Plaza que se rellena con la clasificación de otro torneo («A1» = 1.º del grupo A de `Tournament.seedsFrom`). */ seed?: string };
 export type Match = { id: string; /** Día en que se juega (siempre informado por el motor). */ date?: string; group: G; home: string; away: string; time: string; field: 1 | 2; hs: number | null; as: number | null };
 export type ResultRow = { match_id: string; home_score: number; away_score: number; home_penalties: number | null; away_penalties: number | null; home_team?: string | null; away_team?: string | null; phase?: string | null; round?: string | null; updated_at?: string | null };
 export type KOKind = "Oro" | "Plata";
@@ -57,6 +57,17 @@ export type Tournament = {
       Sin `ko` (fases finales aún por determinar) la app muestra el aviso «Fases finales por determinar». */
   ko?: { cf?: string[]; sf: string[]; final: string };
   info: InfoSpec;
+  /** Torneo de cuya clasificación salen los equipos con `seed` (p. ej. las fases finales del 2016 salen de su fase de grupos). */
+  seedsFrom?: string;
+  /** Torneos de fases finales que salen de este (se enseñan sus cuadros en «Fases» mientras este no tenga `ko`). */
+  finals?: string[];
+  /** Torneos que comparten tarjeta en la pantalla de inicio (uno por día) y se cambian desde la cabecera; en orden. */
+  siblings?: string[];
+  /** Qué equipos juegan ese día, para la pestaña del día: «1.º y 2.º». */
+  dayNote?: [es: string, eu: string, fr: string];
+  /** Se ofrece en la lista solo desde / hasta este día (incluidos, hora de Madrid). */
+  listFrom?: string;
+  listUntil?: string;
   /** Versión en euskera de los textos informativos. */
   infoEu?: InfoSpec;
   /** Versión en francés de los textos informativos. */
@@ -130,6 +141,11 @@ export const venueFor = (t: Pick<Tournament, "venue" | "venueEu" | "venueFr">, l
 /** Un torneo sigue visible hasta 48 horas después de acabar (el último día, hasta su final, más 2 días). */
 export const VISIBLE_AFTER_DAYS = 2;
 export const isUpcoming = (t: Pick<Tournament, "date" | "dates">) => daysUntil(daysOf(t).at(-1)!) >= -VISIBLE_AFTER_DAYS;
+/** ¿Se ofrece ahora en la lista de torneos? (vigente y dentro de su ventana `listFrom`–`listUntil`). */
+export const isListed = (t: Pick<Tournament, "date" | "dates" | "listFrom" | "listUntil">) => {
+  const today = madridNow().date;
+  return isUpcoming(t) && (!t.listFrom || today >= t.listFrom) && (!t.listUntil || today <= t.listUntil);
+};
 
 /* ---------- Supabase (lectura pública con clave publishable) ---------- */
 export const SB_URL = "https://qxhphzesbxlojcqjmswm.supabase.co";

@@ -63,7 +63,7 @@ export function Splash() {
 }
 
 /** Elección de equipo: se marca (con el color del club) y solo se entra al pulsar «Continuar». */
-export function Welcome({ choosing, onPick, onNeutral, onBack }: { choosing: string | null; onPick: (id: string) => void; onNeutral: () => void; onBack: () => void }) {
+export function Welcome({ choosing, onPick, onNeutral, onBack, dayTabs }: { choosing: string | null; onPick: (id: string) => void; onNeutral: () => void; onBack: () => void; /** Torneos de varios días por separado (fases finales): pestañas para cambiar de día. */ dayTabs?: React.ReactNode }) {
   const { tn, T } = useEngine(), { t: tr, locale } = useLang();
   const [picked, setPicked] = useState<string | null>(null);
   const [last, setLast] = useState<string | null>(null); // conserva el color del botón mientras se oculta
@@ -81,6 +81,7 @@ export function Welcome({ choosing, onPick, onNeutral, onBack }: { choosing: str
         <CupMark size={64} className="brand-grad" />
         <h1><BrandName /></h1>
         <p>{tournamentTag(tn, locale)}</p>
+        {dayTabs}
         <h2>{tr("Elige tu equipo", "Aukeratu zure taldea", "Choisissez votre équipe")}</h2>
         <small>{tr("Para seguirlo de cerca. Puedes cambiarlo cuando quieras.", "Gertutik jarraitzeko. Nahi duzunean alda dezakezu.", "Pour la suivre de près. Vous pourrez en changer à tout moment.")}</small>
       </header>

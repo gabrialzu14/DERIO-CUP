@@ -276,8 +276,8 @@ const SCHEDULE_2015B = rows([
 ]);
 
 /* ------------------------------------------------------------------ 2016 (21 y 22 de diciembre · un solo torneo, fase de grupos en dos días)
-   Un torneo de 32 equipos (grupos A–D el 21 y E–H el 22). Las fases finales (27 y 28 de diciembre) aún están por determinar:
-   cuando llegue su dossier se añade `ko` al torneo y desaparece el aviso. */
+   Un torneo de 32 equipos (grupos A–D el 21 y E–H el 22). Sus fases finales (27 y 28 de diciembre) son dos torneos aparte,
+   más abajo («2016 · fases finales»), cuyos equipos salen de esta clasificación. */
 const D = { crest: "Danok Bat A" }, BGE16 = { crest: "BGE Aiboa" }, SESTAO = { crest: "Sestao River" };
 const TEAMS_2016_D1: Team[] = [
   T("santutxu", "Santutxu", "A"), T("gernika", "Gernika", "A"), T("bge-arrigunaga", "BGE Arrigunaga", "A", BGE16), T("leioa", "Leioa", "A"),
@@ -342,6 +342,37 @@ const INFO_2016_FR: InfoSpec = {
   intro: "La Derio Cup est un tournoi de football des jeunes organisé par le CD Derio au terrain de football d’Ibaiondo (Derio). Il réunit 32 équipes, réparties en 8 groupes de 4. La phase de groupes se joue en deux jours : groupes A–D le 21 décembre et groupes E–H le 22 décembre. Les phases finales se joueront le dimanche 27 décembre (1er et 2e de chaque groupe) et le lundi 28 décembre (3e et 4e de chaque groupe).",
 };
 
+/* ------------------------------------------------------------------ 2016 · fases finales (27 y 28 de diciembre)
+   Cada día es un torneo de 16 equipos como el de 2015 (4 grupos + Fase Oro y Fase Plata). Sus equipos son plazas
+   («1.º Grupo A»…) que se rellenan solas con la clasificación de la fase de grupos del 2016 (21 y 22 de diciembre).
+   27: 1.º y 2.º de cada grupo · 28: 3.º y 4.º. Cruces y horarios según los dossiers de cada día. */
+const FINALS_2016_GROUPS: [Team["group"], [string, string, string, string]][] = [["A", ["A", "B", "E", "F"]], ["B", ["B", "A", "F", "E"]], ["C", ["C", "D", "G", "H"]], ["D", ["D", "C", "H", "G"]]];
+const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+/** Equipos y partidos de grupos de un día de fases finales: `hi`/`lo` = puestos que juegan (1 y 2, o 3 y 4); `start` = minuto del primer partido. */
+function finals2016(hi: number, lo: number, start: number) {
+  const teams: Team[] = [], schedule: GroupMatchDef[] = [];
+  FINALS_2016_GROUPS.forEach(([g, [p, q, u, v]]) => {
+    const seeds = [p + hi, q + lo, u + hi, v + lo];
+    seeds.forEach(sd => teams.push(T("p" + sd.toLowerCase(), `${sd[1]}.º Grupo ${sd[0]}`, g, { seed: sd })));
+  });
+  // Jornada 1: 1.º–2.º | 3.º–4.º · Jornada 2: 1.º–3.º | 2.º–4.º · Jornada 3: 1.º–4.º | 2.º–3.º (orden de la lista de cada grupo)
+  [[0, 1, 2, 3], [0, 2, 1, 3], [0, 3, 1, 2]].forEach((pairs, j) => FINALS_2016_GROUPS.forEach(([g], gi) => {
+    const ids = teams.filter(t => t.group === g).map(t => t.id), time = hhmm(start + 25 * (j * 4 + gi));
+    schedule.push({ time, field: 1, group: g, home: ids[pairs[0]], away: ids[pairs[1]] }, { time, field: 2, group: g, home: ids[pairs[2]], away: ids[pairs[3]] });
+  }));
+  return { teams, schedule };
+}
+const F27 = finals2016(1, 2, 12 * 60 + 30), F28 = finals2016(3, 4, 14 * 60);
+const FINALS_2016 = ["2016-27", "2016-28"];
+const finalsInfo = (base: InfoSpec, intro: string): InfoSpec => ({ ...base, intro, venueImage: { src: "/ibaiondo-campo.jpg", alt: base === INFO_2015_EU ? "Ibaiondoko zelaien ikuspegi aireko planoa" : base === INFO_2015_FR ? "Vue aérienne des terrains d’Ibaiondo" : "Plano aéreo de los campos de Ibaiondo" } });
+const intro16 = (es: string, eu: string, fr: string) => [
+  finalsInfo(INFO_2015, `Fases finales de la Derio Cup 2016, en el Campo de Fútbol de Ibaiondo (Derio). Juegan los 16 equipos que terminaron ${es} de su grupo en la primera fase (21 y 22 de diciembre), divididos en 4 grupos de 4 equipos, con Fase de grupos y dos Fases finales (Fase Oro y Fase Plata).`),
+  finalsInfo(INFO_2015_EU, `Derio Cup 2016ko azken faseak, Ibaiondoko Futbol Zelaian (Derio). Lehen fasean (abenduaren 21ean eta 22an) beren multzoan ${eu} geratu ziren 16 taldeek jokatzen dute, 4 taldeko 4 multzotan banatuta. Multzo-fasea eta bi azken fase ditu: Urrezko fasea eta Zilarrezko fasea.`),
+  finalsInfo(INFO_2015_FR, `Phases finales de la Derio Cup 2016, au terrain de football d’Ibaiondo (Derio). Y participent les 16 équipes classées ${fr} de leur groupe lors de la première phase (21 et 22 décembre), réparties en 4 groupes de 4, avec une phase de groupes et deux phases finales (Phase Or et Phase Argent).`),
+] as const;
+const [I27, I27_EU, I27_FR] = intro16("1.º y 2.º", "1.a eta 2.a", "1er et 2e");
+const [I28, I28_EU, I28_FR] = intro16("3.º y 4.º", "3.a eta 4.a", "3e et 4e");
+
 export const TOURNAMENTS: Tournament[] = [
   {
     id: "2018", name: "Derio Cup", category: "2018", season: "2026/27", date: "2026-12-06",
@@ -374,7 +405,23 @@ export const TOURNAMENTS: Tournament[] = [
     id: "2016", name: "Derio Cup", category: "2016", season: "2026/27", date: DAY1, dates: [DAY1, DAY2],
     venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016-",
     teams: TEAMS_2016, schedule: SCHEDULE_2016,
+    // Pasados los dos días de grupos deja su sitio en la lista a las fases finales (27 y 28).
+    finals: FINALS_2016, listUntil: DAY2,
     info: INFO_2016, infoEu: INFO_2016_EU, infoFr: INFO_2016_FR,
+  },
+  {
+    id: "2016-27", name: "Derio Cup", category: "2016", season: "2026/27", date: "2026-12-27",
+    venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016f27-",
+    teams: F27.teams, schedule: F27.schedule, seedsFrom: "2016", siblings: FINALS_2016, dayNote: ["1.º y 2.º", "1.a eta 2.a", "1er et 2e"], listFrom: "2026-12-23",
+    ko: { cf: ["17:30", "17:55", "18:20", "18:45"], sf: ["19:10", "19:35"], final: "20:00" },
+    info: I27, infoEu: I27_EU, infoFr: I27_FR,
+  },
+  {
+    id: "2016-28", name: "Derio Cup", category: "2016", season: "2026/27", date: "2026-12-28",
+    venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016f28-",
+    teams: F28.teams, schedule: F28.schedule, seedsFrom: "2016", siblings: FINALS_2016, dayNote: ["3.º y 4.º", "3.a eta 4.a", "3e et 4e"], listFrom: "2026-12-23",
+    ko: { cf: ["19:00", "19:25", "19:50", "20:15"], sf: ["20:40", "21:05"], final: "21:30" },
+    info: I28, infoEu: I28_EU, infoFr: I28_FR,
   },
   {
     id: "2017b", name: "Derio Cup", category: "2017", season: "2026/27", date: "2026-12-23",
@@ -396,3 +443,5 @@ export const TOURNAMENTS: Tournament[] = [
 ];
 
 export const getTournament = (id: string | null | undefined) => TOURNAMENTS.find(t => t.id === id) ?? null;
+/** Torneos que comparten tarjeta con este (los días de unas fases finales); si no tiene, solo él. */
+export const siblingsOf = (t: Tournament) => (t.siblings ?? [t.id]).map(getTournament).filter((x): x is Tournament => !!x);
