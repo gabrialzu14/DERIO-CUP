@@ -1,4 +1,6 @@
 "use client";
+import { FinalSpotCard } from "./FinalSpot";
+import { finalSpot } from "../lib/seeds";
 import { useState, type CSSProperties } from "react";
 import { Icon } from "./icons";
 import { clubTone } from "../lib/crests";
@@ -182,6 +184,9 @@ function TeamCard({ id, ms, koResults, onOpen }: { id: string; ms: Match[]; koRe
       </button>
     );
   }
+  // Grupo terminado y fase final otro día (2016): su primer partido de esa fase.
+  const spot = !next && tn.finals ? finalSpot(tn, id, ms) : null;
+  if (spot) return <FinalSpotCard spot={spot} onOpen={onOpen} />;
   return (
     <button type="button" className="team-card" onClick={onOpen} aria-label={next ? `${tr("Mi equipo", "Nire taldea", "Mon équipe")}: ${t.name} ${tr("contra", "eta", "contre")} ${oppName}, ${next.time}` : `${tr("Mi equipo", "Nire taldea", "Mon équipe")}: ${t.name}`} style={{ "--tc-bg": tone.bg, "--tc-fg": tone.fg } as CSSProperties}>
       <span className="team-card-label">

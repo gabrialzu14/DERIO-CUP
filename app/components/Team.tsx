@@ -1,5 +1,7 @@
 "use client";
-import { CSSProperties } from "react";
+import { CSSProperties, useMemo } from "react";
+import { FinalSpotSection } from "./FinalSpot";
+import { finalSpot } from "../lib/seeds";
 import { Crest, EmptyState, KOGameRow, MatchRow } from "./ui";
 import { Icon } from "./icons";
 import { useEngine } from "../lib/engine";
@@ -11,7 +13,7 @@ import { byTime, validKO, type G, type Match, type ResultRow } from "../lib/tour
 
 /** Perfil de un equipo: posición, resultados y próximos partidos (también el de «Mi equipo»). */
 export function Team({ id, ms, koResults, back, isMine, goGroup }: { id: string; ms: Match[]; koResults: Record<string, ResultRow>; back: () => void; isMine: boolean; goGroup: (g: G) => void }) {
-  const { T, knockout, table } = useEngine(), { t: tr, lang } = useLang(), eu = lang === "eu";
+  const { tn, T, knockout, table } = useEngine(), { t: tr, lang } = useLang(), eu = lang === "eu";
   const t = T(id), tone = clubTone(t.crest ?? t.name, id);
   const own = ms.filter(m => m.home === id || m.away === id).sort(byTime);
   const kos = (["Oro", "Plata"] as const).flatMap(k => knockout(k, ms, koResults)).filter(g => g.home === id || g.away === id).sort(byTime);
@@ -20,6 +22,8 @@ export function Team({ id, ms, koResults, back, isMine, goGroup }: { id: string;
   const koPending = kos.filter(g => !validKO(g)), koPlayed = kos.filter(validKO);
   const nextGroup = pending[0], nextKO = nextGroup ? undefined : koPending[0];
   const gamesPlayed = played.length + koPlayed.length;
+  // Fase final en otro día (2016): en cuanto termina su grupo, dónde y cuándo la juega.
+  const spot = useMemo(() => finalSpot(tn, id, ms), [tn, id, ms]);
   return (
     <div className="screen">
       <button type="button" className="back-btn" onClick={back}><Icon name="back" size={18} />{tr("Volver", "Atzera", "Retour")}</button>
@@ -39,6 +43,8 @@ export function Team({ id, ms, koResults, back, isMine, goGroup }: { id: string;
         <div><dt>{tr("Jugados", "Jokatuak", "Joués")}</dt><dd>{gamesPlayed}</dd></div>
         <div><dt>{tr("Dif. goles", "Gol-dif.", "Diff. buts")}</dt><dd>{row.dg > 0 ? "+" + row.dg : row.dg}</dd></div>
       </dl>
+
+      {spot && <FinalSpotSection spot={spot} />}
 
       <section>
         <h2 className="list-title">{tr("Fase de grupos", "Multzo-fasea", "Phase de groupes")}</h2>

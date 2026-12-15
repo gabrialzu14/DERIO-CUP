@@ -1,6 +1,6 @@
 import { makeEngine } from "./engine";
 import { getTournament } from "./editions";
-import type { Match, ResultRow, Tournament } from "./tournament";
+import { byTime, type Match, type ResultRow, type Tournament } from "./tournament";
 
 /** Partidos de grupos de un torneo con los resultados que haya entre `rows` (todas las filas de resultados). */
 export function groupMatchesOf(tn: Tournament, rows: ResultRow[]): Match[] {
@@ -24,4 +24,21 @@ export function resolveSeeds(tn: Tournament, parentMatches: Match[]): Tournament
     return { ...t, name: real.name, crest: real.crest ?? real.name, pick: real.pick };
   });
   return changed ? { ...tn, teams } : tn;
+}
+
+/** Dónde juega un equipo la fase final que sale de este torneo (2016: 27 o 28 de diciembre), en cuanto su grupo ha terminado:
+    el torneo de ese día (con las plazas ya resueltas), su plaza, su grupo nuevo y sus partidos. Sin grupo terminado, null. */
+export function finalSpot(tn: Tournament, teamId: string, ms: Match[]) {
+  if (!tn.finals) return null;
+  const e = makeEngine(tn), g = tn.teams.find(t => t.id === teamId)?.group;
+  if (!g || !e.complete(g, ms)) return null;
+  const pos = e.table(g, ms).findIndex(r => r.id === teamId) + 1, code = g + pos;
+  for (const id of tn.finals) {
+    const d = getTournament(id), slot = d?.teams.find(t => t.seed === code);
+    if (!d || !slot) continue;
+    const day = resolveSeeds(d, ms), engine = makeEngine(day);
+    const matches = engine.matches.filter(m => m.home === slot.id || m.away === slot.id).sort(byTime);
+    return { tn: day, engine, slot: slot.id, group: slot.group, pos, from: g, matches };
+  }
+  return null;
 }
