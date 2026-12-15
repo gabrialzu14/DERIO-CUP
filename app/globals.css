@@ -1442,3 +1442,8 @@ html[data-web] .web-team:first-child { grid-column: 1 / -1; }
 .fp-group li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .8125rem; font-weight: 600; }
 .fp-group li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fp-phase { display: grid; gap: 8px; margin-top: 12px; }
+/* Aviso de fases finales en otros días: un renglón por día */
+.finals-days { display: grid; gap: 6px; width: 100%; max-width: 320px; margin: 4px 0 2px; }
+.finals-days > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: .8125rem; }
+.finals-days dt { font-weight: 800; color: var(--text); white-space: nowrap; }
+.finals-days dd { color: var(--text-2); text-align: right; }

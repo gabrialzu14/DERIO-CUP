@@ -99,15 +99,23 @@ export function PhaseNote({ kind }: { kind: "Oro" | "Plata" }) {
 export function FinalsTbd() {
   const { t } = useLang(), { tn } = useEngine();
   // Fases finales que se juegan otros días (2016): ya tienen cuadro, que se completa con esta clasificación.
-  if (tn.finals) return <EmptyState icon="trophy" title={t("Fases finales: 27 y 28 de diciembre", "Azken faseak: abenduaren 27a eta 28a", "Phases finales : 27 et 28 décembre")} text={t("27: 1.º y 2.º de cada grupo · 28: 3.º y 4.º. Los cuadros están en «Fases» y se completan al terminar cada grupo.", "27a: multzo bakoitzeko 1.a eta 2.a · 28a: 3.a eta 4.a. Koadroak «Faseak» atalean daude, eta multzo bakoitza amaitzean betetzen dira.", "27 : 1er et 2e de chaque groupe · 28 : 3e et 4e. Les tableaux sont dans « Phases » et se complètent à la fin de chaque groupe.")} />;
+  if (tn.finals) return (
+    <EmptyState icon="trophy" title={t("Fases finales", "Azken faseak", "Phases finales")} text={t("Los equipos se colocan solos al terminar cada grupo. Consulta los cuadros en «Fases».", "Taldeak bere kabuz kokatzen dira multzo bakoitza amaitzean. Ikusi koadroak «Faseak» atalean.", "Les équipes se placent automatiquement à la fin de chaque groupe. Consultez les tableaux dans « Phases ».")}>
+      <dl className="finals-days">
+        <div><dt>{t("Domingo 27 dic", "Abenduak 27, igandea", "Dimanche 27 déc.")}</dt><dd>{t("1.º y 2.º de cada grupo", "Multzo bakoitzeko 1.a eta 2.a", "1er et 2e de chaque groupe")}</dd></div>
+        <div><dt>{t("Lunes 28 dic", "Abenduak 28, astelehena", "Lundi 28 déc.")}</dt><dd>{t("3.º y 4.º de cada grupo", "Multzo bakoitzeko 3.a eta 4.a", "3e et 4e de chaque groupe")}</dd></div>
+      </dl>
+    </EmptyState>
+  );
   return <EmptyState icon="trophy" title={t("Fases finales por determinar", "Azken faseak zehazteke daude", "Phases finales à déterminer")} text={t("Se publicarán aquí cuando finalice la fase de grupos.", "Multzo-fasea amaitzean hemen argitaratuko dira.", "Elles seront publiées ici à la fin de la phase de groupes.")} />;
 }
 
-export function EmptyState({ icon, title, text }: { icon: IconName; title: string; text?: string }) {
+export function EmptyState({ icon, title, text, children }: { icon: IconName; title: string; text?: string; children?: ReactNode }) {
   return (
     <div className="empty">
       <Icon name={icon} size={28} />
       <b>{title}</b>
+      {children}
       {text && <p>{text}</p>}
     </div>
   );
