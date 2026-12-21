@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
-import { Crest, MatchRow, TabPanel, TeamLink, Tabs } from "./ui";
+import { Crest, MatchRow, TabPanel, TeamLink, TeamName, Tabs } from "./ui";
 import { Icon } from "./icons";
 import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
@@ -78,7 +78,7 @@ export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; hi
         {tb.map((r, i) => (
           <div key={r.id} data-team={r.id} role="row" className={"trow " + (i < 2 ? "p-oro" : "p-plata") + (r.id === highlight ? " is-me" : "")}>
             <span role="cell" className="c-pos"><b>{i + 1}</b></span>
-            <span role="cell" className="c-team"><TeamLink id={r.id} className="c-link"><Crest id={r.id} size={28} /><strong>{T(r.id).name}</strong></TeamLink></span>
+            <span role="cell" className="c-team"><TeamLink id={r.id} className="c-link"><Crest id={r.id} size={28} /><strong><TeamName name={T(r.id).name} out={T(r.id).out} /></strong></TeamLink></span>
             <span role="cell">{r.pj}</span><span role="cell">{r.gf}</span><span role="cell">{r.gc}</span><span role="cell">{r.dg > 0 ? "+" + r.dg : r.dg}</span><span role="cell" className="c-pts"><b>{r.pts}</b></span>
           </div>))}
       </div>

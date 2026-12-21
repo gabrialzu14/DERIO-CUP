@@ -21,7 +21,7 @@ export function resolveSeeds(tn: Tournament, parentMatches: Match[]): Tournament
     if (!id) return t;
     const real = e.T(id);
     changed = true;
-    return { ...t, name: real.name, crest: real.crest ?? real.name, pick: real.pick };
+    return { ...t, name: real.name, crest: real.crest ?? real.name, pick: real.pick, out: real.out };
   });
   return changed ? { ...tn, teams } : tn;
 }

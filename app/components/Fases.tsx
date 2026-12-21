@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Crest, CupMark, FinalsTbd, KOGameRow, MatchRow, PhaseNote, TabPanel, TeamLink, Tabs } from "./ui";
+import { Crest, CupMark, FinalsTbd, KOGameRow, MatchRow, PhaseNote, TeamName, TabPanel, TeamLink, Tabs } from "./ui";
 import { EngineContext, OpenTeamContext, makeEngine, useEngine } from "../lib/engine";
 import { getTournament } from "../lib/editions";
 import { groupMatchesOf, resolveSeeds } from "../lib/seeds";
@@ -141,7 +141,7 @@ function FinalsPreview({ ids, ms, rows }: { ids: string[]; ms: Match[]; rows: Re
             {groupsOf(cur).map(g => (
               <section key={g} className="fp-group" aria-label={t(`Grupo ${g}`, `${g} multzoa`, `Groupe ${g}`)}>
                 <h3>{t(`Grupo ${g}`, `${g} multzoa`, `Groupe ${g}`)}</h3>
-                <ul>{cur.teams.filter(x => x.group === g).map(x => <li key={x.id}><Crest id={x.id} size={22} /><span className={x.name.includes("Grupo") ? "tbd" : ""}>{x.name}</span></li>)}</ul>
+                <ul>{cur.teams.filter(x => x.group === g).map(x => <li key={x.id} className={x.out ? "is-out" : ""}><Crest id={x.id} size={22} /><span className={x.name.includes("Grupo") ? "tbd" : ""}><TeamName name={x.name} out={x.out} /></span></li>)}</ul>
               </section>
             ))}
           </div>

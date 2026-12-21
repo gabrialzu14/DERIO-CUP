@@ -127,6 +127,16 @@ export function LiveBadge() {
 }
 
 /** showGroup: «Grupo X» en una fila debajo · groupAbove: «Grupo X» encima de la hora, en la columna central. */
+/** Etiqueta «Retirado» para un equipo que no juega. */
+export function OutTag() {
+  const { t } = useLang();
+  return <em className="out-tag">{t("Retirado", "Erretiratua", "Retiré")}</em>;
+}
+/** Nombre de equipo: si está retirado, tachado y con la etiqueta debajo. */
+export function TeamName({ name, out }: { name: string; out?: boolean }) {
+  return out ? <><s className="out-name">{name}</s><OutTag /></> : <>{name}</>;
+}
+
 export function MatchRow({ m, showGroup = false, groupAbove = false }: { m: Match; showGroup?: boolean; groupAbove?: boolean }) {
   const { T, matchState } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
   const st = matchState(m.time, m.hs !== null, m.date);
@@ -134,7 +144,7 @@ export function MatchRow({ m, showGroup = false, groupAbove = false }: { m: Matc
   const label = st === "final" ? `${home} ${m.hs}, ${away} ${m.as}. ${t("Final", "Amaituta", "Terminé")}` : `${home} ${t("contra", "eta", "contre")} ${away}, ${m.time}, ${fieldName(m.field, lang)}`;
   return (
     <div className={"match-row is-" + st} role="group" aria-label={label}>
-      <TeamLink id={m.home} className="match-team home"><span>{home}</span><Crest id={m.home} size={32} /></TeamLink>
+      <TeamLink id={m.home} className={"match-team home" + (T(m.home).out ? " is-out" : "")}><span><TeamName name={home} out={T(m.home).out} /></span><Crest id={m.home} size={32} /></TeamLink>
       <div className="match-mid">
         {groupAbove && <small className="mid-group">{groupName(m.group, lang)}</small>}
         {st === "final" ? <><b className="score">{m.hs}<i>–</i>{m.as}</b><small>{t("Final", "Amaituta", "Terminé")}</small></>
@@ -142,7 +152,7 @@ export function MatchRow({ m, showGroup = false, groupAbove = false }: { m: Matc
           : st === "awaiting" ? <><b className="time">{m.time}</b><small>{t("Sin resultado", "Emaitzarik ez", "En attente")}</small></>
           : <><b className="time">{m.time}</b><small>{fieldName(m.field, lang)}</small></>}
       </div>
-      <TeamLink id={m.away} className="match-team away"><Crest id={m.away} size={32} /><span>{away}</span></TeamLink>
+      <TeamLink id={m.away} className={"match-team away" + (T(m.away).out ? " is-out" : "")}><Crest id={m.away} size={32} /><span><TeamName name={away} out={T(m.away).out} /></span></TeamLink>
       {showGroup && <span className="match-group">{groupName(m.group, lang)}</span>}
     </div>
   );
@@ -155,9 +165,9 @@ export function KOGameRow({ g }: { g: KOGame }) {
   return (
     <div className={"ko-row" + (g.round === "FINAL" ? " ko-final ko-" + (g.kind === "Oro" ? "gold" : "silver") : "")}>
       <div className="ko-meta"><b>{g.time}</b><small>{koCode(g.code, lang)} · {fieldInitial(lang)}{g.field}</small></div>
-      {g.home ? <TeamLink id={g.home} className="ko-team"><Crest id={g.home} size={28} /><span>{T(g.home).name}</span></TeamLink> : <div className="ko-team"><i className="crest-ph" /><span className="tbd">{koLabel(g.homeLabel, lang)}</span></div>}
+      {g.home ? <TeamLink id={g.home} className={"ko-team" + (T(g.home).out ? " is-out" : "")}><Crest id={g.home} size={28} /><span><TeamName name={T(g.home).name} out={T(g.home).out} /></span></TeamLink> : <div className="ko-team"><i className="crest-ph" /><span className="tbd">{koLabel(g.homeLabel, lang)}</span></div>}
       <div className="ko-score">{g.round === "FINAL" && <CupMark size={20} className={"final-cup " + (g.kind === "Oro" ? "gold" : "silver")} />}{valid ? <b>{r!.home_score}{tie && r!.home_penalties != null && <span className="pen"> ({r!.home_penalties})</span>}<i>-</i>{tie && r!.away_penalties != null && <span className="pen">({r!.away_penalties}) </span>}{r!.away_score}</b> : g.home && g.away && matchState(g.time, false) === "live" ? <LiveBadge /> : <b className="dash">vs</b>}</div>
-      {g.away ? <TeamLink id={g.away} className="ko-team away"><span>{T(g.away).name}</span><Crest id={g.away} size={28} /></TeamLink> : <div className="ko-team away"><span className="tbd">{koLabel(g.awayLabel, lang)}</span><i className="crest-ph" /></div>}
+      {g.away ? <TeamLink id={g.away} className={"ko-team away" + (T(g.away).out ? " is-out" : "")}><span><TeamName name={T(g.away).name} out={T(g.away).out} /></span><Crest id={g.away} size={28} /></TeamLink> : <div className="ko-team away"><span className="tbd">{koLabel(g.awayLabel, lang)}</span><i className="crest-ph" /></div>}
     </div>
   );
 }

@@ -281,7 +281,7 @@ const SCHEDULE_2015B = rows([
 const D = { crest: "Danok Bat A" }, BGE16 = { crest: "BGE Aiboa" }, SESTAO = { crest: "Sestao River" };
 const TEAMS_2016_D1: Team[] = [
   T("santutxu", "Santutxu", "A"), T("gernika", "Gernika", "A"), T("bge-arrigunaga", "BGE Arrigunaga", "A", BGE16), T("leioa", "Leioa", "A"),
-  T("danok-bat", "Danok Bat", "B", D), T("aurrera-vitoria", "Aurrera de Vitoria", "B"), T("bge-ereaga", "BGE Ereaga", "B", BGE16), T("baskauri", "Baskauri", "B"),
+  T("danok-bat", "Danok Bat", "B", D), T("aurrera-vitoria", "Aurrera de Vitoria", "B", { out: true }), T("bge-ereaga", "BGE Ereaga", "B", BGE16), T("baskauri", "Baskauri", "B"),
   T("romo", "Romo", "C"), T("deusto-c", "Deusto", "C", { pick: "Deusto (grupo C)" }), T("castro", "Castro", "C"), T("athletic", "Athletic Academy", "C"),
   T("galdakao", "Galdakao", "D"), T("barakaldo", "Barakaldo", "D"), T("portugalete", "Portugalete", "D"), T("sodupe", "Sodupe", "D"),
 ];

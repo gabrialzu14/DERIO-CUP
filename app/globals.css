@@ -1525,3 +1525,14 @@ html[data-web] .web-team:first-child { grid-column: 1 / -1; }
 @keyframes fs-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fs-line-x { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes fs-line-y { from { transform: scaleY(0); } to { transform: none; } }
+
+/* Equipo retirado: nombre tachado y apagado, escudo en gris, etiqueta «Retirado» debajo */
+.out-name { color: var(--text-3); text-decoration-thickness: 1.5px; }
+.out-tag { display: block; width: fit-content; margin-top: 4px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, #d14343 14%, transparent); color: #c03535; font-size: .625rem; font-weight: 800; font-style: normal; letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; }
+.match-team.is-out .out-tag { margin-inline: auto; }
+.ko-team.away .out-tag { margin-inline-start: auto; }
+.fp-group li .out-tag { margin: 2px 0 0; }
+.c-team .out-tag { display: inline-block; margin: 0 0 0 6px; vertical-align: middle; }
+.fp-group li:has(.out-tag) img, .c-link:has(.out-tag) img, .is-out img { filter: grayscale(1); opacity: .5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .out-tag { color: #ff8a8a; } }
+:root[data-theme="dark"] .out-tag { color: #ff8a8a; }
