@@ -121,6 +121,8 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
         const pm = groupMatchesOf(parent, seeds);
         setParentMs(prev => (prev && JSON.stringify(prev) === JSON.stringify(pm) ? prev : pm));
       }
+      // Si la pantalla ya está a la vista, lo que cambie con los datos nuevos aparece tal cual, sin repetir la entrada (evita el parpadeo al cargar Inicio).
+      if (mainRef.current?.querySelector('[data-rv="in"]')) revealInstantly(800);
       setScores(s); setKoResults(k); setLastSync(new Date()); setOffline(false); setLoaded(true);
       store.set(cacheKey, JSON.stringify({ scores: s, ko: k, ...(seeds ? { seeds } : {}) }));
     } catch { setOffline(true); setLoaded(true); }
