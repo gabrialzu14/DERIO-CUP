@@ -8,13 +8,10 @@ import { groupName } from "../lib/labels";
 import { useWebWide } from "../lib/web";
 import { byTime, type G, type Match } from "../lib/tournament";
 
-/** Jornadas de un grupo: de 2 en 2 (grupo de 4); en un grupo de 3, una jornada por partido. */
-const roundsOf = <M,>(gm: M[]) => gm.length === 3 ? gm.map(m => [m]) : [gm.slice(0, 2), gm.slice(2, 4), gm.slice(4, 6)];
-
 export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setGroup: (g: G) => void; ms: Match[]; onRules: () => void }) {
   const { tn, T, groups, complete, table, zoneFor } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
   const tb = table(group, ms), gm = ms.filter(m => m.group === group).sort(byTime);
-  const rounds = roundsOf(gm);
+  const rounds = [gm.slice(0, 2), gm.slice(2, 4), gm.slice(4, 6)];
   const done = complete(group, ms), wide = useWebWide();
   // Modo web en pantalla ancha: todos los grupos a la vez (2×2).
   if (wide) return (
@@ -25,7 +22,7 @@ export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setG
           <section key={g} className="group-block">
             <h2 className="list-title">{groupName(g, lang)}</h2>
             <GroupTable group={g} ms={ms} />
-            {roundsOf(gms).map((round, i) => (
+            {[gms.slice(0, 2), gms.slice(2, 4), gms.slice(4, 6)].map((round, i) => (
               <div key={i} className="slot"><h3 className="slot-time">{t(`Jornada ${i + 1}`, `${i + 1}. jardunaldia`, `${i + 1}${i ? "e" : "re"} journée`)}<small>{round[0]?.time}</small></h3><div className="match-list">{round.map(m => <MatchRow key={m.id} m={m} />)}</div></div>
             ))}
           </section>); })}
