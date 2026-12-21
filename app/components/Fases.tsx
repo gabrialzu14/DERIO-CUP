@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Crest, CupMark, FinalsTbd, KOGameRow, MatchRow, PhaseNote, TabPanel, TeamLink, Tabs } from "./ui";
 import { EngineContext, OpenTeamContext, makeEngine, useEngine } from "../lib/engine";
 import { getTournament } from "../lib/editions";
-import { resolveSeeds } from "../lib/seeds";
+import { groupMatchesOf, resolveSeeds } from "../lib/seeds";
 import { useWebWide } from "../lib/web";
 import { useLang } from "../lib/i18n";
 import { fieldName, koCode, koLabel, phaseName, roundName } from "../lib/labels";
@@ -11,10 +11,10 @@ import { byTime, dateParts, groupsOf, koWinner, validKO, type KOGame, type KOKin
 
 const ROUNDS = ["CF", "SF", "FINAL"] as const;
 
-export function Fases({ kind, setKind, ms, koResults }: { kind: "oro" | "plata"; setKind: (k: "oro" | "plata") => void; ms: Match[]; koResults: Record<string, ResultRow> }) {
+export function Fases({ kind, setKind, ms, koResults, finalsRows = [] }: { kind: "oro" | "plata"; setKind: (k: "oro" | "plata") => void; ms: Match[]; koResults: Record<string, ResultRow>; finalsRows?: ResultRow[] }) {
   const { tn, T, knockout } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
   const wide = useWebWide();
-  if (!tn.ko && tn.finals) return <FinalsPreview ids={tn.finals} ms={ms} />;
+  if (!tn.ko && tn.finals) return <FinalsPreview ids={tn.finals} ms={ms} rows={finalsRows} />;
   if (!tn.ko) return <div className="screen"><h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1><FinalsTbd /></div>;
   // Modo web en pantalla ancha: el cuadro Oro y el Plata, lado a lado.
   if (wide) return (
@@ -118,12 +118,15 @@ function BkGame({ g }: { g: KOGame }) {
 
 /** Fases finales que se juegan otros días como torneos aparte (2016: 27 y 28 de diciembre). Mientras dura la fase de grupos
     se enseñan sus grupos y sus cuadros; las plazas («1.º Grupo A») se rellenan en cuanto termina cada grupo de origen. */
-function FinalsPreview({ ids, ms }: { ids: string[]; ms: Match[] }) {
+function FinalsPreview({ ids, ms, rows }: { ids: string[]; ms: Match[]; rows: ResultRow[] }) {
   const { t, lang, locale } = useLang();
   const days = useMemo(() => ids.map(getTournament).filter((x): x is Tournament => !!x).map(d => resolveSeeds(d, ms)), [ids, ms]);
   const [day, setDay] = useState(days[0]?.id ?? "");
   const cur = days.find(d => d.id === day) ?? days[0];
   const engine = useMemo(() => (cur ? makeEngine(cur) : null), [cur]);
+  // Resultados de ese día: marcadores de sus grupos y, con los grupos terminados, los cruces de Oro y Plata ya con equipos.
+  const dayMs = useMemo(() => (cur ? groupMatchesOf(cur, rows) : []), [cur, rows]);
+  const dayKo = useMemo(() => Object.fromEntries(engine ? rows.filter(r => engine.owns(r.match_id) && !engine.isGroupId(r.match_id)).map(r => [r.match_id, r]) : []), [engine, rows]);
   if (!cur || !engine) return null;
   const note = (d: Tournament) => (d.dayNote ? (lang === "eu" ? d.dayNote[1] : lang === "fr" ? d.dayNote[2] : d.dayNote[0]) : "");
   return (
@@ -144,15 +147,15 @@ function FinalsPreview({ ids, ms }: { ids: string[]; ms: Match[] }) {
           </div>
           {/* Partidos de esos grupos: cada plaza muestra el equipo en cuanto termina su grupo de origen */}
           <h2 className="list-title">{t("Partidos de grupos", "Multzoetako partidak", "Matchs de groupes")}</h2>
-          {[...new Set(engine.matches.map(m => m.time))].sort().map(time => (
+          {[...new Set(dayMs.map(m => m.time))].sort().map(time => (
             <section key={time} className="slot"><h3 className="slot-time">{time}</h3>
-              <div className="match-list">{engine.matches.filter(m => m.time === time).sort(byTime).map(m => <MatchRow key={m.id} m={m} showGroup />)}</div></section>
+              <div className="match-list">{dayMs.filter(m => m.time === time).sort(byTime).map(m => <MatchRow key={m.id} m={m} showGroup />)}</div></section>
           ))}
           {(["Oro", "Plata"] as const).map(K => (
             <section key={K} className="fp-phase">
               <h2 className="list-title"><i className={"dot " + (K === "Oro" ? "gold" : "silver")} aria-hidden="true" />{phaseName(K, lang)}</h2>
               <PhaseNote kind={K} />
-              <Bracket kind={K} games={engine.knockout(K, engine.matches, {})} compact />
+              <Bracket kind={K} games={engine.knockout(K, dayMs, dayKo)} compact />
             </section>
           ))}
         </OpenTeamContext.Provider></EngineContext.Provider>

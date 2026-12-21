@@ -54,6 +54,8 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   // Plazas que salen de la clasificación de otro torneo (fases finales): se rellenan con sus resultados.
   const parent = tn0.seedsFrom ? getTournament(tn0.seedsFrom) : null;
   const [parentMs, setParentMs] = useState<Match[] | null>(null);
+  /** 2016: resultados de los días de fases finales (27 y 28), para rellenar sus cruces en la vista previa de «Fases». */
+  const [finalsRows, setFinalsRows] = useState<ResultRow[]>([]);
   const tn = useMemo(() => (parentMs ? resolveSeeds(tn0, parentMs) : tn0), [tn0, parentMs]);
   /** Motor sin plazas resueltas: estable, para cargar datos (ids y prefijos no cambian al resolver). */
   const base = useMemo(() => makeEngine(tn0), [tn0]);
@@ -123,6 +125,11 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
       }
       // Si la pantalla ya está a la vista, lo que cambie con los datos nuevos aparece tal cual, sin repetir la entrada (evita el parpadeo al cargar Inicio).
       if (mainRef.current?.querySelector('[data-rv="in"]')) revealInstantly(800);
+      if (tn0.finals) {
+        const owners = tn0.finals.map(getTournament).filter((x): x is Tournament => !!x).map(makeEngine);
+        const fr = all.filter(x => owners.some(e => e.owns(x.match_id)));
+        setFinalsRows(prev => (JSON.stringify(prev) === JSON.stringify(fr) ? prev : fr));
+      }
       setScores(s); setKoResults(k); setLastSync(new Date()); setOffline(false); setLoaded(true);
       store.set(cacheKey, JSON.stringify({ scores: s, ko: k, ...(seeds ? { seeds } : {}) }));
     } catch { setOffline(true); setLoaded(true); }
@@ -236,7 +243,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
           {tab === "inicio" && <Home ms={ms} koResults={koResults} selected={mine} fanCounts={fanCounts} loaded={loaded} go={go} />}
           {tab === "partidos" && <Partidos ms={ms} koResults={koResults} />}
           {tab === "clasificacion" && <Clasificacion group={group} setGroup={setGroup} ms={ms} onRules={() => setRules(true)} />}
-          {tab === "fases" && <Fases kind={phase} setKind={setPhase} ms={ms} koResults={koResults} />}
+          {tab === "fases" && <Fases kind={phase} setKind={setPhase} ms={ms} koResults={koResults} finalsRows={finalsRows} />}
           {tab === "equipo" && viewTeam && <Team key={viewTeam} id={viewTeam} ms={ms} koResults={koResults} back={back} isMine={viewTeam === mine} goGroup={g => go("clasificacion", { group: g })} />}
           {tab === "mas" && <More ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} changeTeam={changeTeam} changeTournament={web ? web.onChooser : exit} theme={theme} setTheme={setTheme} />}
           {lastSync && tab !== "mas" && <p className="sync-note">{t("Actualizado a las ", "Eguneratuta: ", "Mis à jour à ")}{lastSync.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}</p>}
