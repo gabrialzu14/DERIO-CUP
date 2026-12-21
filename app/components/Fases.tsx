@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Crest, CupMark, FinalsTbd, KOGameRow, PhaseNote, TabPanel, TeamLink, Tabs } from "./ui";
+import { Crest, CupMark, FinalsTbd, KOGameRow, MatchRow, PhaseNote, TabPanel, TeamLink, Tabs } from "./ui";
 import { EngineContext, OpenTeamContext, makeEngine, useEngine } from "../lib/engine";
 import { getTournament } from "../lib/editions";
 import { resolveSeeds } from "../lib/seeds";
@@ -142,6 +142,12 @@ function FinalsPreview({ ids, ms }: { ids: string[]; ms: Match[] }) {
               </section>
             ))}
           </div>
+          {/* Partidos de esos grupos: cada plaza muestra el equipo en cuanto termina su grupo de origen */}
+          <h2 className="list-title">{t("Partidos de grupos", "Multzoetako partidak", "Matchs de groupes")}</h2>
+          {[...new Set(engine.matches.map(m => m.time))].sort().map(time => (
+            <section key={time} className="slot"><h3 className="slot-time">{time}</h3>
+              <div className="match-list">{engine.matches.filter(m => m.time === time).sort(byTime).map(m => <MatchRow key={m.id} m={m} showGroup />)}</div></section>
+          ))}
           {(["Oro", "Plata"] as const).map(K => (
             <section key={K} className="fp-phase">
               <h2 className="list-title"><i className={"dot " + (K === "Oro" ? "gold" : "silver")} aria-hidden="true" />{phaseName(K, lang)}</h2>
