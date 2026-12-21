@@ -281,24 +281,24 @@ const SCHEDULE_2015B = rows([
 const D = { crest: "Danok Bat A" }, BGE16 = { crest: "BGE Aiboa" }, SESTAO = { crest: "Sestao River" };
 const TEAMS_2016_D1: Team[] = [
   T("santutxu", "Santutxu", "A"), T("gernika", "Gernika", "A"), T("bge-arrigunaga", "BGE Arrigunaga", "A", BGE16), T("leioa", "Leioa", "A"),
-  T("danok-bat", "Danok Bat", "B", D), T("aurrera-vitoria", "Aurrera de Vitoria", "B"), T("bge-ereaga", "BGE Ereaga", "B", BGE16), T("baskauri", "Baskauri", "B"),
+  T("danok-bat", "Danok Bat", "B", D), T("bge-ereaga", "BGE Ereaga", "B", BGE16), T("baskauri", "Baskauri", "B"),
   T("romo", "Romo", "C"), T("deusto-c", "Deusto", "C", { pick: "Deusto (grupo C)" }), T("castro", "Castro", "C"), T("athletic", "Athletic Academy", "C"),
   T("galdakao", "Galdakao", "D"), T("barakaldo", "Barakaldo", "D"), T("portugalete", "Portugalete", "D"), T("sodupe", "Sodupe", "D"),
 ];
 const SCHEDULE_2016_D1 = rows([
   // Jornada 1
   ["17:00", 1, "A", "santutxu", "gernika"], ["17:00", 2, "A", "bge-arrigunaga", "leioa"],
-  ["17:25", 1, "B", "danok-bat", "aurrera-vitoria"], ["17:25", 2, "B", "bge-ereaga", "baskauri"],
+  ["17:25", 2, "B", "bge-ereaga", "baskauri"],
   ["17:50", 1, "C", "romo", "deusto-c"], ["17:50", 2, "C", "castro", "athletic"],
   ["18:15", 1, "D", "galdakao", "barakaldo"], ["18:15", 2, "D", "portugalete", "sodupe"],
   // Jornada 2
   ["18:40", 1, "A", "santutxu", "bge-arrigunaga"], ["18:40", 2, "A", "gernika", "leioa"],
-  ["19:05", 1, "B", "danok-bat", "bge-ereaga"], ["19:05", 2, "B", "aurrera-vitoria", "baskauri"],
+  ["19:05", 1, "B", "danok-bat", "bge-ereaga"],
   ["19:30", 1, "C", "romo", "castro"], ["19:30", 2, "C", "deusto-c", "athletic"],
   ["19:55", 1, "D", "galdakao", "portugalete"], ["19:55", 2, "D", "barakaldo", "sodupe"],
   // Jornada 3
   ["20:20", 1, "A", "santutxu", "leioa"], ["20:20", 2, "A", "gernika", "bge-arrigunaga"],
-  ["20:45", 1, "B", "danok-bat", "baskauri"], ["20:45", 2, "B", "aurrera-vitoria", "bge-ereaga"],
+  ["20:45", 1, "B", "danok-bat", "baskauri"],
   ["21:10", 1, "C", "romo", "athletic"], ["21:10", 2, "C", "deusto-c", "castro"],
   ["21:35", 1, "D", "galdakao", "sodupe"], ["21:35", 2, "D", "barakaldo", "portugalete"],
 ]);
