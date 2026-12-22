@@ -406,7 +406,7 @@ export const TOURNAMENTS: Tournament[] = [
     venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016-",
     teams: TEAMS_2016, schedule: SCHEDULE_2016,
     // Pasados los dos días de grupos deja su sitio en la lista a las fases finales (27 y 28).
-    finals: FINALS_2016, listUntil: DAY2,
+    finals: FINALS_2016, listUntil: "2026-12-23", // el 23 aún se puede volver a los grupos; desde el 24, solo 27 y 28
     info: INFO_2016, infoEu: INFO_2016_EU, infoFr: INFO_2016_FR,
   },
   {
@@ -445,3 +445,11 @@ export const TOURNAMENTS: Tournament[] = [
 export const getTournament = (id: string | null | undefined) => TOURNAMENTS.find(t => t.id === id) ?? null;
 /** Torneos que comparten tarjeta con este (los días de unas fases finales); si no tiene, solo él. */
 export const siblingsOf = (t: Tournament) => (t.siblings ?? [t.id]).map(getTournament).filter((x): x is Tournament => !!x);
+
+/** Días de un mismo torneo para los botones de día de la cabecera: la fase de grupos (2016: 21-22 dic) y los días de sus fases finales.
+    La tarjeta de la lista de torneos sigue usando `siblings`. */
+export function dayFamily(t: Tournament): Tournament[] {
+  const root = t.seedsFrom ? getTournament(t.seedsFrom) : t;
+  if (!root?.finals) return siblingsOf(t);
+  return [root, ...root.finals.map(getTournament).filter((x): x is Tournament => !!x)];
+}

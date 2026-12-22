@@ -19,9 +19,9 @@ import { smooth } from "../lib/smooth";
 import { scrollToTop } from "../lib/scroll";
 import { useLang, pick as byLang } from "../lib/i18n";
 import { EngineContext, OpenTeamContext, makeEngine } from "../lib/engine";
-import { BRAND, SB_URL, dayShort, daysOf, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type Match, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
+import { BRAND, SB_URL, dateParts, dayShort, daysOf, isListed, madridNow, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type Match, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
 import { getTournament } from "../lib/editions";
-import { groupMatchesOf, resolveSeeds } from "../lib/seeds";
+import { finalSpot, groupMatchesOf, resolveSeeds } from "../lib/seeds";
 import type { useTheme } from "../lib/useTheme";
 
 export type TabId = "inicio" | "partidos" | "clasificacion" | "fases" | "mas" | "equipo";
@@ -66,6 +66,9 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   // Modo web: sin bienvenida ni «Elige tu equipo»; se entra con el Derio (o sin equipo) y se cambia desde la cabecera. No se lee ni se guarda el equipo de la app normal.
   const webTeam = tn.teams.some(x => x.id === "derio") ? "derio" : "neutral", [teamDlg, setTeamDlg] = useState(false);
   const [selected, setSelected] = useState<string | null>(() => web ? webTeam : store.get(teamKey)), [choosing, setChoosing] = useState<string | null>(null);
+  /** Día de fases finales sin equipo elegido: se hereda el de la fase de grupos (su plaza de ese día, o sin equipo si juega el otro día). */
+  const parentTeam = !web && parent ? store.get(parent.idPrefix ? "derio-cup-team:" + parent.id : "derio-cup-team") : null;
+  const inheriting = !selected && !!parentTeam;
   const [tab, setTab] = useState<TabId>(() => routeFromHash(tn.teams.map(t => t.id)).tab), [viewTeam, setViewTeam] = useState<string | null>(() => routeFromHash(tn.teams.map(t => t.id)).team), [group, setGroup] = useState<G>(() => groupsOf(tn)[0] ?? "A"), [phase, setPhase] = useState<"oro" | "plata">("oro");
   const [scores, setScores] = useState<Scores>({}), [koResults, setKoResults] = useState<Results>({});
   const [fanCounts, setFanCounts] = useState<Record<string, number>>({});
@@ -164,6 +167,31 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   }, [load, loadFans, tn0]);
 
   const ms = useMemo(() => engine.matches.map(m => (scores[m.id] ? { ...m, hs: scores[m.id][0], as: scores[m.id][1] } : m)), [engine, scores]);
+  /* ---- días del torneo (2016: grupos 21-22, 27 y 28) ---- */
+  const groupStage = tn0.finals ? tn0 : parent?.finals ? parent : null;
+  const groupMs = tn0.finals ? (loaded ? ms : null) : parentMs;
+  /** Fase de grupos terminada (todos sus partidos con resultado) o ya pasada: desde ahí salen los botones de día. */
+  const groupsDone = !!groupStage && ((!!groupMs && groupMs.length > 0 && groupMs.every(m => m.hs !== null && m.as !== null)) || madridNow().date > daysOf(groupStage).at(-1)!);
+  // Al terminar los grupos, una vez: si tu equipo juega el 27 o el 28, la app se pone en ese día (los botones siguen ahí para cambiar).
+  useEffect(() => {
+    if (web || !days || !tn0.finals || !groupsDone || !loaded) return;
+    const k = "derio-cup-day-auto:" + tn0.id;
+    if (store.get(k)) return;
+    store.set(k, "1");
+    if (!selected || selected === "neutral") return;
+    const spot = finalSpot(tn0, selected, ms);
+    if (spot) days.onSwitch(spot.tn.id);
+  }, [web, days, tn0, groupsDone, loaded, selected, ms]);
+  // Equipo heredado en el día de fases finales.
+  useEffect(() => {
+    if (!inheriting || !parent || !parentMs || !groupsDone) return;
+    const spot = parentTeam === "neutral" ? null : finalSpot(parent, parentTeam!, parentMs);
+    const id = spot && spot.tn.id === tn0.id ? spot.slot : "neutral";
+    store.set(teamKey, id); setSelected(id);
+    // Entró en el otro día (p. ej. desde la lista): la primera vez, al día en que juega su equipo.
+    const k = "derio-cup-day-auto:" + parent.id;
+    if (spot && spot.tn.id !== tn0.id && days && !store.get(k)) { store.set(k, "1"); days.onSwitch(spot.tn.id); }
+  }, [inheriting, parent, parentMs, groupsDone, parentTeam, tn0, teamKey, days]);
 
   /* ---- torneo terminado (ya hay campeón de Oro y de Plata): se pide la opinión en una ventana, una sola vez por dispositivo (si se cierra o se valora, no vuelve a salir).
          Sale al entrar si ya ha terminado y también en el momento en que termina; si hay otro diálogo abierto (p. ej. quien publica la final), espera a que se cierre. ---- */
@@ -202,10 +230,13 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   useLayoutEffect(() => { const m = mainRef.current; return m ? startReveal(m) : undefined; }, [selected]); // antes del primer pintado: los recuadros nacen ocultos y no hay destello
   useSlider(tabsRef, "[aria-current=page]", tab + "|" + viewTeam + "|" + selected);
   // Fases finales en varios días (fuera del modo web): pestaña por día, con quién juega ese día.
-  const dayTabs = !web && days && days.tournaments.length > 1 ? <div className="day-tn" role="group" aria-label={t("Día", "Eguna", "Jour")}>{days.tournaments.map(x => <button key={x.id} type="button" aria-current={x.id === tn.id ? "true" : undefined} onClick={() => x.id !== tn.id && days.onSwitch(x.id)}><b>{dayShort(x.date, locale)}</b>{x.dayNote && <span>{byLang(lang, ...x.dayNote)}</span>}</button>)}</div> : null;
+  // 2016: solo cuando han terminado los grupos (21-22 dic); el botón de los grupos desaparece cuando deja de estar en la lista (desde el 24).
+  const dayList = !days ? [] : groupStage ? (groupsDone ? days.tournaments.filter(x => x.id === tn.id || isListed(x) || (x.seedsFrom === groupStage.id && isListed(groupStage))) : []) : days.tournaments;
+  const dayLabel = (x: Tournament) => { const ds = daysOf(x); return ds.length > 1 ? `${dateParts(ds[0], locale).day}-${dayShort(ds[ds.length - 1], locale)}` : dayShort(x.date, locale); };
+  const dayTabs = !web && days && dayList.length > 1 ? <div className="day-tn" role="group" aria-label={t("Día", "Eguna", "Jour")}>{dayList.map(x => <button key={x.id} type="button" aria-current={x.id === tn.id ? "true" : undefined} onClick={() => x.id !== tn.id && days.onSwitch(x.id)}><b>{dayLabel(x)}</b>{x.finals ? <span>{t("Grupos", "Multzoak", "Groupes")}</span> : x.dayNote && <span>{byLang(lang, ...x.dayNote)}</span>}</button>)}</div> : null;
   const validTeam = selected === "neutral" || (!!selected && tn.teams.some(t => t.id === selected));
-  if (!validTeam && !web) return <EngineContext.Provider value={engine}><Welcome choosing={choosing} onPick={pick} onNeutral={neutral} onBack={exit} dayTabs={dayTabs} /></EngineContext.Provider>;
-  const mine = validTeam ? selected! : webTeam;
+  if (!validTeam && !web && !inheriting) return <EngineContext.Provider value={engine}><Welcome choosing={choosing} onPick={pick} onNeutral={neutral} onBack={exit} dayTabs={dayTabs} /></EngineContext.Provider>;
+  const mine = validTeam ? selected! : inheriting ? "neutral" : webTeam;
 
   const tnTabs = (cls: string) => web && web.tournaments.length > 1 ? <div className={"web-tn " + cls} role="group" aria-label={t("Torneo", "Txapelketa", "Tournoi")}>{web.tournaments.map(x => <button key={x.id} type="button" aria-current={x.id === tn.id ? "true" : undefined} onClick={() => x.id !== tn.id && web.onSwitch(x.id)}>{webTabLabel(x, locale)}</button>)}</div> : null;
   const activeNav = tab === "equipo" ? (viewTeam === mine ? "inicio" : fromTab.current) : tab;
