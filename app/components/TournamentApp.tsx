@@ -53,7 +53,17 @@ export type DaysMode = { tournaments: Tournament[]; onSwitch: (id: string) => vo
 export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: Tournament; onExit: () => void; themeCtl: ReturnType<typeof useTheme>; web?: WebMode; days?: DaysMode }) {
   // Plazas que salen de la clasificación de otro torneo (fases finales): se rellenan con sus resultados.
   const parent = tn0.seedsFrom ? getTournament(tn0.seedsFrom) : null;
-  const [parentMs, setParentMs] = useState<Match[] | null>(null);
+  // Arranca ya con la clasificación de la fase de grupos guardada (la de este día o, si no, la de los grupos): sin enseñar «3.º Grupo A» mientras carga.
+  const [parentMs, setParentMs] = useState<Match[] | null>(() => {
+    if (!parent || typeof window === "undefined") return null;
+    try {
+      const own = JSON.parse(store.get("derio-cup-cache-v2:" + tn0.id) || "null");
+      if (own?.seeds) return groupMatchesOf(parent, own.seeds);
+      const pc = JSON.parse(store.get("derio-cup-cache-v2" + (parent.idPrefix ? ":" + parent.id : "")) || "null");
+      if (pc?.scores) return groupMatchesOf(parent, Object.entries(pc.scores as Record<string, [number, number]>).map(([match_id, [h, a]]) => ({ match_id, home_score: h, away_score: a } as ResultRow)));
+    } catch {}
+    return null;
+  });
   /** 2016: resultados de los días de fases finales (27 y 28), para rellenar sus cruces en la vista previa de «Fases». */
   const [finalsRows, setFinalsRows] = useState<ResultRow[]>([]);
   const tn = useMemo(() => (parentMs ? resolveSeeds(tn0, parentMs) : tn0), [tn0, parentMs]);
@@ -233,7 +243,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   // 2016: solo cuando han terminado los grupos (21-22 dic); el botón de los grupos desaparece cuando deja de estar en la lista (desde el 24).
   const dayList = !days ? [] : groupStage ? (groupsDone ? days.tournaments.filter(x => x.id === tn.id || isListed(x) || (x.seedsFrom === groupStage.id && isListed(groupStage))) : []) : days.tournaments;
   const dayLabel = (x: Tournament) => { const ds = daysOf(x); return ds.length > 1 ? `${dateParts(ds[0], locale).day}-${dayShort(ds[ds.length - 1], locale)}` : dayShort(x.date, locale); };
-  const dayTabs = !web && days && dayList.length > 1 ? <div className="day-tn" role="group" aria-label={t("Día", "Eguna", "Jour")}>{dayList.map(x => <button key={x.id} type="button" aria-current={x.id === tn.id ? "true" : undefined} onClick={() => x.id !== tn.id && days.onSwitch(x.id)}><b>{dayLabel(x)}</b>{x.finals ? <span>{t("Grupos", "Multzoak", "Groupes")}</span> : x.dayNote && <span>{byLang(lang, ...x.dayNote).replace(/ (y|eta|et) /, " • ").replaceAll(".º", "º")}</span>}</button>)}</div> : null;
+  const dayTabs = !web && days && dayList.length > 1 ? <DayTabs list={dayList} current={tn.id} onSwitch={days.onSwitch} label={dayLabel} note={x => (x.finals ? t("Grupos", "Multzoak", "Groupes") : x.dayNote ? byLang(lang, ...x.dayNote).replace(/ (y|eta|et) /, " • ").replaceAll(".º", "º") : null)} aria={t("Día", "Eguna", "Jour")} /> : null;
   const validTeam = selected === "neutral" || (!!selected && tn.teams.some(t => t.id === selected));
   if (!validTeam && !web && !inheriting) return <EngineContext.Provider value={engine}><Welcome choosing={choosing} onPick={pick} onNeutral={neutral} onBack={exit} dayTabs={dayTabs} /></EngineContext.Provider>;
   const mine = validTeam ? selected! : inheriting ? "neutral" : webTeam;
@@ -309,5 +319,26 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
       </div>
       </OpenTeamContext.Provider>
     </EngineContext.Provider>
+  );
+}
+
+/** Botones de día del torneo (2016: 21-22 · 27 · 28): el recuadro se desliza al día elegido, como en los grupos, y después cambia la pantalla. */
+function DayTabs({ list, current, onSwitch, label, note, aria }: { list: Tournament[]; current: string; onSwitch: (id: string) => void; label: (x: Tournament) => string; note: (x: Tournament) => string | null; aria: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pending, setPending] = useState<string | null>(null);
+  const on = pending ?? current;
+  useSlider(ref, "[data-on]", on);
+  const pick = (id: string) => {
+    if (id === on) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return onSwitch(id);
+    setPending(id);
+    setTimeout(() => onSwitch(id), 340); // casi al final del deslizamiento (.42s): el cambio de día llega con el recuadro ya en su sitio
+  };
+  return (
+    <div ref={ref} className="day-tn" role="group" aria-label={aria}>
+      <span className="slide-ind" aria-hidden="true" />
+      {list.map(x => { const n = note(x); return <button key={x.id} type="button" data-on={x.id === on ? "" : undefined} aria-current={x.id === current ? "true" : undefined} onClick={() => pick(x.id)}><b>{label(x)}</b>{n && <span>{n}</span>}</button>; })}
+    </div>
   );
 }

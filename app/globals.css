@@ -1536,3 +1536,11 @@ html[data-web] .web-team:first-child { grid-column: 1 / -1; }
 .fp-group li:has(.out-tag) img, .c-link:has(.out-tag) img, .is-out img { filter: grayscale(1); opacity: .5; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .out-tag { color: #ff8a8a; } }
 :root[data-theme="dark"] .out-tag { color: #ff8a8a; }
+
+/* Botones de día: recuadro que se desliza (mismo efecto que las pestañas de grupo) */
+.day-tn { position: relative; }
+.day-tn button { position: relative; z-index: 1; }
+.day-tn .slide-ind { background: linear-gradient(var(--seg-on), var(--seg-on)) padding-box, var(--grad) border-box; border: 1.5px solid transparent; box-shadow: 0 1px 2px var(--shadow), 0 4px 10px -6px color-mix(in srgb, var(--bg3) 40%, transparent); }
+.day-tn button[aria-current="true"] { background: none; box-shadow: none; }
+.day-tn button[aria-current="true"]:not([data-on]) { color: var(--text-2); }
+.day-tn button[data-on] { color: var(--text); }
