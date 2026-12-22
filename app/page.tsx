@@ -49,7 +49,7 @@ function App() {
   }, []);
 
   const choose = (id: string | null) => {
-    smooth(() => setCurrent(id));
+    smooth(() => { setCurrent(id); scrollToTop(); }); // arriba dentro del mismo cambio: sin un instante desplazado (difuminado de iOS)
     try { id ? localStorage.setItem(TOURNAMENT_KEY, id) : localStorage.removeItem(TOURNAMENT_KEY); } catch {}
     scrollToTop();
   };

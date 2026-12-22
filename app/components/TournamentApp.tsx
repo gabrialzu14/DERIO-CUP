@@ -114,7 +114,8 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   const openTeam = useCallback((id: string) => go("equipo", { team: id }), [go]);
   /** «Volver»: al paso anterior si venimos de dentro de la app; si no, a Inicio. */
   const back = useCallback(() => { if (((history.state?.dc as number | undefined) ?? 0) > 0) history.back(); else go("inicio"); }, [go]);
-  useEffect(() => {
+  // Antes de pintar: la pantalla nueva nunca se ve desplazada, así que iOS no llega a mostrar el difuminado del borde superior.
+  useLayoutEffect(() => {
     if (firstTab.current) { firstTab.current = false; return; }
     scrollToTop();
     mainRef.current?.focus({ preventScroll: true });
