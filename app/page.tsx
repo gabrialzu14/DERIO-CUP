@@ -64,7 +64,8 @@ function App() {
   if (tn) return <TournamentApp key={tn.id} tn={tn} onExit={() => choose(null)} themeCtl={themeCtl} days={dayFamily(tn).length > 1 ? { tournaments: dayFamily(tn), onSwitch: choose } : undefined} />;
 
   // Los días de unas fases finales comparten tarjeta: se deja solo el primero que siga en la lista.
-  const upcoming = TOURNAMENTS.filter(isListed).filter(t => !t.siblings || siblingsOf(t).find(isListed)?.id === t.id).sort((a, b) => a.date.localeCompare(b.date));
+  // Fase de grupos con fases finales en otros días (2016): pasados sus días, la tarjeta ya es la de las fases finales (27·28), aunque desde los botones de día se pueda volver a los grupos.
+  const upcoming = TOURNAMENTS.filter(isListed).filter(t => !(t.finals && madridNow().date > daysOf(t).at(-1)!)).filter(t => !t.siblings || siblingsOf(t).find(isListed)?.id === t.id).sort((a, b) => a.date.localeCompare(b.date));
   if (isWeb() && !upcoming.length) upcoming.push([...TOURNAMENTS].sort((a, b) => a.date.localeCompare(b.date)).at(-1)!); // modo web: si ya han pasado todos, se ofrece el último
   return (
     <Landing
