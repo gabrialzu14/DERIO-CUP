@@ -453,3 +453,6 @@ export function dayFamily(t: Tournament): Tournament[] {
   if (!root?.finals) return siblingsOf(t);
   return [root, ...root.finals.map(getTournament).filter((x): x is Tournament => !!x)];
 }
+
+/** Torneo bajo el que se guardan las opiniones: los días de una misma edición (2016: 21-22, 27 y 28) comparten una sola valoración. */
+export const feedbackId = (t: Tournament) => t.seedsFrom ?? t.id;

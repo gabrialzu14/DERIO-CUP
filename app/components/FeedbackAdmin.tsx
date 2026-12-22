@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Icon } from "./icons";
-import { useEngine } from "../lib/engine";
+import { EngineContext, makeEngine, useEngine } from "../lib/engine";
+import { feedbackId, getTournament } from "../lib/editions";
 import { useLang } from "../lib/i18n";
 import { Crest } from "./ui";
 import { SB_KEY, SB_URL } from "../lib/tournament";
@@ -28,17 +29,21 @@ const Stars = ({ n, size = 16 }: { n: number; size?: number }) => (
 
 /** Vista para responsables: media, reparto y comentarios de las valoraciones del torneo. */
 export function FeedbackAdmin({ code }: { code: string }) {
-  const { tn, T } = useEngine(), { t, locale } = useLang();
-  const [rows, setRows] = useState<Row[] | null>(() => cachedFeedback(tn.id)), [err, setErr] = useState(false);
+  const day = useEngine(), { t, locale } = useLang();
+  // Opiniones de toda la edición (2016: 21-22, 27 y 28 juntas); los equipos de los aficionados son los de la fase de grupos.
+  const fid = feedbackId(day.tn);
+  const eng = useMemo(() => { const p = fid !== day.tn.id ? getTournament(fid) : null; return p ? makeEngine(p) : day; }, [fid, day]);
+  const T = eng.T;
+  const [rows, setRows] = useState<Row[] | null>(() => cachedFeedback(fid)), [err, setErr] = useState(false);
   useEffect(() => {
     let live = true;
-    setRows(cachedFeedback(tn.id)); setErr(false);
+    setRows(cachedFeedback(fid)); setErr(false);
     // Con datos guardados se muestran ya y se actualizan en segundo plano; un fallo solo se avisa si no hay nada que enseñar.
-    loadFeedback(code, tn.id)
+    loadFeedback(code, fid)
       .then(r => { if (live) setRows(r); })
-      .catch(() => { if (live && !cachedFeedback(tn.id)) setErr(true); });
+      .catch(() => { if (live && !cachedFeedback(fid)) setErr(true); });
     return () => { live = false; };
-  }, [code, tn.id]);
+  }, [code, fid]);
 
   if (err) return <p className="form-error" role="alert">{t("No se pudieron cargar las opiniones.", "Ezin izan dira iritziak kargatu.", "Impossible de charger les avis.")}</p>;
   if (!rows) return (
@@ -52,6 +57,7 @@ export function FeedbackAdmin({ code }: { code: string }) {
   const avg = rows.reduce((s, r) => s + r.rating, 0) / rows.length, comments = rows.filter(r => r.comment && r.comment.trim());
   const fmt = (iso: string) => new Date(iso).toLocaleString(locale, { timeZone: "Europe/Madrid", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return (
+    <EngineContext.Provider value={eng}>
     <div className="fa">
       <div className="fa-sum">
         <div className="fa-avg"><b>{avg.toFixed(1).replace(".", locale.startsWith("es") || locale.startsWith("eu") || locale.startsWith("fr") ? "," : ".")}</b><Stars n={avg} size={18} /><small>{rows.length} {t(rows.length === 1 ? "valoración" : "valoraciones", "balorazio", rows.length === 1 ? "avis" : "avis")}</small></div>
@@ -64,5 +70,6 @@ export function FeedbackAdmin({ code }: { code: string }) {
         ? <p className="fa-empty">{t("Sin comentarios todavía.", "Oraindik iruzkinik ez.", "Pas encore de commentaires.")}</p>
         : <ul className="fa-list">{comments.map((r, i) => <li key={i}><div><Stars n={r.rating} size={14} /><time dateTime={r.created_at}>{fmt(r.created_at)}</time></div><p>{r.comment}</p>{r.team && T(r.team) && <span className="fa-fan"><Crest id={r.team} size={20} />{t("Aficionado de ", "Zalea: ", "Supporter de ")}<b>{T(r.team).name}</b></span>}</li>)}</ul>}
     </div>
+    </EngineContext.Provider>
   );
 }

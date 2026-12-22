@@ -7,6 +7,7 @@ import { fieldName, groupName, kindName, koCode, koLabel } from "../lib/labels";
 import { Crest } from "./ui";
 import { Icon } from "./icons";
 import { useEngine } from "../lib/engine";
+import { feedbackId } from "../lib/editions";
 import { SB_KEY, SB_URL, byTime, validKO, type KOGame, type Match, type ResultRow } from "../lib/tournament";
 
 // El acceso real lo valida la función de Supabase; este código solo evita pulsaciones accidentales.
@@ -26,11 +27,11 @@ export function Manager({ ms, koResults, setKoResults, scores, setScores, onClos
   const [err, setErr] = useState(""), [opinions, setOpinions] = useState(false);
   const [saving, setSaving] = useState<string | null>(null);
   // Estrella rellena = ya ha llegado alguna opinión del torneo; vacía = ninguna todavía.
-  const [reviews, setReviews] = useState(() => cachedFeedback(tn.id)?.length ?? 0);
+  const [reviews, setReviews] = useState(() => cachedFeedback(feedbackId(tn))?.length ?? 0);
   useEffect(() => {
     if (!ok) return;
     let live = true;
-    const check = () => loadFeedback(ACCESS, tn.id).then(j => { if (live) setReviews(j.length); }).catch(() => {});
+    const check = () => loadFeedback(ACCESS, feedbackId(tn)).then(j => { if (live) setReviews(j.length); }).catch(() => {});
     check();
     const timer = setInterval(check, 60000);
     return () => { live = false; clearInterval(timer); };

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
 import { SB_URL, sbHeaders } from "../lib/tournament";
+import { feedbackId } from "../lib/editions";
 
 const MAX = 600;
 export const feedbackKey = (tournamentId: string) => "derio-cup-feedback-" + tournamentId;
@@ -24,7 +25,7 @@ const Star = ({ on }: { on: boolean }) => (
 /** `popup`: versión para ventana emergente (sin tarjeta ni título propios; `onClose` cierra la ventana). */
 export function Feedback({ popup = false, onClose }: { popup?: boolean; onClose?: () => void } = {}) {
   const { tn } = useEngine(), { t, lang } = useLang();
-  const KEY = feedbackKey(tn.id);
+  const fid = feedbackId(tn), KEY = feedbackKey(fid);
   const [sent, setSent] = useState<number | null>(null), [rating, setRating] = useState(0), [comment, setComment] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState(false);
   useEffect(() => { try { const v = Number(localStorage.getItem(KEY)); setSent(v >= 1 && v <= 5 ? v : null); } catch { setSent(null); } }, [KEY]);
   const shown = sent ?? rating;
@@ -34,13 +35,14 @@ export function Feedback({ popup = false, onClose }: { popup?: boolean; onClose?
   const fanTeam = () => {
     let id: string | null = null;
     try { id = localStorage.getItem(tn.idPrefix ? "derio-cup-team:" + tn.id : "derio-cup-team"); } catch { /* sin almacenamiento */ }
-    return id && tn.teams.some(x => x.id === id) ? id : null;
+    const tm = id ? tn.teams.find(x => x.id === id) : null;
+    return tm ? tm.from ?? (tm.seed ? null : tm.id) : null; // en los días 27/28, el equipo real (no la plaza)
   };
   async function submit() {
     if (!rating || busy) return;
     setBusy(true); setErr(false);
     try {
-      const r = await fetch(SB_URL + "/rest/v1/derio_cup_feedback", { method: "POST", headers: { ...sbHeaders, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ tournament_id: tn.id, rating, comment: comment.trim() || null, lang, team: fanTeam() }) });
+      const r = await fetch(SB_URL + "/rest/v1/derio_cup_feedback", { method: "POST", headers: { ...sbHeaders, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ tournament_id: fid, rating, comment: comment.trim() || null, lang, team: fanTeam() }) });
       if (!r.ok) throw new Error(String(r.status));
       try { localStorage.setItem(KEY, String(rating)); } catch { /* sin almacenamiento: se muestra igualmente el agradecimiento */ }
       setSent(rating);
