@@ -373,6 +373,11 @@ const intro16 = (es: string, eu: string, fr: string) => [
 const [I27, I27_EU, I27_FR] = intro16("1.º y 2.º", "1.a eta 2.a", "1er et 2e");
 const [I28, I28_EU, I28_FR] = intro16("3.º y 4.º", "3.a eta 4.a", "3e et 4e");
 
+/* 28 de diciembre (juega por la tarde): merienda/cena en lugar de comida, como en el dosier de ese día. */
+const MEALS_28 = { price: "7 €", includes: "Merienda/cena: un bocadillo (tortilla, bacon y queso, lomo y queso o jamón serrano), botellín de agua y pieza de fruta.", contact: INFO_2015.meals!.contact };
+const MEALS_28_EU = { price: "7 €", includes: "Askaria/afaria: ogitarteko bat (tortila, hirugiharra eta gazta, solomoa eta gazta edo Serrano urdaiazpikoa), ur-botila eta fruta bat.", contact: INFO_2015_EU.meals!.contact };
+const MEALS_28_FR = { price: "7 €", includes: "Goûter/dîner : un sandwich (omelette, bacon et fromage, filet de porc et fromage ou jambon serrano), une petite bouteille d’eau et un fruit.", contact: INFO_2015_FR.meals!.contact };
+
 export const TOURNAMENTS: Tournament[] = [
   {
     id: "2018", name: "Derio Cup", category: "2018", season: "2026/27", date: "2026-12-06",
@@ -421,7 +426,7 @@ export const TOURNAMENTS: Tournament[] = [
     venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016f28-",
     teams: F28.teams, schedule: F28.schedule, seedsFrom: "2016", siblings: FINALS_2016, dayNote: ["3.º y 4.º", "3.a eta 4.a", "3e et 4e"], listFrom: "2026-12-23",
     ko: { cf: ["19:00", "19:25", "19:50", "20:15"], sf: ["20:40", "21:05"], final: "21:30" },
-    info: I28, infoEu: I28_EU, infoFr: I28_FR,
+    info: { ...I28, meals: MEALS_28 }, infoEu: { ...I28_EU, meals: MEALS_28_EU }, infoFr: { ...I28_FR, meals: MEALS_28_FR },
   },
   {
     id: "2017b", name: "Derio Cup", category: "2017", season: "2026/27", date: "2026-12-23",
