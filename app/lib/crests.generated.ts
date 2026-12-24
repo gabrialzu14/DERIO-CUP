@@ -40,7 +40,7 @@ export const CRESTS: Readonly<Record<string, string>> = {
   "laudio": "#ee1c23",
   "leioa": "#fe010e",
   "loiola-indauchu": "#da2429",
-  "mungia": "#6794fa",
+  "mungia": "#72a8d9",
   "pauldarrak": "#a28872",
   "portugalete": "#fcec00",
   "retuerto": "#da261e",
