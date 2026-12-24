@@ -1,4 +1,5 @@
 "use client";
+import { Hueco } from "./Navidad";
 import { useLayoutEffect, useRef } from "react";
 import { Crest, MatchRow, TabPanel, TeamLink, TeamName, Tabs } from "./ui";
 import { Icon } from "./icons";
@@ -36,7 +37,7 @@ export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setG
       <TabPanel idPrefix="grupo" tab={group}>
         <GroupTable group={group} ms={ms} />
         {rounds.map((round, i) => (
-          <section key={i} className="slot"><h3 className="slot-time">{t(`Jornada ${i + 1}`, `${i + 1}. jardunaldia`, `${i + 1}${i ? "e" : "re"} journée`)}<small>{round[0]?.time}</small></h3><div className="match-list">{round.map(m => <MatchRow key={m.id} m={m} />)}</div></section>
+          <section key={i} className="slot"><h3 className="slot-time">{t(`Jornada ${i + 1}`, `${i + 1}. jardunaldia`, `${i + 1}${i ? "e" : "re"} journée`)}<small>{round[0]?.time}</small><Hueco i={i} paso={2} /></h3><div className="match-list">{round.map(m => <MatchRow key={m.id} m={m} />)}</div></section>
         ))}
       </TabPanel>
     </div>

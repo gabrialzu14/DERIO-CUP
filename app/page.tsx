@@ -3,7 +3,8 @@ import { scrollToTop } from "./lib/scroll";
 import { useEffect, useState } from "react";
 import { Icon } from "./components/icons";
 import { Landing } from "./components/Landing";
-import { Splash, SPLASH_MS } from "./components/Welcome";
+import { Splash, SPLASH_MS, SPLASH_NAVIDAD_MS } from "./components/Welcome";
+import { esNavidad } from "./lib/navidad";
 import { TournamentApp } from "./components/TournamentApp";
 import { TOURNAMENTS, dayFamily, getTournament, siblingsOf } from "./lib/editions";
 import { daysOf, isListed, madridNow, type Tournament } from "./lib/tournament";
@@ -44,7 +45,8 @@ function App() {
     let off = false;
     const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
     // al menos lo que dura la animación, y las imágenes del primer nivel ya decodificadas (como mucho 1,5 s más)
-    void Promise.all([wait(SPLASH_MS), Promise.race([imgs, wait(SPLASH_MS + 1500)])]).then(() => { if (!off) smooth(() => setSplash(false)); });
+    const dura = esNavidad() ? SPLASH_NAVIDAD_MS : SPLASH_MS;
+    void Promise.all([wait(dura), Promise.race([imgs, wait(dura + 1500)])]).then(() => { if (!off) smooth(() => setSplash(false)); });
     return () => { off = true; };
   }, []);
 

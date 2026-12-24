@@ -2,6 +2,7 @@
 import { useId, type CSSProperties } from "react";
 import { CupMark } from "./ui";
 import { LangToggle } from "./LanguageScreen";
+import { EguberriPortada, Hueco, RepartoNavidad } from "./Navidad";
 import { Icon } from "./icons";
 import { SPONSORS, sponsorAsset } from "../lib/sponsors";
 import { pick, useLang, type Lang } from "../lib/i18n";
@@ -19,11 +20,12 @@ export function Landing({ tournaments, onSelect, themeButton }: { tournaments: T
       <header className="landing-head">
         <CupMark size={150} className="landing-cup brand-grad" />
         <h1 className="wordmark"><b>DERIO</b><span>CUP</span></h1>
+        <EguberriPortada />
         <p>{tr("Organizado por el CD Derio", "CD Deriok antolatua", "Organisée par le CD Derio")}</p>
       </header>
 
       <section aria-labelledby={uid + "-t"} className="landing-list">
-        <h2 id={uid + "-t"} className="list-title">{tr("Torneos", "Txapelketak", "Tournois")}</h2>
+        <h2 id={uid + "-t"} className="list-title">{tr("Torneos", "Txapelketak", "Tournois")}<RepartoNavidad visita="portada"><Hueco /></RepartoNavidad></h2>
         {tournaments.length === 0 && (
           <div className="empty"><Icon name="calendar" size={28} /><b>{tr("No hay torneos próximos", "Oraingoz ez dago txapelketarik", "Aucun tournoi à venir")}</b><p>{tr("Cuando se publique el siguiente aparecerá aquí.", "Hurrengoa argitaratzen denean hemen agertuko da.", "Le prochain apparaîtra ici dès sa publication.")}</p></div>
         )}

@@ -1,4 +1,5 @@
 "use client";
+import { NieveTarjeta } from "./Navidad";
 import type { CSSProperties } from "react";
 import { Crest, MatchRow } from "./ui";
 import { EngineContext, OpenTeamContext, type Engine } from "../lib/engine";
@@ -41,6 +42,7 @@ export function FinalSpotCard({ spot, onOpen }: { spot: Spot; onOpen: () => void
   return (
     <EngineContext.Provider value={spot.engine}>
       <button type="button" className="team-card" onClick={onOpen} aria-label={`${tr("Mi equipo", "Nire taldea", "Mon équipe")}: ${me.name}. ${tr("Fase final", "Azken fasea", "Phase finale")}, ${d.long}, ${first ? `${first.time}, ${fieldName(first.field, lang)}, ${tr("contra", "eta", "contre")} ${opp ? T(opp).name : ""}` : ""}`} style={{ "--tc-bg": tone.bg, "--tc-fg": tone.fg } as CSSProperties}>
+        <NieveTarjeta />
         <span className="team-card-label">
           <span>{tr("Fase final", "Azken fasea", "Phase finale")}</span>
           <span className="team-card-where">{d.short} · {tr(`Grupo ${spot.group}`, `${spot.group} multzoa`, `Groupe ${spot.group}`)}</span>

@@ -1,5 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, type CSSProperties, type RefObject, type KeyboardEvent, type ReactNode } from "react";
+import { Hueco } from "./Navidad";
 import { Icon, type IconName } from "./icons";
 import { useEngine, useOpenTeam } from "../lib/engine";
 import { useLang } from "../lib/i18n";
@@ -35,10 +36,11 @@ export function TeamLink({ id, className = "", children }: { id: string; classNa
   return <button type="button" className={className + " team-link"} onClick={() => open(id)} aria-label={t("Ver el perfil de ", "Ikusi profila: ", "Voir le profil de l’équipe ") + T(id).name}>{children}</button>;
 }
 
-export function SectionHead({ title, icon, cup, action, meta }: { title: string; icon?: IconName; cup?: boolean; meta?: string; action?: { label: string; onClick: () => void } }) {
+export function SectionHead({ title, icon, cup, action, meta, navidad }: { title: string; icon?: IconName; cup?: boolean; meta?: string; /** Hueco para un adorno de Navidad: 0 = siempre lleno; del 1 al 3, uno de ellos al azar. */ navidad?: number; action?: { label: string; onClick: () => void } }) {
   return (
     <div className="section-head">
       <h2>{cup && <CupMark size={22} className="sec-cup" />}{icon && <Icon name={icon} size={20} />}{title}</h2>
+      {navidad === 0 ? <Hueco /> : navidad && <Hueco i={navidad - 1} paso={3} base={1} />}
       {meta && <small className="sec-meta">{meta}</small>}
       {action && <button type="button" className="link-btn" onClick={action.onClick}>{action.label}<Icon name="chevron" size={16} /></button>}
     </div>

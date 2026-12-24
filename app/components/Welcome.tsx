@@ -3,6 +3,7 @@ import { useState, type CSSProperties } from "react";
 import { LOGO_PATHS, LOGO_VIEWBOX } from "../lib/logoPaths";
 import { BrandName, Crest, CupMark } from "./ui";
 import { Icon } from "./icons";
+import { FelizNavidad, SplashNavidad } from "./Navidad";
 import { useEngine } from "../lib/engine";
 import { clubTone } from "../lib/crests";
 import { useLang } from "../lib/i18n";
@@ -11,6 +12,8 @@ import { BRAND, groupsOf, tournamentTag } from "../lib/tournament";
 /** Las líneas largas se dibujan primero; cada una empieza 60 ms después de la anterior. */
 const SPLASH_ORDER = LOGO_PATHS.map((d, i) => ({ d, i })).sort((a, b) => b.d.length - a.d.length).map((o, rank) => ({ ...o, delay: 80 + rank * 60, dur: Math.round(700 + Math.min(o.d.length, 1100) * 0.62) }));
 export const SPLASH_MS = 3300;
+/** En Navidad dura más: después del logo se escribe la felicitación y hay que dar tiempo a leerla. */
+export const SPLASH_NAVIDAD_MS = 4900;
 
 /** Pantalla de carga: el logo se dibuja con degradado; después se rellena, brilla y aparece el nombre. */
 export function Splash() {
@@ -31,6 +34,8 @@ export function Splash() {
         {SPLASH_ORDER.map(o => <path key={o.i} d={o.d} pathLength={1} className="sp-path" style={{ "--t": o.delay + "ms", "--d": o.dur + "ms" } as CSSProperties} />)}
       </svg>
       <b className="sp-word" aria-label={BRAND}>{"DERIO".split("").map((ch, k) => <i key={k} style={{ "--k": k } as CSSProperties}>{ch}</i>)}{"CUP".split("").map((ch, k) => <i key={k} className="l" style={{ "--k": k + 5 } as CSSProperties}>{ch}</i>)}</b>
+      <FelizNavidad />
+      <SplashNavidad />
     </div>
   );
 }

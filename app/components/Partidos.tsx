@@ -1,4 +1,5 @@
 "use client";
+import { Hueco } from "./Navidad";
 import { useState } from "react";
 import { EmptyState, FinalsTbd, KOGameRow, MatchRow, TabPanel, Tabs } from "./ui";
 import { useEngine } from "../lib/engine";
@@ -17,7 +18,7 @@ export function Partidos({ ms, koResults }: { ms: Match[]; koResults: Record<str
   // Modo web en pantalla ancha: dos columnas, una por campo (C1 | C2).
   if (wide) return (
     <div className="screen">
-      <h1 className="screen-title">{tr("Partidos", "Partidak", "Matchs")}</h1>
+      <h1 className="screen-title">{tr("Partidos", "Partidak", "Matchs")}<Hueco i={0} paso={5} /></h1>
       <p className="note">{datesLong(tn, locale)} · {tn.venueShort}</p>
       {hasKO && <Tabs label={tr("Filtrar partidos", "Iragazi partidak", "Filtrer les matchs")} idPrefix="partidos" value={f} onChange={setF} items={[
         { key: "todos", label: tr("Todos", "Guztiak", "Tous") }, { key: "grupos", label: tr("Grupos", "Multzoak", "Groupes") }, { key: "oro", label: <><i className="dot gold" aria-hidden="true" />{tr("Oro", "Urrea", "Or")}</> }, { key: "plata", label: <><i className="dot silver" aria-hidden="true" />{tr("Plata", "Zilarra", "Argent")}</> },
@@ -54,8 +55,8 @@ export function Partidos({ ms, koResults }: { ms: Match[]; koResults: Record<str
           {days.map(day => {
             const dm = ms.filter(m => (m.date ?? tn.date) === day), slots = [...new Set(dm.map(m => m.time))].sort();
             return dm.length ? <div key={day} className="day-block">{days.length > 1 && <h3 className="day-title">{dateParts(day, locale).long}</h3>}
-              {slots.map(sl => (
-                <div key={sl} className="slot"><h3 className="slot-time">{sl}</h3><div className="match-list">{dm.filter(m => m.time === sl).sort((a, b) => a.field - b.field).map(m => <MatchRow key={m.id} m={m} groupAbove />)}</div></div>
+              {slots.map((sl, n) => (
+                <div key={sl} className="slot"><h3 className="slot-time">{sl}<Hueco i={n + 1} paso={5} /></h3><div className="match-list">{dm.filter(m => m.time === sl).sort((a, b) => a.field - b.field).map(m => <MatchRow key={m.id} m={m} groupAbove />)}</div></div>
               ))}</div> : null;
           })}</section>}
         {showOro && <section><h2 className="list-title"><i className="dot gold" aria-hidden="true" />{phaseName("Oro", lang)}</h2><div className="ko-list">{knockout("Oro", ms, koResults).sort(byTime).map(g => <KOGameRow key={g.id} g={g} />)}</div></section>}

@@ -1,4 +1,5 @@
 "use client";
+import { Hueco } from "./Navidad";
 import { ParkingMaps } from "./ParkingMaps";
 import { directionsUrl } from "../lib/directions";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
@@ -99,7 +100,7 @@ export function More({ ms, koResults, setKoResults, scores, setScores, changeTea
         ))}
       </div>
 
-      <h2 className="list-title">{t("Ajustes", "Ezarpenak", "Réglages")}</h2>
+      <h2 className="list-title">{t("Ajustes", "Ezarpenak", "Réglages")}<Hueco /></h2>
       <div className="menu-card">
         <div className="menu-item lang-inline"><span className="menu-icon"><Icon name="langs" /></span><span className="menu-text"><b>{t("Idioma", "Hizkuntza", "Langue")}</b></span><LangToggle bare /></div>
         <div className="menu-item lang-inline" role="group" aria-label={t("Apariencia", "Itxura", "Apparence")}>

@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { Icon, type IconName } from "./icons";
 import { BrandName, Crest, CupMark, useSlider } from "./ui";
+import { RepartoNavidad, TituloNavidad } from "./Navidad";
 import { Home } from "./Home";
 import { Partidos } from "./Partidos";
 import { Clasificacion } from "./Clasificacion";
@@ -260,7 +261,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
           <div className="app-header-in">
             <button type="button" className="brand" onClick={() => go("inicio")} aria-label={`${BRAND} ${tn.category}, ${t("ir al inicio", "joan hasierara", "aller à l’accueil")}`}>
               <CupMark size={30} className="brand-grad" />
-              <span><BrandName as="b" /><small>{tournamentTag(tn, locale)}</small></span>
+              <span>{isManager ? <BrandName as="b" /> : <TituloNavidad><BrandName as="b" /></TituloNavidad>}<small>{tournamentTag(tn, locale)}</small></span>
             </button>
             {web && <nav className="web-nav" aria-label={t("Navegación principal", "Nabigazio nagusia", "Navigation principale")}>
               {NAV.map(n => <button key={n.id} type="button" aria-current={activeNav === n.id ? "page" : undefined} onClick={() => go(n.id)}>{navLabel[n.id] ?? n.label}</button>)}
@@ -282,6 +283,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
         {offline && <div className="banner" role="status"><Icon name="wifi" size={18} /><span>{t("Sin conexión. Mostrando los últimos datos guardados.", "Ez dago konexiorik. Gordetako azken datuak ikusten ari zara.", "Hors connexion. Affichage des dernières données enregistrées.")}</span><button type="button" onClick={() => load(true)}>{t("Reintentar", "Saiatu berriro", "Réessayer")}</button></div>}
 
         <main id="contenido" ref={mainRef} tabIndex={-1} className="main" aria-busy={!loaded}>
+          <RepartoNavidad visita={tab}>
           {tab === "inicio" && <Home ms={ms} koResults={koResults} selected={mine} fanCounts={fanCounts} loaded={loaded} go={go} />}
           {tab === "partidos" && <Partidos ms={ms} koResults={koResults} />}
           {tab === "clasificacion" && <Clasificacion group={group} setGroup={setGroup} ms={ms} onRules={() => setRules(true)} />}
@@ -289,6 +291,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
           {tab === "equipo" && viewTeam && <Team key={viewTeam} id={viewTeam} ms={ms} koResults={koResults} back={back} isMine={viewTeam === mine} goGroup={g => go("clasificacion", { group: g })} />}
           {tab === "mas" && <More ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} changeTeam={changeTeam} changeTournament={web ? web.onChooser : exit} theme={theme} setTheme={setTheme} />}
           {lastSync && tab !== "mas" && <p className="sync-note">{t("Actualizado a las ", "Eguneratuta: ", "Mis à jour à ")}{lastSync.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}</p>}
+          </RepartoNavidad>
         </main>
 
         {createPortal(<nav className="tabbar" aria-label={t("Navegación principal", "Nabigazio nagusia", "Navigation principale")}>

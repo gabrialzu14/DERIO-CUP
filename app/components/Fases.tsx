@@ -1,4 +1,5 @@
 "use client";
+import { Hueco } from "./Navidad";
 import { useMemo, useState } from "react";
 import { Crest, CupMark, FinalsTbd, KOGameRow, MatchRow, PhaseNote, TeamName, TabPanel, TeamLink, Tabs } from "./ui";
 import { EngineContext, OpenTeamContext, makeEngine, useEngine } from "../lib/engine";
@@ -15,11 +16,11 @@ export function Fases({ kind, setKind, ms, koResults, finalsRows = [] }: { kind:
   const { tn, T, knockout } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
   const wide = useWebWide();
   if (!tn.ko && tn.finals) return <FinalsPreview ids={tn.finals} ms={ms} rows={finalsRows} />;
-  if (!tn.ko) return <div className="screen"><h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1><FinalsTbd /></div>;
+  if (!tn.ko) return <div className="screen"><h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}<Hueco i={0} paso={2} /></h1><FinalsTbd /></div>;
   // Modo web en pantalla ancha: el cuadro Oro y el Plata, lado a lado.
   if (wide) return (
     <div className="screen">
-      <h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1>
+      <h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}<Hueco i={0} paso={2} /></h1>
       <div className="cols-2">{(["oro", "plata"] as const).map(k => <section key={k} className="phase-col"><h2 className="list-title"><i className={"dot " + (k === "oro" ? "gold" : "silver")} aria-hidden="true" />{phaseName(k === "oro" ? "Oro" : "Plata", lang)}</h2><WebPhase kind={k} ms={ms} koResults={koResults} /></section>)}</div>
     </div>
   );
@@ -27,7 +28,7 @@ export function Fases({ kind, setKind, ms, koResults, finalsRows = [] }: { kind:
   const games = knockout(K, ms, koResults), champ = koWinner(games.find(g => g.round === "FINAL")!);
   return (
     <div className="screen">
-      <h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1>
+      <h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}<Hueco i={0} paso={2} /></h1>
       <Tabs label={t("Fase final", "Azken fasea", "Phase finale")} idPrefix="fases" value={kind} onChange={setKind} items={[
         { key: "oro", label: <><i className="dot gold" aria-hidden="true" />{phaseName("Oro", lang)}</> }, { key: "plata", label: <><i className="dot silver" aria-hidden="true" />{phaseName("Plata", lang)}</> },
       ]} />
@@ -65,8 +66,8 @@ export function Bracket({ kind, games, compact = false }: { kind: KOKind; games:
       <Tabs variant="underline" label={t("Vista de la Fase ", "Ikuspegia: ", "Affichage de la ") + phaseName(kind, lang)} idPrefix={"bk-" + kind + (compact ? "-c" : "")} value={view} onChange={setView} items={[{ key: "lista", label: t("Lista", "Zerrenda", "Liste") }, { key: "cuadro", label: t("Cuadro", "Koadroa", "Tableau") }]} />
       <TabPanel idPrefix={"bk-" + kind + (compact ? "-c" : "")} tab={view}>
         {view === "lista"
-          ? rounds.map(r => { const gs = games.filter(g => g.round === r).sort(byTime); return (
-              <section key={r} className="ko-round"><h3>{roundName(r, lang)}</h3><div className="ko-list">{gs.map(g => <KOGameRow key={g.id} g={g} />)}</div></section>); })
+          ? rounds.map((r, n) => { const gs = games.filter(g => g.round === r).sort(byTime); return (
+              <section key={r} className="ko-round"><h3>{roundName(r, lang)}{!compact && <Hueco i={n + 1} paso={2} />}</h3><div className="ko-list">{gs.map(g => <KOGameRow key={g.id} g={g} />)}</div></section>); })
           : <div className="bkv" role="region" aria-label={t("Cuadro de la Fase " + kind, phaseName(kind, "eu") + "ren koadroa", "Tableau de la " + phaseName(kind, "fr"))}>
               {/* Cuadro vertical: cada ronda debajo de la anterior; las parejas que se cruzan quedan en la misma columna */}
               {rounds.map((r, ci) => { const gs = games.filter(g => g.round === r).sort((a, b) => (r === "CF" ? ["CF1", "CF2", "CF3", "CF4"].indexOf(a.code) - ["CF1", "CF2", "CF3", "CF4"].indexOf(b.code) : a.code.localeCompare(b.code))); return (
@@ -131,7 +132,7 @@ function FinalsPreview({ ids, ms, rows }: { ids: string[]; ms: Match[]; rows: Re
   const note = (d: Tournament) => (d.dayNote ? (lang === "eu" ? d.dayNote[1] : lang === "fr" ? d.dayNote[2] : d.dayNote[0]) : "");
   return (
     <div className="screen">
-      <h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}</h1>
+      <h1 className="screen-title">{t("Fases finales", "Azken faseak", "Phases finales")}<Hueco i={0} paso={2} /></h1>
       <Tabs label={t("Día de las fases finales", "Azken faseen eguna", "Jour des phases finales")} idPrefix="fdays" value={cur.id} onChange={setDay} items={days.map(d => ({ key: d.id, label: <>{dateParts(d.date, locale).short}</> }))} />
       <TabPanel idPrefix="fdays" tab={cur.id}>
         <p className="note">{t(`${dateParts(cur.date, locale).long}: juegan el ${note(cur)} de cada grupo, en 4 grupos nuevos de 4 equipos. Después, Fase Oro y Fase Plata.`, `${dateParts(cur.date, "eu").long}: multzo bakoitzeko ${note(cur)} jokatzen dute, 4 taldeko 4 multzo berritan. Ondoren, Urrezko fasea eta Zilarrezko fasea.`, `${dateParts(cur.date, "fr").long} : les ${note(cur)} de chaque groupe jouent, répartis en 4 nouveaux groupes de 4. Ensuite, Phase Or et Phase Argent.`)}</p>
