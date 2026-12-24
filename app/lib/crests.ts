@@ -37,6 +37,7 @@ const COLOR_OVERRIDES: Record<string, string | { light: string; dark: string }> 
   "colegio-vizcaya": "#c8302c",                  // rojo (como SD Indautxu): el escudo va en blanco sobre este recuadro
   "athletic-academy": "#c8102e",                 // rojo del Athletic (el escudo es un círculo blanco)
   galdakao: { light: "#17181b", dark: "#3a3f47" }, // negro; gris oscuro en modo oscuro para que no se funda con el fondo
+  pauldarrak: "#4a66a6",                      // azul del escudo (el dominante es el marrón del borde)
   arratia: "#f8e400",                          // amarillo del escudo (el dominante es el azul); el texto va oscuro
   basurto: "#066006",                          // verde del escudo (el dominante es el amarillo)
   sodupe: "#e8300a",                            // rojo del escudo (el dominante es el amarillo)
