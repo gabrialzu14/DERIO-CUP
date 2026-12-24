@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useState, type CSSProperties } from "react";
-import { EGUBERRI_PATHS, EGUBERRI_VIEWBOX } from "../lib/eguberriPaths";
+import { EGUBERRI_PATHS, EGUBERRI_VIEWBOX, URTE_BERRI_PATHS, URTE_BERRI_VIEWBOX } from "../lib/eguberriPaths";
 import { useLang } from "../lib/i18n";
 import { esNavidad } from "../lib/navidad";
 
@@ -29,14 +29,14 @@ export function SplashNavidad() {
     </div>
   );
 }
-/** «Eguberri on!» en dorado. En la carga se escribe letra a letra cuando ya ha salido el logo, con su mismo trazo: contorno, relleno y brillo. */
-const Eguberri = ({ id, escribe }: { id: string; escribe?: boolean }) => (
-  <svg viewBox={EGUBERRI_VIEWBOX} role="img" aria-label="Eguberri on!" lang="eu">
+/** «Eguberri on!» (o «Urte berri on!», con `urte`) en dorado. En la carga se escribe letra a letra cuando ya ha salido el logo, con su mismo trazo: contorno, relleno y brillo. */
+const Eguberri = ({ id, escribe, urte }: { id: string; escribe?: boolean; urte?: boolean }) => (
+  <svg viewBox={urte ? URTE_BERRI_VIEWBOX : EGUBERRI_VIEWBOX} role="img" aria-label={urte ? "Urte berri on!" : "Eguberri on!"} lang="eu">
     <defs>
       <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="34" y2="74" spreadMethod="reflect"><stop className="nv-o1" /><stop className="nv-o2" offset=".55" /><stop className="nv-o3" offset="1" /></linearGradient>
       {escribe && <><linearGradient id={id + "-b"}><stop stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".9" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient><clipPath id={id + "-c"}><path d={EGUBERRI_PATHS.join("")} /></clipPath></>}
     </defs>
-    <g fill={`url(#${id})`} stroke={`url(#${id})`}>{EGUBERRI_PATHS.map((d, i) => <path key={i} d={d} pathLength={1} style={css({ "--i": i })} />)}</g>
+    <g fill={`url(#${id})`} stroke={`url(#${id})`}>{(urte ? URTE_BERRI_PATHS : EGUBERRI_PATHS).map((d, i) => <path key={i} d={d} pathLength={1} style={css({ "--i": i })} />)}</g>
     {escribe && <g clipPath={`url(#${id}-c)`}><rect className="nv-brillo" x="-70" y="-10" width="70" height="100" fill={`url(#${id}-b)`} /></g>}
   </svg>
 );
@@ -50,10 +50,10 @@ export function FelizNavidad() {
 export const TituloNavidad = ({ children }: { children: React.ReactNode }) => esNavidad() ? <span className="brand-line">{children}<span className="nv-titulo"><Eguberri id="nv-oro-t" /></span></span> : children;
 /** Portada (lista de torneos): bajo el nombre. */
 export const EguberriPortada = () => esNavidad() ? <span className="nv-portada"><Eguberri id="nv-oro-p" /></span> : null;
-/** Cartel azul de felicitación, con Olentzero y Mari Domingi a los lados: cierra Inicio, debajo de «Afición». «Eguberri on!» se escribe cuando llega a la pantalla. */
+/** Cartel azul de año nuevo, con Olentzero y Mari Domingi a los lados: cierra Inicio, debajo de «Afición». «Urte berri on!» se escribe cuando llega a la pantalla. */
 export function CartelNavidad() {
   const { t } = useLang();
-  return esNavidad() ? <section className="nv-cartel"><i className="nv-olen" aria-hidden="true" /><div><Eguberri id="nv-oro-c" /><small>{t("Feliz Navidad", "eta urte berri on", "Joyeux Noël")}</small></div><i className="nv-mari" aria-hidden="true" /></section> : null;
+  return esNavidad() ? <section className="nv-cartel"><i className="nv-olen" aria-hidden="true" /><div><Eguberri id="nv-oro-c" urte /><small>{t("¡Feliz año nuevo!", "Zorionak guztioi!", "Bonne année !")}</small></div><i className="nv-mari" aria-hidden="true" /></section> : null;
 }
 
 /* ---------- Reparto por las pestañas ----------
