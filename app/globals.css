@@ -1565,19 +1565,16 @@ html[data-navidad]:not([data-web]) .nv { display: block; }
 .nv-verde { aspect-ratio: 151 / 184; background-image: url(/navidad/verde.webp); }
 .nv-balon { aspect-ratio: 151 / 184; background-image: url(/navidad/balon.webp); }
 .nv-estrella { aspect-ratio: 147 / 150; background-image: url(/navidad/estrella.webp); }
-.nv-regalo { aspect-ratio: 142 / 156; background-image: url(/navidad/regalo.webp); }
 .nv-muneco { aspect-ratio: 132 / 168; background-image: url(/navidad/muneco.webp); }
 .nv-arbol { aspect-ratio: 106 / 168; background-image: url(/navidad/arbol.webp); }
-.nv-regalo-azul { aspect-ratio: 142 / 156; background-image: url(/navidad/regalo-azul.webp); }
-.nv-regalo-verde { aspect-ratio: 142 / 156; background-image: url(/navidad/regalo-verde.webp); }
 .nv-cuelga > span::before, .nv-hilo::before { content: ""; display: block; width: 1.5px; height: var(--hilo); margin: 0 auto -2px; background: light-dark(#b9a06a, #8d7a4e); }
 
-/* Pantalla de carga: el protagonismo es del logo y del mensaje. Olentzero, Mari Domingi y los regalos están puestos desde el primer instante, sin animación: la pantalla no empieza hasta tenerlos (data-nv-espera). La guirnalda y lo que cuelga bajan en cuanto están (data-nv-c). Avisos: app/lib/navidad.ts. --e: escala de los adornos. */
+/* Pantalla de carga: el protagonismo es del logo y del mensaje. Olentzero y Mari Domingi están puestos desde el primer instante, sin animación: la pantalla no empieza hasta tenerlos (data-nv-espera). La guirnalda y lo que cuelga bajan en cuanto están (data-nv-c). Avisos: app/lib/navidad.ts. --e: escala de los adornos. */
 html[data-nv-espera] .splash > * { display: none !important; }
 html[data-navidad]:not([data-web]) .splash { overflow: hidden; padding-bottom: 12vh; }
 .nv-carga { position: absolute; inset: env(safe-area-inset-top, 0px) 0 0; pointer-events: none; --e: 1; }
 .nv-carga > * { visibility: hidden; }
-html[data-nv-c] .nv-carga > :is(.nv-guirnalda, .nv-cuelga), html[data-nv-p] .nv-carga > :is(.nv-p, .nv-suelo) { visibility: visible; }
+html[data-nv-c] .nv-carga > :is(.nv-guirnalda, .nv-cuelga), html[data-nv-p] .nv-carga > .nv-p { visibility: visible; }
 .nv-carga > .nv-pinta { position: absolute; visibility: visible; }
 html[data-navidad]:not([data-web]) .nv-felicita { display: grid; justify-items: center; gap: 5px; margin-top: -6px; line-height: 1.1; }
 .nv-o1 { stop-color: light-dark(#c98c14, #ffe08a); }
@@ -1592,10 +1589,10 @@ html[data-nv-c] .nv-guirnalda { animation: nv-baja .55s var(--ease-out) both; --
 .nv-cuelga { position: absolute; top: 0; }
 .nv-cuelga > span { display: block; translate: -50% 0; transform-origin: 50% 0; }
 .nv-cuelga > span::before { height: calc(var(--hilo) * var(--e)); }
-.nv-cuelga .nv-a, .nv-suelo .nv-a { height: calc(var(--alto) * var(--e)); }
+.nv-cuelga .nv-a { height: calc(var(--alto) * var(--e)); }
 html[data-nv-c] .nv-cuelga { animation: nv-baja .7s cubic-bezier(.3, 1.3, .6, 1) var(--d) both; --de: -150px; }
 html[data-nv-c] .nv-cuelga > span { animation: nv-balanceo 2.6s ease-out calc(var(--d) + .5s) both; }
-.nv-p, .nv-suelo { will-change: transform; } /* capa propia: se pintan una vez y no se retocan cuando la guirnalda o el logo dejan de moverse */
+.nv-p { will-change: transform; } /* capa propia: se pintan una vez y no se retocan cuando la guirnalda o el logo dejan de moverse */
 .nv-p { position: absolute; bottom: max(14px, env(safe-area-inset-bottom, 0px)); height: min(22.5vh, 43vw, 202px); --lado: min(47vw, 230px); }
 .nv-p::before { content: ""; position: absolute; inset: auto 8% -5px; height: 13px; background: radial-gradient(closest-side, light-dark(rgb(24 36 66 / .3), rgb(0 0 0 / .55)), transparent); }
 .nv-p > i { display: block; position: relative; height: 100%; background: center / contain no-repeat; }
@@ -1603,7 +1600,6 @@ html[data-nv-c] .nv-cuelga > span { animation: nv-balanceo 2.6s ease-out calc(va
 .nv-ole > i { aspect-ratio: 523 / 680; background-image: url(/navidad/olentzero.webp); }
 .nv-mar { right: calc(50% - var(--lado)); height: min(24.4vh, 46.6vw, 219px); --lado: min(46vw, 220px); }
 .nv-mar > i { aspect-ratio: 409 / 720; background-image: url(/navidad/mari.webp); }
-.nv-suelo { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); margin-left: calc(-36px * var(--e)); display: flex; align-items: flex-end; }
 @media (max-height: 740px) { .nv-carga { --e: .82; } html[data-navidad]:not([data-web]) .sp-logo { width: 148px; } }
 @media (max-height: 600px) { .nv-carga { --e: .68; } html[data-navidad]:not([data-web]) .sp-logo { width: 126px; } }
 @media (max-height: 430px) { .nv-carga { --e: .5; } html[data-navidad]:not([data-web]) .sp-logo { width: 84px; } html[data-navidad]:not([data-web]) .splash { gap: 10px; padding-bottom: 0; } } /* móvil apaisado */

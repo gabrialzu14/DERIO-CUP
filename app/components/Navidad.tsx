@@ -4,10 +4,10 @@ import { EGUBERRI_PATHS, EGUBERRI_VIEWBOX } from "../lib/eguberriPaths";
 import { useLang } from "../lib/i18n";
 import { esNavidad } from "../lib/navidad";
 
-/** Los que cuelgan del borde de un recuadro y los que se apoyan en su base. La bola dorada y la plateada no entran en el
+/** Los que cuelgan del borde de un recuadro; en la base solo se apoya el muñeco de nieve. La bola dorada y la plateada no entran en el
     reparto: son de la Fase Oro y de la Fase Plata (y salen las dos en la pantalla de carga). */
-const COLGANTES = ["campana", "verde", "balon", "estrella"] as const, DE_PIE = ["regalo", "regalo-azul", "regalo-verde", "muneco"] as const;
-type Pieza = (typeof COLGANTES)[number] | (typeof DE_PIE)[number] | "oro" | "plata";
+const COLGANTES = ["campana", "verde", "balon", "estrella"] as const;
+type Pieza = (typeof COLGANTES)[number] | "muneco" | "oro" | "plata";
 const css = (v: Record<string, string | number>) => v as CSSProperties;
 const barajar = <T,>(a: readonly T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 /** Adorno como imagen de fondo: con el elemento oculto no se descarga. */
@@ -17,7 +17,7 @@ const Adorno = ({ k, alto }: { k: Pieza; alto?: number }) => <i className={"nv-a
 const COLGADOS: [Pieza, number, number, number][] = [["verde", 9, 40, 34], ["oro", 26, 64, 44], ["estrella", 42, 34, 26], ["balon", 58, 50, 34], ["plata", 75, 70, 44], ["campana", 91, 36, 38]]; // pieza, % desde la izquierda, hilo (los primeros 26 px, tras la guirnalda), alto
 
 /** Va siempre en el HTML del servidor; solo se ve (y se descarga) con html[data-navidad]. Los adornos cuelgan de la guirnalda;
-    Olentzero, Mari Domingi y los regalos están puestos desde el primer instante y no se mueven. */
+    Olentzero y Mari Domingi están puestos desde el primer instante y no se mueven. */
 export function SplashNavidad() {
   return (
     <div className="nv nv-carga" aria-hidden="true">
@@ -26,7 +26,6 @@ export function SplashNavidad() {
       {COLGADOS.map(([k, x, hilo, alto], i) => <span key={k} className="nv-cuelga" style={css({ left: x + "%", "--hilo": hilo + "px", "--d": 200 + i * 70 + "ms" })}><span><Adorno k={k} alto={alto} /></span></span>)}
       <span className="nv-guirnalda" />
       <span className="nv-p nv-ole"><i /></span><span className="nv-p nv-mar"><i /></span>
-      <span className="nv-suelo"><Adorno k="regalo-azul" alto={32} /><Adorno k="regalo" alto={40} /><Adorno k="regalo-verde" alto={30} /></span>
     </div>
   );
 }
@@ -54,19 +53,21 @@ export const EguberriPortada = () => esNavidad() ? <span className="nv-portada">
 
 /* ---------- Reparto por las pestañas ----------
    Dos mazos barajados, el de lo que cuelga y el de lo que se apoya, que avanzan lo que gasta cada pantalla: un recorrido por
-   las cinco pestañas enseña las ocho piezas (más la bola de su fase) sin repetir ninguna, y en el siguiente cada pestaña
-   enseña otras. En cada visita cambian también el sitio y la posición. El árbol no entra: está en la tarjeta de equipo. */
+   las cinco pestañas enseña las cuatro que cuelgan (más la bola de su fase) y, en uno solo de los cuatro sitios de pie, el
+   muñeco de nieve; en el siguiente, cada pestaña enseña otras. En cada visita cambian también el sitio y la posición. El
+   árbol no entra: está en la tarjeta de equipo. */
 interface Reparto { cuelga: number; apoya: number; /** Entero al azar: decide los sitios. */ n: number; azar: number }
 const GASTA: Record<string, [number, number]> = { inicio: [1, 1], partidos: [1, 2], clasificacion: [1, 1], mas: [1, 0], portada: [0, 1] };
-let mazos: [Pieza[], Pieza[]] | null = null, van = [0, 0];
+let mazos: [Pieza[], (Pieza | null)[]] | null = null, van = [0, 0];
 const repartir = (visita: string): Reparto => {
-  mazos ??= [barajar<Pieza>(COLGANTES), barajar<Pieza>(DE_PIE)];
+  mazos ??= [barajar<Pieza>(COLGANTES), barajar<Pieza | null>(["muneco", null, null, null])];
+  if (visita === "portada") while (!toca(mazos[1], van[1])) van[1]++; // en la portada no cuelga nada: siempre está el muñeco
   const r = { cuelga: van[0], apoya: van[1], n: Math.floor(Math.random() * 60), azar: Math.random() }, g = GASTA[visita] ?? [0, 0];
   van = [van[0] + g[0], van[1] + g[1]];
   return r;
 };
 /** La pieza del puesto `p`: a cada vuelta del mazo se corre uno, así una pestaña no enseña siempre la misma. */
-const toca = (m: Pieza[], p: number) => m[(p + Math.floor(p / m.length)) % m.length];
+const toca = <T,>(m: T[], p: number) => m[(p + Math.floor(p / m.length)) % m.length];
 const RepartoCtx = createContext<Reparto | null>(null);
 /** Reparte de nuevo cada vez que cambia `visita` (la pestaña); mientras tanto los adornos no se mueven aunque lleguen resultados. */
 export function RepartoNavidad({ visita, children }: { visita: string; children: React.ReactNode }) {
@@ -86,9 +87,8 @@ export function Cuelga({ i = 0, k }: { i?: number; k?: "oro" | "plata" }) {
 }
 /** Adorno apoyado en la base de un recuadro: en un partido, junto al campo (al lado que toque); en los demás, donde diga su CSS. `i`: cuántos hay ya en la pantalla. */
 export function Apoya({ i = 0 }: { i?: number }) {
-  const r = useContext(RepartoCtx);
-  if (!r || !mazos || !esNavidad()) return null;
-  return <span className={"nv-b" + ((r.n + i) % 2 ? " izq" : "")} aria-hidden="true"><Adorno k={toca(mazos[1], r.apoya + i)} /></span>;
+  const r = useContext(RepartoCtx), k = r && mazos && esNavidad() ? toca(mazos[1], r.apoya + i) : null;
+  return r && k && <span className={"nv-b" + ((r.n + i) % 2 ? " izq" : "")} aria-hidden="true"><Adorno k={k} /></span>;
 }
 
 /* ---------- Tarjeta «Mi equipo» ----------
