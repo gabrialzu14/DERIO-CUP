@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "./components/icons";
 import { Landing } from "./components/Landing";
 import { Splash, SPLASH_MS, SPLASH_NAVIDAD_MS } from "./components/Welcome";
-import { esNavidad } from "./lib/navidad";
+import { esNavidad, introLista } from "./lib/navidad";
 import { TournamentApp } from "./components/TournamentApp";
 import { TOURNAMENTS, dayFamily, getTournament, siblingsOf } from "./lib/editions";
 import { daysOf, isListed, madridNow, type Tournament } from "./lib/tournament";
@@ -47,12 +47,15 @@ function App() {
     if (tn && openable(tn)) adelantaResultados();
     let off = false;
     const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
-    // Los tiempos se cuentan desde que se ve la intro, no desde que arranca la app: dura lo mismo en un móvil lento que en uno rápido.
-    const visto = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now(), hasta = (ms: number) => wait(Math.max(0, visto + ms - performance.now()));
-    // al menos lo que dura la animación, y las imágenes del primer nivel ya decodificadas (como mucho 1,5 s más)
-    const dura = esNavidad() ? SPLASH_NAVIDAD_MS : SPLASH_MS;
-    void hasta(Math.max(dura - MONTA_ANTES_MS, 3150) /* 3150: acaba el brillo del logo */).then(() => { if (!off) { revealAboveFold(2500); setDentro(true); } });
-    void Promise.all([hasta(dura), Promise.race([imgs, hasta(dura + 1500)])]).then(() => { if (!off) { setIntro("sale"); return wait(SALIDA_MS); } }).then(() => { if (!off) setIntro(null); });
+    void introLista().then(() => {
+      if (off) return;
+      // Los tiempos se cuentan desde que se ve la intro, no desde que arranca la app: dura lo mismo en un móvil lento que en uno rápido.
+      const visto = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now(), hasta = (ms: number) => wait(Math.max(0, visto + ms - performance.now()));
+      // al menos lo que dura la animación, y las imágenes del primer nivel ya decodificadas (como mucho 1,5 s más)
+      const dura = esNavidad() ? SPLASH_NAVIDAD_MS : SPLASH_MS;
+      void hasta(Math.max(dura - MONTA_ANTES_MS, 3150) /* 3150: acaba el brillo del logo */).then(() => { if (!off) { revealAboveFold(2500); setDentro(true); } });
+      void Promise.all([hasta(dura), Promise.race([imgs, hasta(dura + 1500)])]).then(() => { if (!off) { setIntro("sale"); return wait(SALIDA_MS); } }).then(() => { if (!off) setIntro(null); });
+    });
     return () => { off = true; };
   }, []);
 

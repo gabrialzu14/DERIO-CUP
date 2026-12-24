@@ -17,10 +17,12 @@ const Adorno = ({ k, alto }: { k: Pieza; alto?: number }) => <i className={"nv-a
 const COLGADOS: [Pieza, number, number, number][] = [["verde", 9, 40, 34], ["oro", 26, 64, 44], ["estrella", 42, 34, 26], ["balon", 58, 50, 34], ["plata", 75, 70, 44], ["campana", 91, 36, 38]]; // pieza, % desde la izquierda, hilo (los primeros 26 px, tras la guirnalda), alto
 
 /** Va siempre en el HTML del servidor; solo se ve (y se descarga) con html[data-navidad]. Los adornos cuelgan de la guirnalda;
-    Olentzero y Mari Domingi entran andando, cada uno por su lado, y saludan cuando ya está escrita la felicitación. */
+    Olentzero, Mari Domingi y los regalos están puestos desde el primer instante y no se mueven. */
 export function SplashNavidad() {
   return (
     <div className="nv nv-carga" aria-hidden="true">
+      {/* Transparente. Safari no pinta nada mientras la página le parezca vacía (poco texto y ninguna <img>) y queden descargas: con esta sale en cuanto está lista. */}
+      <img className="nv-pinta" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'/%3E" />
       {COLGADOS.map(([k, x, hilo, alto], i) => <span key={k} className="nv-cuelga" style={css({ left: x + "%", "--hilo": hilo + "px", "--d": 200 + i * 70 + "ms" })}><span><Adorno k={k} alto={alto} /></span></span>)}
       <span className="nv-guirnalda" />
       <span className="nv-p nv-ole"><i /></span><span className="nv-p nv-mar"><i /></span>
