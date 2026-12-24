@@ -116,6 +116,7 @@ a { color: inherit; }
 
 /* ---------- Tipografía de pantallas ---------- */
 .screen { display: grid; gap: 16px; animation: screen-in .22s var(--ease); }
+[data-gesto] > .screen { animation: none; } /* vuelta con el gesto del móvil: el sistema ya la ha enseñado */
 .screen-title { font-size: 1.625rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; text-wrap: balance; }
 .screen-title-row { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
 .note { color: var(--text-2); font-size: .8125rem; line-height: 1.5; text-wrap: pretty; }
@@ -1606,12 +1607,17 @@ html[data-nv-c] .nv-cuelga > span { animation: nv-balanceo 2.6s ease-out calc(va
 
 /* Cabecera */
 .brand { position: relative; }
-.brand .brand-line { display: flex; align-items: baseline; gap: 8px; }
-.brand .nv-titulo { flex: none; width: 92px; height: 1px; position: relative; animation: nv-sube .5s var(--ease-out) .3s both; }
-.nv-titulo svg { position: absolute; left: 0; bottom: -6px; width: 100%; height: auto; stroke-width: 2; }
-@media (max-width: 409px) { .brand .brand-line { gap: 6px; } .brand .nv-titulo { width: 87px; } }
-@media (max-width: 389px) { .brand .brand-line { gap: 4px; } .brand .nv-titulo { width: 76px; } }
-@media (min-width: 346px) and (max-width: 372px) { .brand .nv-titulo { width: 62px; } .nv-titulo svg { bottom: -4px; stroke-width: 2.6; } } /* con la copa delante queda menos sitio */
+html[data-navidad]:not([data-web]) .brand > span:last-child { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); }
+.brand .brand-line { display: flex; align-items: baseline; gap: 6px; }
+.brand .brand-line > b { flex: none; }
+.brand .nv-titulo { flex: 0 1 92px; height: 1px; position: relative; animation: nv-sube .5s var(--ease-out) .3s both; } /* ocupa el hueco que dejen los botones: cabe siempre */
+.nv-titulo svg { position: absolute; left: 0; bottom: 0; margin-bottom: -6.6%; width: 100%; height: auto; stroke-width: 2; }
+@media (max-width: 389px) { .brand .brand-line { gap: 4px; } .nv-titulo svg { stroke-width: 2.6; } }
+/* Con equipo y lápiz de responsable hay un botón más: se juntan un poco para que quepa «Eguberri on!» */
+html[data-navidad]:not([data-web]) .llena .header-actions { gap: 0; }
+html[data-navidad]:not([data-web]) .llena .header-actions .icon-btn { width: 38px; }
+@media (max-width: 372px) { html[data-navidad]:not([data-web]) .llena .brand { gap: 6px; } html[data-navidad]:not([data-web]) .llena .header-actions .icon-btn { width: 36px; } }
+@media (max-width: 359px) { html[data-navidad]:not([data-web]) .brand { gap: 6px; } html[data-navidad]:not([data-web]) .brand .cup-mark { width: 24px !important; height: 26px !important; } html[data-navidad]:not([data-web]) .llena .cup-mark { display: none; } }
 
 /* Portada */
 .landing-head > .nv-portada { width: clamp(118px, 21dvh, 176px); margin: 2px 0 -9px; animation-delay: .16s; }
@@ -1619,6 +1625,16 @@ html[data-nv-c] .nv-cuelga > span { animation: nv-balanceo 2.6s ease-out calc(va
 .nv-portada svg { display: block; width: 100%; height: auto; overflow: visible; stroke-width: 1.2; }
 .landing .tourney-card > .nv-b { right: 50px; left: auto; } /* apoyado en la base de la tarjeta, antes de la flecha */
 .landing .nv-b .nv-a { height: 34px; height: min(36px, 50cqh); }
+
+/* Cartel de Inicio: noche azul estrellada, Olentzero y Mari Domingi de pie en la base y el mensaje en medio. color-scheme dark: el dorado claro en los dos temas */
+.nv-cartel { --f: clamp(88px, 29vw, 118px); position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 250px) auto; justify-content: center; align-items: end; column-gap: 6px; margin-top: 6px; padding: 16px 8px 6px; border-radius: var(--r-card); color-scheme: dark; color: #dfeaff; box-shadow: 0 12px 26px -16px rgb(7 31 77 / .75); background: radial-gradient(circle at 4% 16%, rgb(255 255 255 / 0.8) 1px, transparent 1.8px), radial-gradient(circle at 12% 8%, rgb(255 255 255 / 0.5) 0.7px, transparent 1.5px), radial-gradient(circle at 31% 20%, rgb(255 255 255 / 0.55) 0.8px, transparent 1.6px), radial-gradient(circle at 41% 10%, rgb(255 255 255 / 0.45) 0.7px, transparent 1.5px), radial-gradient(circle at 52% 18%, rgb(255 255 255 / 0.6) 0.8px, transparent 1.6px), radial-gradient(circle at 63% 9%, rgb(255 255 255 / 0.5) 0.7px, transparent 1.5px), radial-gradient(circle at 73% 21%, rgb(255 255 255 / 0.55) 0.8px, transparent 1.6px), radial-gradient(circle at 96% 14%, rgb(255 255 255 / 0.7) 0.8px, transparent 1.6px), radial-gradient(circle at 77% 46%, rgb(255 255 255 / 0.5) 0.7px, transparent 1.5px), radial-gradient(circle at 30% 90%, rgb(255 255 255 / 0.4) 0.7px, transparent 1.5px), radial-gradient(circle at 48% 94%, rgb(255 255 255 / 0.45) 0.8px, transparent 1.6px), radial-gradient(circle at 66% 88%, rgb(255 255 255 / 0.4) 0.7px, transparent 1.5px), radial-gradient(130% 120% at 50% 0, #1b62c9 0, #0c3f91 42%, #07225a 100%); }
+.nv-cartel > i { height: var(--f); aspect-ratio: 436 / 567; background: url(/navidad/olentzero.webp) 50% 100% / contain no-repeat; filter: drop-shadow(0 3px 5px rgb(3 14 40 / .45)); }
+.nv-cartel > .nv-mari { height: calc(var(--f) * 1.085); aspect-ratio: 350 / 616; background-image: url(/navidad/mari.webp); }
+.nv-cartel > div { align-self: center; display: grid; justify-items: center; min-width: 0; }
+.nv-cartel svg { width: 100%; height: auto; overflow: visible; stroke-width: 1.4; stroke-linejoin: round; filter: drop-shadow(0 2px 5px rgb(3 14 40 / .45)); }
+.nv-cartel small { font-size: .9375rem; font-weight: 600; white-space: nowrap; }
+.nv-cartel[data-rv="in"] path { stroke-dasharray: 1 1; animation: nv-escribe .55s var(--ease-in-out) calc(var(--rv-d, 0ms) + .3s + var(--i) * 65ms) both, nv-tinta .35s ease-out calc(var(--rv-d, 0ms) + .65s + var(--i) * 65ms) both; }
+.nv-cartel[data-rv="in"] small { animation: nv-sube .5s var(--ease-out) calc(var(--rv-d, 0ms) + 1s) both; }
 
 /* Los que cuelgan: el hilo nace justo en el borde del recuadro de encima (--sube: lo que hay entre ese borde y el título que lleva la pieza), con un enganche dorado.
    La pieza ocupa el hueco libre a la derecha del título; --x (0–1) decide el sitio. */
@@ -1658,6 +1674,8 @@ html[data-navidad] .tourney-card { position: relative; }
 /* Con la entrada en dominó: el título con adorno no se desplaza (el hilo no se despega del recuadro) y cada pieza se mueve cuando ya se ve */
 html[data-navidad] :is(.section-head, .list-title, .legend, .slot > .nv-h):is([data-rv="1"], [data-rv="in"]):is(.nv-h, :has(> .nv-h)) { translate: none; }
 html[data-navidad] :is(.section-head, .list-title, .legend, .slot > .nv-h)[data-rv="in"]:is(.nv-h, :has(> .nv-h)) { animation-name: nv-funde; }
+html[data-navidad] .nv-sitio > .match-list:is([data-rv="1"], [data-rv="in"]) { translate: none; }
+html[data-navidad] .nv-sitio > .match-list[data-rv="in"] { animation-name: nv-funde; }
 [data-rv="1"] .nv-hilo, [data-rv="1"] .nv-b .nv-a { animation: none; }
 [data-rv="in"] .nv-hilo { animation-delay: var(--rv-d, 0ms); }
 [data-rv="in"] .nv-b .nv-a { animation-delay: calc(var(--rv-d, 0ms) + .25s); }

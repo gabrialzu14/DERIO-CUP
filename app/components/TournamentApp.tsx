@@ -15,7 +15,7 @@ import { Dialog } from "./Dialog";
 import { Feedback, hasRatedAny, askDismissed, markAskDismissed } from "./Feedback";
 import { Welcome } from "./Welcome";
 import { webTabLabel } from "../lib/web";
-import { revealInstantly, startReveal } from "../lib/reveal";
+import { revealInstantly, revealScreen, startReveal } from "../lib/reveal";
 import { smooth } from "../lib/smooth";
 import { traeResultados } from "../lib/preload";
 import { scrollToTop } from "../lib/scroll";
@@ -96,13 +96,19 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   }, [cacheKey, parent]);
 
   /* ---- navegación: cada pantalla es un paso del historial, así que Atrás (móvil/gesto) vuelve a la anterior ---- */
+  /** Vuelta con el gesto del móvil: al deslizar, el sistema ya ha enseñado la pantalla anterior, así que sale tal cual, sin repetir la entrada. */
+  const gesto = useRef(false), conBoton = useRef(false);
   useEffect(() => { tabRef.current = tab; }, [tab]);
   useEffect(() => {
     const ids = tn.teams.map(t => t.id);
-    const on = () => { const r = routeFromHash(ids); setTab(r.tab); setViewTeam(r.team); };
+    const on = (e: PopStateEvent) => {
+      gesto.current = "hasUAVisualTransition" in e ? !!e.hasUAVisualTransition : !conBoton.current; conBoton.current = false;
+      const r = routeFromHash(ids); setTab(r.tab); setViewTeam(r.team);
+    };
     window.addEventListener("popstate", on); return () => window.removeEventListener("popstate", on);
   }, [tn]);
   const go = useCallback((t: TabId, o?: { group?: G; phase?: "oro" | "plata"; team?: string }) => {
+    gesto.current = conBoton.current = false; // cerrar una ventana con el gesto no cambia de pantalla: que no se arrastre a la siguiente
     if (o?.group) setGroup(o.group);
     if (o?.phase) setPhase(o.phase);
     if (t === "equipo" && o?.team) { if (tabRef.current !== "equipo") fromTab.current = tabRef.current; setViewTeam(o.team); }
@@ -115,7 +121,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   }, []);
   const openTeam = useCallback((id: string) => go("equipo", { team: id }), [go]);
   /** «Volver»: al paso anterior si venimos de dentro de la app; si no, a Inicio. */
-  const back = useCallback(() => { if (((history.state?.dc as number | undefined) ?? 0) > 0) history.back(); else go("inicio"); }, [go]);
+  const back = useCallback(() => { if (((history.state?.dc as number | undefined) ?? 0) > 0) { conBoton.current = true; history.back(); } else go("inicio"); }, [go]);
   // Antes de pintar: la pantalla nueva nunca se ve desplazada, así que iOS no llega a mostrar el difuminado del borde superior.
   useLayoutEffect(() => {
     if (firstTab.current) { firstTab.current = false; return; }
@@ -237,9 +243,13 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   const webPick = (id: string) => { setSelected(id); setTeamDlg(false); };
   const exit = () => { history.replaceState(null, "", window.location.pathname); onExit(); };
 
-  // Pantallas ya vistas: se corre antes de que el observador de cambios marque los recuadros nuevos.
-  const visited = useRef(new Set<string>());
-  useLayoutEffect(() => { const key = tab + "|" + (viewTeam ?? ""); if (visited.current.has(key)) revealInstantly(); visited.current.add(key); }, [tab, viewTeam]);
+  // Cada vez que se cambia de pestaña entra todo en dominó (se corre antes de que el observador de cambios marque los recuadros nuevos).
+  const dentro = useRef(false);
+  useLayoutEffect(() => {
+    mainRef.current?.toggleAttribute("data-gesto", gesto.current);
+    if (gesto.current) revealInstantly(); else if (dentro.current) revealScreen();
+    gesto.current = false; dentro.current = true;
+  }, [tab, viewTeam]);
   useLayoutEffect(() => { const m = mainRef.current; return m ? startReveal(m) : undefined; }, [selected]); // antes del primer pintado: los recuadros nacen ocultos y no hay destello
   useSlider(tabsRef, "[aria-current=page]", tab + "|" + viewTeam + "|" + selected);
   // Fases finales en varios días (fuera del modo web): pestaña por día, con quién juega ese día.
@@ -259,10 +269,10 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
       <div className="app">
         <a className="skip" href="#contenido" onClick={e => { e.preventDefault(); mainRef.current?.focus(); }}>{t("Saltar al contenido", "Joan edukira", "Aller au contenu")}</a>
         <header className="app-header">
-          <div className="app-header-in">
+          <div className={"app-header-in" + (isManager && mine !== "neutral" ? " llena" : "")}>
             <button type="button" className="brand" onClick={() => go("inicio")} aria-label={`${BRAND} ${tn.category}, ${t("ir al inicio", "joan hasierara", "aller à l’accueil")}`}>
               <CupMark size={30} className="brand-grad" />
-              <span>{isManager ? <BrandName as="b" /> : <TituloNavidad><BrandName as="b" /></TituloNavidad>}<small>{tournamentTag(tn, locale)}</small></span>
+              <span><TituloNavidad><BrandName as="b" /></TituloNavidad><small>{tournamentTag(tn, locale)}</small></span>
             </button>
             {web && <nav className="web-nav" aria-label={t("Navegación principal", "Nabigazio nagusia", "Navigation principale")}>
               {NAV.map(n => <button key={n.id} type="button" aria-current={activeNav === n.id ? "page" : undefined} onClick={() => go(n.id)}>{navLabel[n.id] ?? n.label}</button>)}
@@ -291,7 +301,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
           {tab === "fases" && <Fases kind={phase} setKind={setPhase} ms={ms} koResults={koResults} finalsRows={finalsRows} />}
           {tab === "equipo" && viewTeam && <Team key={viewTeam} id={viewTeam} ms={ms} koResults={koResults} back={back} isMine={viewTeam === mine} goGroup={g => go("clasificacion", { group: g })} />}
           {tab === "mas" && <More ms={ms} koResults={koResults} setKoResults={setKoResults} scores={scores} setScores={setScores} changeTeam={changeTeam} changeTournament={web ? web.onChooser : exit} theme={theme} setTheme={setTheme} />}
-          {lastSync && tab !== "mas" && <p className="sync-note">{t("Actualizado a las ", "Eguneratuta: ", "Mis à jour à ")}{lastSync.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}</p>}
+          {lastSync && tab !== "mas" && <p key={tab} className="sync-note">{t("Actualizado a las ", "Eguneratuta: ", "Mis à jour à ")}{lastSync.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" })}</p>}
           </RepartoNavidad>
         </main>
 

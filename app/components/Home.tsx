@@ -4,7 +4,7 @@ import { finalSpot } from "../lib/seeds";
 import { useState, type CSSProperties } from "react";
 import { Icon } from "./icons";
 import { clubTone } from "../lib/crests";
-import { Apoya, Cuelga, NieveTarjeta, useSitio } from "./Navidad";
+import { Apoya, CartelNavidad, Cuelga, NieveTarjeta, useSitio } from "./Navidad";
 import { BrandName, Crest, CupMark, FinalsTbd, KOGameRow, PhaseNote, TeamLink, LiveBadge, MatchRow, SectionHead, TabPanel, Tabs } from "./ui";
 import { Bracket } from "./Fases";
 import { useWebWide } from "../lib/web";
@@ -92,6 +92,7 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
       </section>}
 
       <FanRanking counts={fanCounts} />
+      <CartelNavidad />
     </div>
   );
 }

@@ -50,6 +50,11 @@ export function FelizNavidad() {
 export const TituloNavidad = ({ children }: { children: React.ReactNode }) => esNavidad() ? <span className="brand-line">{children}<span className="nv-titulo"><Eguberri id="nv-oro-t" /></span></span> : children;
 /** Portada (lista de torneos): bajo el nombre. */
 export const EguberriPortada = () => esNavidad() ? <span className="nv-portada"><Eguberri id="nv-oro-p" /></span> : null;
+/** Cartel azul de felicitación, con Olentzero y Mari Domingi a los lados: cierra Inicio, debajo de «Afición». «Eguberri on!» se escribe cuando llega a la pantalla. */
+export function CartelNavidad() {
+  const { t } = useLang();
+  return esNavidad() ? <section className="nv-cartel"><i className="nv-olen" aria-hidden="true" /><div><Eguberri id="nv-oro-c" /><small>{t("Feliz Navidad", "eta urte berri on", "Joyeux Noël")}</small></div><i className="nv-mari" aria-hidden="true" /></section> : null;
+}
 
 /* ---------- Reparto por las pestañas ----------
    Dos mazos barajados, el de lo que cuelga y el de lo que se apoya, que avanzan lo que gasta cada pantalla: un recorrido por
