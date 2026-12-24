@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, type CSSProperties, type RefObject, type KeyboardEvent, type ReactNode } from "react";
-import { Hueco } from "./Navidad";
+import { Cuelga } from "./Navidad";
 import { Icon, type IconName } from "./icons";
 import { useEngine, useOpenTeam } from "../lib/engine";
 import { useLang } from "../lib/i18n";
@@ -36,11 +36,11 @@ export function TeamLink({ id, className = "", children }: { id: string; classNa
   return <button type="button" className={className + " team-link"} onClick={() => open(id)} aria-label={t("Ver el perfil de ", "Ikusi profila: ", "Voir le profil de l’équipe ") + T(id).name}>{children}</button>;
 }
 
-export function SectionHead({ title, icon, cup, action, meta, navidad }: { title: string; icon?: IconName; cup?: boolean; meta?: string; /** Hueco para un adorno de Navidad: 0 = siempre lleno; del 1 al 3, uno de ellos al azar. */ navidad?: number; action?: { label: string; onClick: () => void } }) {
+export function SectionHead({ title, icon, cup, action, meta, adorno }: { title: string; icon?: IconName; cup?: boolean; meta?: string; /** Adorno de Navidad que cuelga del recuadro de encima. */ adorno?: React.ReactNode; action?: { label: string; onClick: () => void } }) {
   return (
     <div className="section-head">
       <h2>{cup && <CupMark size={22} className="sec-cup" />}{icon && <Icon name={icon} size={20} />}{title}</h2>
-      {navidad === 0 ? <Hueco /> : navidad && <Hueco i={navidad - 1} paso={3} base={1} />}
+      {adorno}
       {meta && <small className="sec-meta">{meta}</small>}
       {action && <button type="button" className="link-btn" onClick={action.onClick}>{action.label}<Icon name="chevron" size={16} /></button>}
     </div>
@@ -94,7 +94,7 @@ export function TabPanel({ idPrefix, tab, children }: { idPrefix: string; tab: s
 /** «Toda la Fase Oro se disputa en el C1»: las fases finales usan un único campo. */
 export function PhaseNote({ kind }: { kind: "Oro" | "Plata" }) {
   const { koField } = useEngine(), { t } = useLang();
-  return <p className={"phase-note " + (kind === "Oro" ? "oro" : "plata")}><Icon name="pin" size={16} />{t(<span>Toda la Fase {kind} se disputa en el <b>C{koField(kind)}</b>.</span>, <span>{phaseName(kind, "eu")} osorik <b>Z{koField(kind)} zelaian</b> jokatzen da.</span>, <span>Toute la {phaseName(kind, "fr")} se joue sur le <b>T{koField(kind)}</b>.</span>)}</p>;
+  return <p className={"phase-note " + (kind === "Oro" ? "oro" : "plata")}><Icon name="pin" size={16} />{t(<span>Toda la Fase {kind} se disputa en el <b>C{koField(kind)}</b>.</span>, <span>{phaseName(kind, "eu")} osorik <b>Z{koField(kind)} zelaian</b> jokatzen da.</span>, <span>Toute la {phaseName(kind, "fr")} se joue sur le <b>T{koField(kind)}</b>.</span>)}<Cuelga k={kind === "Oro" ? "oro" : "plata"} /></p>;
 }
 
 /** Aviso cuando el torneo aún no tiene fases finales definidas (`ko` sin rellenar en editions.ts). */
@@ -139,7 +139,7 @@ export function TeamName({ name, out }: { name: string; out?: boolean }) {
   return out ? <><s className="out-name">{name}</s><OutTag /></> : <>{name}</>;
 }
 
-export function MatchRow({ m, showGroup = false, groupAbove = false }: { m: Match; showGroup?: boolean; groupAbove?: boolean }) {
+export function MatchRow({ m, showGroup = false, groupAbove = false, adorno }: { m: Match; showGroup?: boolean; groupAbove?: boolean; /** Adorno de Navidad apoyado en la base del partido. */ adorno?: React.ReactNode }) {
   const { T, matchState } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
   const st = matchState(m.time, m.hs !== null, m.date);
   const home = T(m.home).name, away = T(m.away).name;
@@ -156,6 +156,7 @@ export function MatchRow({ m, showGroup = false, groupAbove = false }: { m: Matc
       </div>
       <TeamLink id={m.away} className={"match-team away" + (T(m.away).out ? " is-out" : "")}><Crest id={m.away} size={32} /><span><TeamName name={away} out={T(m.away).out} /></span></TeamLink>
       {showGroup && <span className="match-group">{groupName(m.group, lang)}</span>}
+      {adorno}
     </div>
   );
 }

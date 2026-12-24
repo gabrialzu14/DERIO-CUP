@@ -4,25 +4,27 @@ import { EGUBERRI_PATHS, EGUBERRI_VIEWBOX } from "../lib/eguberriPaths";
 import { useLang } from "../lib/i18n";
 import { esNavidad } from "../lib/navidad";
 
-const PIEZAS = ["campana", "oro", "plata", "verde", "balon", "estrella", "regalo", "regalo-azul", "muneco", "baston"] as const;
-type Pieza = (typeof PIEZAS)[number];
-/** Los que cuelgan de un hilo; el resto se apoya en la tarjeta de debajo. */
-const CUELGAN = new Set<Pieza>(["campana", "oro", "plata", "verde", "balon", "estrella"]);
+/** Los que cuelgan del borde de un recuadro y los que se apoyan en su base. La bola dorada y la plateada no entran en el
+    reparto: son de la Fase Oro y de la Fase Plata (y salen las dos en la pantalla de carga). */
+const COLGANTES = ["campana", "verde", "balon", "estrella"] as const, DE_PIE = ["regalo", "regalo-azul", "regalo-verde", "muneco"] as const;
+type Pieza = (typeof COLGANTES)[number] | (typeof DE_PIE)[number] | "oro" | "plata";
 const css = (v: Record<string, string | number>) => v as CSSProperties;
 const barajar = <T,>(a: readonly T[]) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 /** Adorno como imagen de fondo: con el elemento oculto no se descarga. */
-const Adorno = ({ k, alto }: { k: Pieza; alto?: number }) => <i className={"nv-a nv-" + k} style={alto ? { height: alto } : undefined} />;
+const Adorno = ({ k, alto }: { k: Pieza; alto?: number }) => <i className={"nv-a nv-" + k} style={alto ? css({ "--alto": alto + "px" }) : undefined} />;
 
 /* ---------- Pantalla de carga ---------- */
-const COLGADOS: [Pieza, number, number, number][] = [["verde", 9, 34, 46], ["oro", 26, 78, 62], ["estrella", 42, 26, 36], ["balon", 58, 52, 46], ["plata", 75, 88, 62], ["campana", 91, 28, 52]]; // pieza, % desde la izquierda, hilo, alto
+const COLGADOS: [Pieza, number, number, number][] = [["verde", 9, 40, 34], ["oro", 26, 64, 44], ["estrella", 42, 34, 26], ["balon", 58, 50, 34], ["plata", 75, 70, 44], ["campana", 91, 36, 38]]; // pieza, % desde la izquierda, hilo (los primeros 26 px, tras la guirnalda), alto
 
-/** Va siempre en el HTML del servidor; solo se ve (y se descarga) con html[data-navidad]. */
+/** Va siempre en el HTML del servidor; solo se ve (y se descarga) con html[data-navidad]. Los adornos cuelgan de la guirnalda;
+    Olentzero y Mari Domingi entran andando, cada uno por su lado, y saludan cuando ya está escrita la felicitación. */
 export function SplashNavidad() {
   return (
     <div className="nv nv-carga" aria-hidden="true">
-      {COLGADOS.map(([k, x, hilo, alto], i) => <span key={k} className="nv-cuelga" style={css({ left: x + "%", "--hilo": hilo + "px", "--d": 100 + i * 70 + "ms" })}><span><Adorno k={k} alto={alto} /></span></span>)}
+      {COLGADOS.map(([k, x, hilo, alto], i) => <span key={k} className="nv-cuelga" style={css({ left: x + "%", "--hilo": hilo + "px", "--d": 200 + i * 70 + "ms" })}><span><Adorno k={k} alto={alto} /></span></span>)}
+      <span className="nv-guirnalda" />
       <span className="nv-p nv-ole"><i /></span><span className="nv-p nv-mar"><i /></span>
-      <span className="nv-suelo"><Adorno k="regalo-azul" alto={34} /><Adorno k="regalo" alto={44} /></span>
+      <span className="nv-suelo"><Adorno k="regalo-azul" alto={32} /><Adorno k="regalo" alto={40} /><Adorno k="regalo-verde" alto={30} /></span>
     </div>
   );
 }
@@ -49,18 +51,20 @@ export const TituloNavidad = ({ children }: { children: React.ReactNode }) => es
 export const EguberriPortada = () => esNavidad() ? <span className="nv-portada"><Eguberri id="nv-oro-p" /></span> : null;
 
 /* ---------- Reparto por las pestañas ----------
-   Los títulos de cada pestaña tienen un hueco libre a la derecha. En cada visita se llenan solo algunos (uno de cada
-   `paso`, empezando al azar), en una posición al azar. Las piezas salen de un mazo barajado que avanza lo que gasta cada
-   pestaña: un recorrido por las cinco enseña las diez piezas sin repetir ninguna. El árbol no entra: está en la tarjeta de equipo. */
-interface Reparto { desde: number; desfase: number; azar: number }
-const GASTA: Record<string, number> = { inicio: 2, partidos: 3, clasificacion: 2, fases: 2, mas: 1, portada: 1 };
-let mazo: Pieza[] = [], siguiente = 0;
+   Dos mazos barajados, el de lo que cuelga y el de lo que se apoya, que avanzan lo que gasta cada pantalla: un recorrido por
+   las cinco pestañas enseña las ocho piezas (más la bola de su fase) sin repetir ninguna, y en el siguiente cada pestaña
+   enseña otras. En cada visita cambian también el sitio y la posición. El árbol no entra: está en la tarjeta de equipo. */
+interface Reparto { cuelga: number; apoya: number; /** Entero al azar: decide los sitios. */ n: number; azar: number }
+const GASTA: Record<string, [number, number]> = { inicio: [1, 1], partidos: [1, 2], clasificacion: [1, 1], mas: [1, 0], portada: [0, 1] };
+let mazos: [Pieza[], Pieza[]] | null = null, van = [0, 0];
 const repartir = (visita: string): Reparto => {
-  if (!mazo.length) mazo = barajar(PIEZAS);
-  const r = { desde: siguiente, desfase: Math.floor(Math.random() * 12), azar: Math.random() };
-  siguiente = (siguiente + (GASTA[visita] ?? 0)) % PIEZAS.length;
+  mazos ??= [barajar<Pieza>(COLGANTES), barajar<Pieza>(DE_PIE)];
+  const r = { cuelga: van[0], apoya: van[1], n: Math.floor(Math.random() * 60), azar: Math.random() }, g = GASTA[visita] ?? [0, 0];
+  van = [van[0] + g[0], van[1] + g[1]];
   return r;
 };
+/** La pieza del puesto `p`: a cada vuelta del mazo se corre uno, así una pestaña no enseña siempre la misma. */
+const toca = (m: Pieza[], p: number) => m[(p + Math.floor(p / m.length)) % m.length];
 const RepartoCtx = createContext<Reparto | null>(null);
 /** Reparte de nuevo cada vez que cambia `visita` (la pestaña); mientras tanto los adornos no se mueven aunque lleguen resultados. */
 export function RepartoNavidad({ visita, children }: { visita: string; children: React.ReactNode }) {
@@ -68,12 +72,21 @@ export function RepartoNavidad({ visita, children }: { visita: string; children:
   if (st.visita !== visita) setSt({ visita, r: repartir(visita) });
   return <RepartoCtx.Provider value={st.r}>{children}</RepartoCtx.Provider>;
 }
-/** Hueco `i` (0, 1, 2… de arriba abajo); con `paso` 1 se llena siempre. `base`: piezas ya usadas por otros huecos de la pantalla. Va dentro del título, detrás del texto. */
-export function Hueco({ i = 0, paso = 1, base = 0 }: { i?: number; paso?: number; base?: number }) {
+/** Entero al azar de esta visita, para elegir en qué sitio de la pantalla va cada adorno; sin Navidad, null. */
+export function useSitio() { const r = useContext(RepartoCtx); return r && esNavidad() ? r.n : null; }
+
+/** Adorno que cuelga del borde inferior del recuadro de encima, en el hueco libre a la derecha del título siguiente.
+    Va dentro de ese título o, en las listas de partidos, dentro de su bloque (.slot). `i`: cuántos cuelgan ya en la pantalla. `k`: bola de la fase. */
+export function Cuelga({ i = 0, k }: { i?: number; k?: "oro" | "plata" }) {
   const r = useContext(RepartoCtx);
-  if (!r || (i + r.desfase) % paso || !esNavidad()) return null;
-  const k = mazo[(r.desde + base + Math.floor(i / paso)) % mazo.length], x = (r.azar + (base + i) * .381966) % 1;
-  return <span className="nv-h" aria-hidden="true"><span className={CUELGAN.has(k) ? "nv-hilo" : "nv-pie"} style={css({ "--x": x.toFixed(3) })}><Adorno k={k} /></span></span>;
+  if (!r || !mazos || !esNavidad()) return null;
+  return <span className="nv-h" aria-hidden="true"><span key={k} className="nv-hilo" style={css({ "--x": ((r.azar + i * .381966) % 1).toFixed(3) })}><Adorno k={k ?? toca(mazos[0], r.cuelga + i)} /></span></span>;
+}
+/** Adorno apoyado en la base de un recuadro: en un partido, junto al campo (al lado que toque); en los demás, donde diga su CSS. `i`: cuántos hay ya en la pantalla. */
+export function Apoya({ i = 0 }: { i?: number }) {
+  const r = useContext(RepartoCtx);
+  if (!r || !mazos || !esNavidad()) return null;
+  return <span className={"nv-b" + ((r.n + i) % 2 ? " izq" : "")} aria-hidden="true"><Adorno k={toca(mazos[1], r.apoya + i)} /></span>;
 }
 
 /* ---------- Tarjeta «Mi equipo» ----------

@@ -17,6 +17,7 @@ import { Welcome } from "./Welcome";
 import { webTabLabel } from "../lib/web";
 import { revealInstantly, startReveal } from "../lib/reveal";
 import { smooth } from "../lib/smooth";
+import { traeResultados } from "../lib/preload";
 import { scrollToTop } from "../lib/scroll";
 import { useLang, pick as byLang } from "../lib/i18n";
 import { EngineContext, OpenTeamContext, makeEngine } from "../lib/engine";
@@ -126,7 +127,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   const load = useCallback(async (manual = false) => {
     if (manual) setSyncing(true);
     try {
-      const r = await fetch(SB_URL + "/rest/v1/derio_cup_results?select=*", { headers: sbHeaders, cache: "no-store" });
+      const r = await traeResultados();
       if (!r.ok) throw new Error(String(r.status));
       const all: ResultRow[] = await r.json(), rows = all.filter(x => base.owns(x.match_id)), s: Scores = {}, k: Results = {};
       rows.forEach(x => { if (base.isGroupId(x.match_id)) s[x.match_id] = [x.home_score, x.away_score]; else k[x.match_id] = x; });
@@ -139,7 +140,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
         setParentMs(prev => (prev && JSON.stringify(prev) === JSON.stringify(pm) ? prev : pm));
       }
       // Si la pantalla ya está a la vista, lo que cambie con los datos nuevos aparece tal cual, sin repetir la entrada (evita el parpadeo al cargar Inicio).
-      if (mainRef.current?.querySelector('[data-rv="in"]')) revealInstantly(800);
+      if (mainRef.current?.querySelector('[data-rv="in"], [data-rv="done"]')) revealInstantly(800);
       if (tn0.finals) {
         const owners = tn0.finals.map(getTournament).filter((x): x is Tournament => !!x).map(makeEngine);
         const fr = all.filter(x => owners.some(e => e.owns(x.match_id)));
@@ -212,7 +213,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
     if (web || !netDone || !tournamentOver || selected === null || fairplay || askFeedback) return;
     if (askDismissed() || hasRatedAny()) return;
     let id = 0;
-    const tryOpen = () => { if (document.querySelector("dialog[open]")) id = window.setTimeout(tryOpen, 4000); else { setAskFeedback(true); markAskDismissed(); } };
+    const tryOpen = () => { if (document.querySelector("dialog[open], .splash")) id = window.setTimeout(tryOpen, 4000); else { setAskFeedback(true); markAskDismissed(); } };
     id = window.setTimeout(tryOpen, 1100);
     return () => window.clearTimeout(id);
   }, [netDone, tournamentOver, selected, fairplay, askFeedback, tn.id]);

@@ -4,7 +4,7 @@ import { finalSpot } from "../lib/seeds";
 import { useState, type CSSProperties } from "react";
 import { Icon } from "./icons";
 import { clubTone } from "../lib/crests";
-import { NieveTarjeta } from "./Navidad";
+import { Apoya, Cuelga, NieveTarjeta, useSitio } from "./Navidad";
 import { BrandName, Crest, CupMark, FinalsTbd, KOGameRow, PhaseNote, TeamLink, LiveBadge, MatchRow, SectionHead, TabPanel, Tabs } from "./ui";
 import { Bracket } from "./Fases";
 import { useWebWide } from "../lib/web";
@@ -18,7 +18,7 @@ type Props = { ms: Match[]; koResults: Record<string, ResultRow>; selected: stri
 
 export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) {
   const { tn, groups, complete, knockout, matchState, table, teamIds } = useEngine(), { t, lang } = useLang(), eu = lang === "eu";
-  const neutral = selected === "neutral", wide = useWebWide();
+  const neutral = selected === "neutral", wide = useWebWide(), sitio = useSitio();
   const groupsDone = groups.every(g => complete(g, ms));
   const oro = knockout("Oro", ms, koResults), plata = knockout("Plata", ms, koResults);
   const live = ms.filter(m => matchState(m.time, m.hs !== null, m.date) === "live");
@@ -46,7 +46,7 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
       {!neutral && <TeamCard id={selected} ms={ms} koResults={koResults} onOpen={() => go("equipo", { team: selected })} />}
 
       {hasKO && groupsDone ? <section aria-labelledby="home-ko">
-        <SectionHead title={t("Fases finales", "Azken faseak", "Phases finales")} cup navidad={0} />
+        <SectionHead title={t("Fases finales", "Azken faseak", "Phases finales")} cup adorno={<Cuelga />} />
         <h2 id="home-ko" className="sr-only">{t("Fases finales", "Azken faseak", "Phases finales")}</h2>
         <Tabs label={t("Fase final", "Azken fasea", "Phase finale")} idPrefix="home-ko" value={koPhase} onChange={setKoPick} items={[
           { key: "oro", label: <><i className="dot gold" aria-hidden="true" />{phaseName("Oro", lang)}</> }, { key: "plata", label: <><i className="dot silver" aria-hidden="true" />{phaseName("Plata", lang)}</> },
@@ -56,7 +56,7 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
           <Bracket key={koPhase} kind={koPhase === "oro" ? "Oro" : "Plata"} games={koPhase === "oro" ? oro : plata} compact />
         </TabPanel>
       </section> : <section aria-labelledby="home-phases">
-        <SectionHead title={t("Torneo", "Txapelketa", "Tournoi")} cup navidad={0} />
+        <SectionHead title={t("Torneo", "Txapelketa", "Tournoi")} cup adorno={<Cuelga />} />
         <h2 id="home-phases" className="sr-only">{t("Fases del torneo", "Txapelketaren faseak", "Phases du tournoi")}</h2>
         {hasKO && <Tabs label={t("Fase del torneo", "Txapelketaren fasea", "Phase du tournoi")} idPrefix="home-phase" value={phase} onChange={setPhase} items={[
           { key: "grupos", label: t("Grupos", "Multzoak", "Groupes") }, { key: "oro", label: <><i className="dot gold" aria-hidden="true" />{t("Oro", "Urrea", "Or")}</> }, { key: "plata", label: <><i className="dot silver" aria-hidden="true" />{t("Plata", "Zilarra", "Argent")}</> },
@@ -82,12 +82,12 @@ export function Home({ ms, koResults, selected, fanCounts, loaded, go }: Props) 
       </section>}
 
       {!finished && pending.length > 0 && <section>
-        <SectionHead icon="ball" navidad={1} title={live.length ? t("A continuación", "Jarraian", "À suivre") : t("Próximos partidos", "Hurrengo partidak", "Prochains matchs")} action={{ label: t("Calendario", "Egutegia", "Programme"), onClick: () => go("partidos") }} />
-        <div className="match-list">{pending.filter(m => !live.includes(m)).slice(0, 4).map(m => <MatchRow key={m.id} m={m} groupAbove />)}</div>
+        <SectionHead icon="ball" title={live.length ? t("A continuación", "Jarraian", "À suivre") : t("Próximos partidos", "Hurrengo partidak", "Prochains matchs")} action={{ label: t("Calendario", "Egutegia", "Programme"), onClick: () => go("partidos") }} />
+        <div className="match-list">{pending.filter(m => !live.includes(m)).slice(0, 4).map((m, i, a) => <MatchRow key={m.id} m={m} groupAbove adorno={sitio !== null && i === sitio % a.length && <Apoya />} />)}</div>
       </section>}
 
       {wide && ms.some(m => m.hs !== null) && <section className="home-results">
-        <SectionHead icon="check" navidad={2} title={t("Resultados", "Emaitzak", "Résultats")} action={{ label: t("Calendario", "Egutegia", "Programme"), onClick: () => go("partidos") }} />
+        <SectionHead icon="check" title={t("Resultados", "Emaitzak", "Résultats")} action={{ label: t("Calendario", "Egutegia", "Programme"), onClick: () => go("partidos") }} />
         <div className="match-list">{[...ms.filter(m => m.hs !== null)].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || b.time.localeCompare(a.time)).slice(0, 4).map(m => <MatchRow key={m.id} m={m} groupAbove />)}</div>
       </section>}
 
@@ -214,13 +214,13 @@ function FanRanking({ counts }: { counts: Record<string, number> }) {
   list.splice(5);
   if (!list.length) return (
     <section>
-      <SectionHead title={t("Afición", "Zaleak", "Supporters")} icon="fans" navidad={3} />
+      <SectionHead title={t("Afición", "Zaleak", "Supporters")} icon="fans" />
       <p className="note">{t("Todavía no hay afición en este torneo. Los equipos más seguidos aparecerán aquí.", "Oraindik ez dago zalerik txapelketa honetan. Jarraitzaile gehien dituzten taldeak hemen agertuko dira.", "Pas encore de supporters dans ce tournoi. Les équipes les plus suivies apparaîtront ici.")}</p>
     </section>
   );
   return (
     <section>
-      <SectionHead title={t("Afición", "Zaleak", "Supporters")} icon="fans" navidad={3} meta={fansTotal(total, lang)} />
+      <SectionHead title={t("Afición", "Zaleak", "Supporters")} icon="fans" meta={fansTotal(total, lang)} />
       <ol className="fans">
         {list.map(([id, n], i) => <li key={id}><TeamLink id={id} className="fan-row"><b className="rank">{i + 1}</b><Crest id={id} size={30} /><span>{T(id).name}</span><small>{followers(n, lang)}</small></TeamLink></li>)}
       </ol>

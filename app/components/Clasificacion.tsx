@@ -1,6 +1,6 @@
 "use client";
-import { Hueco } from "./Navidad";
-import { useLayoutEffect, useRef } from "react";
+import { Apoya, Cuelga, useSitio } from "./Navidad";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Crest, MatchRow, TabPanel, TeamLink, TeamName, Tabs } from "./ui";
 import { Icon } from "./icons";
 import { useEngine } from "../lib/engine";
@@ -14,6 +14,8 @@ export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setG
   const tb = table(group, ms), gm = ms.filter(m => m.group === group).sort(byTime);
   const rounds = [gm.slice(0, 2), gm.slice(2, 4), gm.slice(4, 6)];
   const done = complete(group, ms), wide = useWebWide();
+  // Navidad: un adorno cuelga de la tabla, a la derecha de la leyenda (con el grupo cerrado no cabe y cuelga de la jornada 1 o de la 2), y otro se apoya en el último partido de una jornada.
+  const sitio = useSitio(), tabla = sitio !== null && !done, cuelga = sitio === null || tabla ? -1 : sitio % 2, apoya = sitio === null ? -1 : tabla ? sitio % 3 : cuelga ? 0 : 2;
   // Modo web en pantalla ancha: todos los grupos a la vez (2×2).
   if (wide) return (
     <div className="screen">
@@ -35,9 +37,9 @@ export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setG
       <div className="screen-title-row"><h1 className="screen-title">{t("Clasificaciones", "Sailkapenak", "Classements")}</h1><button type="button" className="link-btn" onClick={onRules}><Icon name="sort" size={18} strokeWidth={2.6} className="icon sort-ico" />{t("Desempates", "Irizpideak", "Départage")}</button></div>
       <Tabs label={t("Grupo", "Multzoa", "Groupe")} idPrefix="grupo" value={group} onChange={setGroup} items={groups.map(g => ({ key: g, label: groupName(g, lang), ariaLabel: groupName(g, lang) }))} />
       <TabPanel idPrefix="grupo" tab={group}>
-        <GroupTable group={group} ms={ms} />
+        <GroupTable group={group} ms={ms} adorno={tabla && <Cuelga />} />
         {rounds.map((round, i) => (
-          <section key={i} className="slot"><h3 className="slot-time">{t(`Jornada ${i + 1}`, `${i + 1}. jardunaldia`, `${i + 1}${i ? "e" : "re"} journée`)}<small>{round[0]?.time}</small><Hueco i={i} paso={2} /></h3><div className="match-list">{round.map(m => <MatchRow key={m.id} m={m} />)}</div></section>
+          <section key={i} className={"slot" + (i === cuelga ? " nv-sitio" : "")}><h3 className="slot-time">{t(`Jornada ${i + 1}`, `${i + 1}. jardunaldia`, `${i + 1}${i ? "e" : "re"} journée`)}<small>{round[0]?.time}</small></h3><div className="match-list">{round.map((m, n) => <MatchRow key={m.id} m={m} adorno={i === apoya && n === round.length - 1 && <Apoya />} />)}</div>{i === cuelga && <Cuelga />}</section>
         ))}
       </TabPanel>
     </div>
@@ -45,7 +47,7 @@ export function Clasificacion({ group, setGroup, ms, onRules }: { group: G; setG
 }
 
 /** Tabla de un grupo (también en el perfil de equipo, con ese equipo destacado). */
-export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; highlight?: string }) {
+export function GroupTable({ group, ms, highlight, adorno }: { group: G; ms: Match[]; highlight?: string; adorno?: ReactNode }) {
   const { tn, T, groups, complete, table } = useEngine(), { t } = useLang();
   const tb = table(group, ms), done = complete(group, ms);
   // Cuando cambia el orden (llega un resultado), cada fila se desliza desde su posición anterior (técnica FLIP).
@@ -83,7 +85,7 @@ export function GroupTable({ group, ms, highlight }: { group: G; ms: Match[]; hi
             <span role="cell">{r.pj}</span><span role="cell">{r.gf}</span><span role="cell">{r.gc}</span><span role="cell">{r.dg > 0 ? "+" + r.dg : r.dg}</span><span role="cell" className="c-pts"><b>{r.pts}</b></span>
           </div>))}
       </div>
-      <div className="legend"><span><i className="dot gold" />{t("Fase Oro", "Urrezko fasea", "Phase Or")}</span><span><i className="dot silver" />{t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</span>{done && <span className="done"><Icon name="check" size={14} />{t("Grupo cerrado", "Multzoa itxita", "Groupe terminé")}</span>}</div>
+      <div className="legend"><span><i className="dot gold" />{t("Fase Oro", "Urrezko fasea", "Phase Or")}</span><span><i className="dot silver" />{t("Fase Plata", "Zilarrezko fasea", "Phase Argent")}</span>{done && <span className="done"><Icon name="check" size={14} />{t("Grupo cerrado", "Multzoa itxita", "Groupe terminé")}</span>}{adorno}</div>
     </>
   );
 }

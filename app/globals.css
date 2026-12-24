@@ -749,7 +749,9 @@ button, a, [role="button"], [role="tab"], summary { touch-action: manipulation; 
 
 /* ---------- Información: formato y normas ---------- */
 /* ---------- Pantalla de carga animada ---------- */
-.splash { gap: 22px; }
+.splash { gap: 22px; will-change: opacity; }
+/* Salida: la app ya está montada y pintada debajo, así que solo se desvanece esta capa (nada que calcular en ese momento) */
+.splash.sale { opacity: 0; transition: opacity .4s cubic-bezier(.35, 0, .3, 1); pointer-events: none; }
 .sp-logo { width: 168px; height: auto; overflow: visible; display: block; }
 .sp-path { fill: none; stroke: url(#sp-g); stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: sp-draw var(--d) var(--ease-in-out) var(--t) forwards; }
 .sp-fill { fill: url(#sp-g); opacity: 0; animation: sp-fill .6s var(--ease-out) 1.95s forwards; }
@@ -1375,6 +1377,14 @@ html:has(.landing), body:has(.landing) { overflow: hidden; height: 100%; }
   .landing-head p { margin-top: 4px; }
 }
 .landing-head { padding-top: 18px; }
+/* Móvil girado (o ventana muy baja): no cabe todo a la vez, así que la pantalla se desplaza y las tarjetas conservan su tamaño (antes se quedaban en 2 px). */
+@media (max-height: 500px) {
+  html:not([data-web]):has(.landing), html:not([data-web]) body:has(.landing) { overflow: visible; height: auto; }
+  html:not([data-web]) .landing { height: auto; min-height: 100dvh; overflow: visible; }
+  html:not([data-web]) .landing-list { flex: 0 0 auto; overflow: visible; }
+  html:not([data-web]) .landing .tourney-card { flex: 0 0 72px; }
+  html:not([data-web]) .landing .sponsors { padding-top: 24px; }
+}
 /* Torneo finalizado (aún visible 72 h): tarjeta y fecha apagadas, y etiqueta «Finalizado» oscura que destaca. */
 .tourney-card.is-finished { background: var(--surface-2); }
 .tourney-card.is-finished .date-tile { background: #8a93a6; box-shadow: none; filter: saturate(.2); }
@@ -1558,33 +1568,48 @@ html[data-navidad]:not([data-web]) .nv { display: block; }
 .nv-regalo { aspect-ratio: 142 / 156; background-image: url(/navidad/regalo.webp); }
 .nv-muneco { aspect-ratio: 132 / 168; background-image: url(/navidad/muneco.webp); }
 .nv-arbol { aspect-ratio: 106 / 168; background-image: url(/navidad/arbol.webp); }
-.nv-baston { aspect-ratio: 101 / 156; background-image: url(/navidad/baston.webp); }
 .nv-regalo-azul { aspect-ratio: 142 / 156; background-image: url(/navidad/regalo-azul.webp); }
+.nv-regalo-verde { aspect-ratio: 142 / 156; background-image: url(/navidad/regalo-verde.webp); }
 .nv-cuelga > span::before, .nv-hilo::before { content: ""; display: block; width: 1.5px; height: var(--hilo); margin: 0 auto -2px; background: light-dark(#b9a06a, #8d7a4e); }
 
-/* Pantalla de carga */
-html[data-navidad]:not([data-web]) .splash { overflow: hidden; padding-bottom: 17vh; }
-.nv-carga { position: absolute; inset: 0; pointer-events: none; }
+/* Pantalla de carga: el protagonismo es del logo y del mensaje. Cada grupo espera oculto a tener sus imágenes (data-nv-c, data-nv-p: app/lib/navidad.ts) y entonces empieza su entrada, así nada aparece de golpe. --e: escala de los adornos. */
+html[data-navidad]:not([data-web]) .splash { overflow: hidden; padding-bottom: 12vh; }
+.nv-carga { position: absolute; inset: env(safe-area-inset-top, 0px) 0 0; pointer-events: none; --e: 1; }
+.nv-carga > * { visibility: hidden; }
+html[data-nv-c] .nv-carga > :is(.nv-guirnalda, .nv-cuelga), html[data-nv-p] .nv-carga > :is(.nv-p, .nv-suelo) { visibility: visible; }
 html[data-navidad]:not([data-web]) .nv-felicita { display: grid; justify-items: center; gap: 5px; margin-top: -6px; line-height: 1.1; }
 .nv-o1 { stop-color: light-dark(#c98c14, #ffe08a); }
 .nv-o2 { stop-color: light-dark(#8f5a00, #e3a52a); }
 .nv-o3 { stop-color: light-dark(#bd800d, #ffd257); }
 .nv-felicita svg { width: min(72vw, 276px); height: auto; overflow: visible; }
 .nv-felicita path { stroke-width: 1; stroke-linejoin: round; stroke-dasharray: 1 1; animation: nv-escribe .62s var(--ease-in-out) calc(2.3s + var(--i) * 80ms) both, nv-tinta .4s ease-out calc(2.7s + var(--i) * 80ms) both; }
-.nv-brillo { transform: translateX(400px) skewX(-18deg); animation: nv-brillo .8s var(--ease-in-out) 3.75s both; }
+.nv-brillo { transform: translateX(400px) skewX(-18deg); animation: nv-brillo .7s var(--ease-in-out) 3.6s both; } /* acaba a los 4,3 s: ahí se monta la app debajo (app/page.tsx) y ya no se mueve nada */
 .nv-felicita small { margin-top: -16px; font-size: .9375rem; font-weight: 600; color: var(--text-2); animation: nv-sube .5s var(--ease-out) 3.4s both; }
-.nv-cuelga { position: absolute; top: 0; animation: nv-baja .7s cubic-bezier(.3, 1.3, .6, 1) var(--d) both; }
-.nv-cuelga > span { display: block; transform: translateX(-50%); }
-.nv-cuelga > span > i { transform-origin: 50% 0; }
-.nv-p { position: absolute; bottom: 14px; height: min(30vh, 58vw, 270px); animation: nv-entra .75s cubic-bezier(.3, 1.35, .6, 1) both; }
-.nv-p > i { display: block; height: 100%; background: center / contain no-repeat; transform-origin: 50% 100%; }
-.nv-ole { left: calc(50% - min(47vw, 230px)); animation-delay: .55s; }
-.nv-ole > i { aspect-ratio: 523 / 680; background-image: url(/navidad/olentzero.webp); animation: nv-saluda 1.3s ease-in-out 3.4s both; }
-.nv-mar { right: calc(50% - min(46vw, 220px)); height: min(32.5vh, 63vw, 292px); animation-delay: .75s; }
-.nv-mar > i { aspect-ratio: 409 / 720; background-image: url(/navidad/mari.webp); animation: nv-saluda 1.3s ease-in-out 3.55s both; }
-.nv-suelo { position: absolute; left: 50%; bottom: 10px; margin-left: -24px; display: flex; align-items: flex-end; animation: nv-entra .6s cubic-bezier(.3, 1.35, .6, 1) 1s both; }
-@media (max-height: 740px) { .nv-cuelga { zoom: .7; } html[data-navidad]:not([data-web]) .sp-logo { width: 142px; } }
-@media (max-height: 600px) { .nv-cuelga { zoom: .58; } html[data-navidad]:not([data-web]) .sp-logo { width: 122px; } .nv-p { height: min(27vh, 52vw); } .nv-mar { height: min(29vh, 56vw); } }
+.nv-guirnalda { position: absolute; inset: calc(-9px * var(--e)) 0 auto; height: calc(36.8px * var(--e)); background: url(/navidad/guirnalda.webp) 50% 0 / calc(200px * var(--e)) 100% repeat-x; filter: drop-shadow(0 2px 2px rgb(10 30 25 / .18)); }
+html[data-nv-c] .nv-guirnalda { animation: nv-baja .55s var(--ease-out) both; --de: -40px; }
+.nv-cuelga { position: absolute; top: 0; }
+.nv-cuelga > span { display: block; translate: -50% 0; transform-origin: 50% 0; }
+.nv-cuelga > span::before { height: calc(var(--hilo) * var(--e)); }
+.nv-cuelga .nv-a, .nv-suelo .nv-a { height: calc(var(--alto) * var(--e)); }
+html[data-nv-c] .nv-cuelga { animation: nv-baja .7s cubic-bezier(.3, 1.3, .6, 1) var(--d) both; --de: -150px; }
+html[data-nv-c] .nv-cuelga > span { animation: nv-balanceo 2.6s ease-out calc(var(--d) + .5s) both; }
+/* Olentzero y Mari Domingi entran andando desde fuera (.nv-p avanza, su <i> da los pasos y la sombra se queda en el suelo); llegan antes de que se rellene el logo y saludan cuando se termina de escribir el mensaje */
+.nv-p { position: absolute; bottom: max(14px, env(safe-area-inset-bottom, 0px)); height: min(22.5vh, 43vw, 202px); --lado: min(47vw, 230px); --de: calc(var(--lado) - 50vw - 104%); }
+.nv-p::before { content: ""; position: absolute; inset: auto 8% -5px; height: 13px; background: radial-gradient(closest-side, light-dark(rgb(24 36 66 / .3), rgb(0 0 0 / .55)), transparent); }
+.nv-p > i { display: block; position: relative; height: 100%; background: center / contain no-repeat; transform-origin: 50% 100%; }
+.nv-ole { left: calc(50% - var(--lado)); }
+.nv-ole > i { aspect-ratio: 523 / 680; background-image: url(/navidad/olentzero.webp); }
+.nv-mar { right: calc(50% - var(--lado)); height: min(24.4vh, 46.6vw, 219px); --lado: min(46vw, 220px); --de: calc(50vw - var(--lado) + 104%); --t: .16s; }
+.nv-mar > i { aspect-ratio: 409 / 720; background-image: url(/navidad/mari.webp); }
+html[data-nv-p] .nv-p { animation: nv-llega 1.5s cubic-bezier(.3, .62, .42, 1) var(--t, 0s) both; }
+html[data-nv-p] .nv-p > i { animation: nv-pasos 1.5s linear var(--t, 0s) both, nv-saluda 1.1s ease-in-out calc(2.75s + var(--t, 0s)); }
+.nv-suelo { position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); margin-left: calc(-36px * var(--e)); display: flex; align-items: flex-end; }
+.nv-suelo > i { transform-origin: 50% 100%; }
+html[data-nv-p] .nv-suelo > i { animation: nv-salta .55s cubic-bezier(.3, 1.3, .6, 1) 1.35s both; }
+html[data-nv-p] .nv-suelo > i:nth-child(2) { animation-delay: 1.45s; } html[data-nv-p] .nv-suelo > i:nth-child(3) { animation-delay: 1.55s; }
+@media (max-height: 740px) { .nv-carga { --e: .82; } html[data-navidad]:not([data-web]) .sp-logo { width: 148px; } }
+@media (max-height: 600px) { .nv-carga { --e: .68; } html[data-navidad]:not([data-web]) .sp-logo { width: 126px; } }
+@media (max-height: 430px) { .nv-carga { --e: .5; } html[data-navidad]:not([data-web]) .sp-logo { width: 84px; } html[data-navidad]:not([data-web]) .splash { gap: 10px; padding-bottom: 0; } } /* móvil apaisado */
 
 /* Cabecera */
 .brand { position: relative; }
@@ -1599,19 +1624,50 @@ html[data-navidad]:not([data-web]) .nv-felicita { display: grid; justify-items: 
 .landing-head > .nv-portada { width: clamp(118px, 21dvh, 176px); margin: 2px 0 -9px; animation-delay: .16s; }
 .landing-head > .nv-portada + p { animation-delay: .23s; }
 .nv-portada svg { display: block; width: 100%; height: auto; overflow: visible; stroke-width: 1.2; }
-html[data-navidad] .landing-list { overflow: visible; } /* que no recorte el adorno del título */
-.landing .nv-h { --alto: 33px; --sube: 14px; }
+.landing .tourney-card > .nv-b { right: 50px; left: auto; } /* apoyado en la base de la tarjeta, antes de la flecha */
+.landing .nv-b .nv-a { height: 34px; height: min(36px, 50cqh); }
 
-/* Huecos libres a la derecha de los títulos: --alto de la pieza, --sube hasta lo que hay encima, --baja hasta la tarjeta de debajo */
-html[data-navidad] .screen > .screen-title, html[data-navidad] .ko-round h3 { display: flex; }
-.nv-h { flex: 1 1 0; align-self: stretch; min-width: 0; margin-left: 6px; position: relative; container-type: inline-size; pointer-events: none; --alto: 34px; --sube: 12px; --baja: 9px; }
-.section-head .nv-h, .screen-title .nv-h { --alto: 44px; --sube: 17px; --baja: 10px; }
-.nv-h > span { position: absolute; left: calc(var(--x) * (100% - 40px)); left: calc(var(--x) * (100cqi - 40px)); }
-.nv-h .nv-a { height: var(--alto); }
-.nv-hilo { --hilo: 9px; top: calc(var(--sube) * -1); transform-origin: 50% 0; animation: nv-balanceo 3s ease-out .15s both; }
-.list-title + .day-block > .slot:first-of-type .nv-hilo { --sube: 1px; --hilo: 3px; } /* justo debajo de otro título */
-.nv-pie { bottom: calc(var(--baja) * -1); transform-origin: 50% 100%; animation: nv-salta .7s cubic-bezier(.3, 1.3, .6, 1) .15s both; }
-@container (max-width: 47px) { .nv-h > span { display: none; } }
+/* Los que cuelgan: el hilo nace justo en el borde del recuadro de encima (--sube: lo que hay entre ese borde y el título que lleva la pieza), con un enganche dorado.
+   La pieza ocupa el hueco libre a la derecha del título; --x (0–1) decide el sitio. */
+.nv-h { flex: 1 1 0; align-self: stretch; min-width: 0; margin-left: 6px; position: relative; container-type: inline-size; pointer-events: none; --sube: 20px; --hilo: 7px; --alto: 32px; }
+.section-head .nv-h { --sube: 16px; --hilo: 13px; --alto: 42px; }
+.screen > .list-title .nv-h { --sube: 24px; --hilo: 11px; --alto: 34px; }
+@media (min-width: 720px) { .section-head .nv-h { --sube: 20px; } .screen > .list-title .nv-h { --sube: 28px; } }
+@media (max-height: 500px) { .section-head .nv-h { --sube: 12px; } .screen > .list-title .nv-h { --sube: 20px; } }
+/* Partidos: el primer título va bajo los filtros, así que cuelga de ellos */
+.tabs + .tab-panel > section:first-child > .list-title .nv-h { --sube: 36px; --hilo: 12px; --alto: 40px; }
+@media (min-width: 720px) { .tabs + .tab-panel > section:first-child > .list-title .nv-h { --sube: 40px; } }
+@media (max-height: 500px) { .tabs + .tab-panel > section:first-child > .list-title .nv-h { --sube: 32px; } }
+/* Clasificaciones: cuelga de la tabla, a la derecha de la leyenda */
+.legend > .nv-h { margin-left: 0; --sube: 12px; --hilo: 10px; --alto: 40px; }
+.legend .nv-h, .legend .nv-hilo { display: block; }
+.slot.nv-sitio { position: relative; }
+.day-block > .slot.nv-sitio { margin-bottom: 12px; } /* entre dos horas hay menos sitio: así no toca el partido siguiente */
+.slot > .nv-h { position: absolute; inset: 100% 6px auto max(46%, 168px); margin: 0; --sube: 0px; --hilo: 8px; --alto: 34px; }
+html[data-navidad] .tab-panel > section > .list-title:has(.nv-h) { margin-bottom: 9px; } /* sitio para que la bola no toque los cruces */
+/* La bola dorada o plateada cuelga del recuadro de su fase («Toda la Fase Oro se disputa en…»), a la derecha */
+html[data-navidad] .phase-note { position: relative; }
+html[data-navidad] .phase-note + .note { padding-right: 58px; }
+.phase-note > .nv-h { position: absolute; inset: 100% 10px auto auto; width: 48px; margin: 0; --sube: 0px; --hilo: 7px; --alto: 34px; }
+.nv-hilo { position: absolute; top: calc(var(--sube) * -1); left: calc(var(--x) * (100% - 40px)); left: calc(var(--x) * (100cqi - 40px)); transform-origin: 50% 0; animation: nv-balanceo 3s ease-out .15s both; }
+.nv-hilo .nv-a { height: var(--alto); }
+.nv-hilo::after { content: ""; position: absolute; left: 50%; top: -1px; width: 7px; height: 4px; margin-left: -3.5px; border-radius: 0 0 4px 4px; background: linear-gradient(light-dark(#e2bd62, #f0cf7a), light-dark(#a87a1c, #a5802f)); } /* enganche */
+@container (max-width: 47px) { .nv-hilo { display: none; } }
+/* Los que se apoyan: de pie en la línea de base del recuadro, con su sombra. En los partidos, junto al campo o al «Final» (--sep: media anchura de ese texto) */
+.nv-b { position: absolute; bottom: 1px; left: calc(50% + var(--sep)); pointer-events: none; --sep: 13px; }
+.nv-b.izq { left: auto; right: calc(50% + var(--sep)); }
+.nv-b .nv-a { position: relative; height: 31px; transform-origin: 50% 100%; animation: nv-salta .6s cubic-bezier(.3, 1.3, .6, 1) .15s both; }
+.nv-b::before { content: ""; position: absolute; inset: auto -2px -2px; height: 8px; background: radial-gradient(closest-side, light-dark(rgb(24 36 66 / .34), rgb(0 0 0 / .6)), transparent); }
+.is-final > .nv-b { --sep: 17px; } .is-final > .nv-b:lang(fr) { --sep: 25px; } .is-final > .nv-b:lang(eu) { --sep: 28px; }
+.is-awaiting > .nv-b { display: none; } /* «Sin resultado» ocupa todo el centro */
+@media (max-width: 360px) { .match-row .nv-b .nv-a { height: 27px; } }
+html[data-navidad] .tourney-card { position: relative; }
+/* Con la entrada en dominó: el título con adorno no se desplaza (el hilo no se despega del recuadro) y cada pieza se mueve cuando ya se ve */
+html[data-navidad] :is(.section-head, .list-title, .legend, .slot > .nv-h):is([data-rv="1"], [data-rv="in"]):is(.nv-h, :has(> .nv-h)) { translate: none; }
+html[data-navidad] :is(.section-head, .list-title, .legend, .slot > .nv-h)[data-rv="in"]:is(.nv-h, :has(> .nv-h)) { animation-name: nv-funde; }
+[data-rv="1"] .nv-hilo, [data-rv="1"] .nv-b .nv-a { animation: none; }
+[data-rv="in"] .nv-hilo { animation-delay: var(--rv-d, 0ms); }
+[data-rv="in"] .nv-b .nv-a { animation-delay: calc(var(--rv-d, 0ms) + .25s); }
 /* Nieve y árbol en la tarjeta «Mi equipo», detrás del texto */
 html[data-navidad] .team-card { position: relative; isolation: isolate; }
 .nv-nieve { position: absolute; inset: -1px; z-index: -1; overflow: hidden; border-radius: inherit; color: #fff; pointer-events: none; --orla: color-mix(in srgb, var(--tc-fg) 38%, transparent); } /* la orla es del color del texto: en las tarjetas claras perfila el copo */
@@ -1632,11 +1688,13 @@ html[data-navidad] .team-card { position: relative; isolation: isolate; }
 @keyframes nv-escribe { 0% { stroke-dashoffset: 1; stroke-opacity: 0; } 2% { stroke-opacity: 1; } 100% { stroke-dashoffset: 0; } }
 @keyframes nv-tinta { from { fill-opacity: 0; } }
 @keyframes nv-brillo { from { transform: translateX(0) skewX(-18deg); } }
-@keyframes nv-baja { from { transform: translateY(-190px); } }
-@keyframes nv-entra { from { transform: translateY(120%); } }
+@keyframes nv-funde { from { opacity: 0; } }
+@keyframes nv-baja { from { transform: translateY(var(--de)); } }
+@keyframes nv-llega { from { transform: translateX(var(--de)); } }
+@keyframes nv-pasos { 0%, 18%, 36%, 54%, 72%, 88%, 100% { transform: none; } 9%, 45%, 80% { transform: translateY(-5.5%) rotate(-5deg); } 27%, 63% { transform: translateY(-5.5%) rotate(5deg); } 94% { transform: rotate(1.5deg); } }
 @keyframes nv-salta { from { opacity: 0; transform: translateY(10px) scale(.6); } }
 @keyframes nv-balanceo { 0% { transform: rotate(15deg); } 20% { transform: rotate(-10deg); } 42% { transform: rotate(6deg); } 64% { transform: rotate(-3deg); } 84% { transform: rotate(1.5deg); } 100% { transform: none; } }
 @keyframes nv-saluda { 0%, 100% { transform: none; } 14% { transform: scale(1.04, .95); } 32% { transform: translateY(-20px) rotate(-4deg); } 48% { transform: scale(1.03, .96); } 66% { transform: translateY(-13px) rotate(4deg); } 82% { transform: scale(1.02, .98); } }
 @keyframes nv-nieva { to { transform: translate3d(0, var(--h), 0); } }
 @keyframes nv-mece { from { transform: translate3d(-6px, 0, 0); } to { transform: translate3d(6px, 0, 0); } }
-@media (prefers-reduced-motion: reduce) { .nv-carga *, .nv-felicita *, .nv-nieve *, .nv-titulo, .nv-h > span { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .nv-carga *, .nv-felicita *, .nv-nieve *, .nv-titulo, .nv-hilo, .nv-b .nv-a { animation: none !important; } html[data-navidad] .nv-carga > * { animation: nv-funde .4s ease-out both !important; } }

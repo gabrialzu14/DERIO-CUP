@@ -1,8 +1,8 @@
 "use client";
-import { useId, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { CupMark } from "./ui";
 import { LangToggle } from "./LanguageScreen";
-import { EguberriPortada, Hueco, RepartoNavidad } from "./Navidad";
+import { Apoya, EguberriPortada, RepartoNavidad } from "./Navidad";
 import { Icon } from "./icons";
 import { SPONSORS, sponsorAsset } from "../lib/sponsors";
 import { pick, useLang, type Lang } from "../lib/i18n";
@@ -14,6 +14,7 @@ const when = (iso: string, lang: Lang) => { const d = daysUntil(iso); if (d < 0)
 /** Pantalla previa: logo grande y la lista de próximos torneos (uno por día). */
 export function Landing({ tournaments, onSelect, themeButton }: { tournaments: Tournament[]; onSelect: (id: string) => void; themeButton: React.ReactNode }) {
   const uid = useId(), { t: tr, lang, locale } = useLang();
+  const [sitio] = useState(() => Math.floor(Math.random() * 60)); // Navidad: tarjeta en cuya base se apoya el adorno
   return (
     <main className="landing">
       <div className="landing-theme"><LangToggle /></div>
@@ -25,11 +26,11 @@ export function Landing({ tournaments, onSelect, themeButton }: { tournaments: T
       </header>
 
       <section aria-labelledby={uid + "-t"} className="landing-list">
-        <h2 id={uid + "-t"} className="list-title">{tr("Torneos", "Txapelketak", "Tournois")}<RepartoNavidad visita="portada"><Hueco /></RepartoNavidad></h2>
+        <h2 id={uid + "-t"} className="list-title">{tr("Torneos", "Txapelketak", "Tournois")}</h2>
         {tournaments.length === 0 && (
           <div className="empty"><Icon name="calendar" size={28} /><b>{tr("No hay torneos próximos", "Oraingoz ez dago txapelketarik", "Aucun tournoi à venir")}</b><p>{tr("Cuando se publique el siguiente aparecerá aquí.", "Hurrengoa argitaratzen denean hemen agertuko da.", "Le prochain apparaîtra ici dès sa publication.")}</p></div>
         )}
-        {tournaments.map(t => {
+        {tournaments.map((t, i) => {
           const ds = siblingsOf(t).flatMap(daysOf), p = dateParts(ds[0], locale), next = ds.find(d => d >= madridNow().date) ?? ds[ds.length - 1];
           return (
             <button key={t.id} type="button" className={"tourney-card" + (daysUntil(ds[ds.length - 1]) < 0 ? " is-finished" : "")} onClick={() => onSelect(t.id)} aria-label={`${BRAND} ${tournamentTag({ ...t, date: ds[0], dates: ds }, locale)}`}>
@@ -39,6 +40,7 @@ export function Landing({ tournaments, onSelect, themeButton }: { tournaments: T
                 <span className="when-pill"><i aria-hidden="true" />{when(next, lang)}</span>
               </span>
               <Icon name="chevron" size={20} className="icon" />
+              {i === sitio % tournaments.length && <RepartoNavidad visita="portada"><Apoya /></RepartoNavidad>}
             </button>
           );
         })}

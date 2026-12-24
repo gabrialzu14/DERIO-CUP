@@ -15,11 +15,11 @@ export const SPLASH_MS = 3300;
 /** En Navidad dura más: después del logo se escribe la felicitación y hay que dar tiempo a leerla. */
 export const SPLASH_NAVIDAD_MS = 4900;
 
-/** Pantalla de carga: el logo se dibuja con degradado; después se rellena, brilla y aparece el nombre. */
-export function Splash() {
+/** Pantalla de carga: el logo se dibuja con degradado; después se rellena, brilla y aparece el nombre. `sale`: se desvanece sobre la app, ya montada debajo. */
+export function Splash({ sale }: { sale?: boolean }) {
   const all = LOGO_PATHS.join(""), { t } = useLang();
   return (
-    <div className="splash" role="status" aria-label={t("Cargando", "Kargatzen", "Chargement")}>
+    <div className={"splash" + (sale ? " sale" : "")} role="status" aria-label={t("Cargando", "Kargatzen", "Chargement")}>
       <span className="sp-halo" aria-hidden="true" />
       <svg className="sp-logo" viewBox={LOGO_VIEWBOX} aria-hidden="true">
         <defs>
@@ -29,7 +29,7 @@ export function Splash() {
         </defs>
         <g mask="url(#sp-m)">
           <path d={all} fillRule="evenodd" className="sp-fill" />
-          <g transform="skewX(-18)"><rect className="sp-glint" x="-120" y="-40" width="120" height="720" /></g>
+          <g transform="skewX(-18)"><rect className="sp-glint" x="-120" y="-4" width="120" height="652" /></g>
         </g>
         {SPLASH_ORDER.map(o => <path key={o.i} d={o.d} pathLength={1} className="sp-path" style={{ "--t": o.delay + "ms", "--d": o.dur + "ms" } as CSSProperties} />)}
       </svg>

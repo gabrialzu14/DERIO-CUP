@@ -1,7 +1,7 @@
 import { crestFor } from "./crests";
 import { SPONSORS } from "./sponsors";
 import { isInstalled } from "./platform";
-import type { Tournament } from "./tournament";
+import { SB_URL, sbHeaders, type Tournament } from "./tournament";
 
 type Priority = "high" | "auto" | "low";
 const seen = new Set<string>();
@@ -33,6 +33,14 @@ const idle = (fn: () => void) => {
 };
 
 const crests = (list: Tournament[]) => [...new Set(list.flatMap(tn => tn.teams.flatMap(t => [crestFor(t.crest ?? t.name), crestFor(t.crest ?? t.name, true)])).filter((s): s is string => !!s))];
+
+/* ---------- Resultados ---------- */
+const pide = () => fetch(SB_URL + "/rest/v1/derio_cup_results?select=*", { headers: sbHeaders, cache: "no-store" });
+let adelanto: Promise<Response | null> | null = null;
+/** Los pide al empezar la pantalla de carga: al aparecer la app ya están puestos (si no, los equipos y el color de la tarjeta cambiaban a la vista). */
+export function adelantaResultados() { adelanto = pide().then(r => (r.ok ? r : null), () => null); }
+/** La respuesta adelantada (sirve una vez) o, si no la hay o falló, una petición nueva. */
+export async function traeResultados(): Promise<Response> { const a = adelanto; adelanto = null; return (await a) ?? pide(); }
 
 /**
  * Precarga las imágenes de la app mientras se muestra la pantalla de carga, por niveles:
