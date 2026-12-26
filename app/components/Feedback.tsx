@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
 import { SB_URL, sbHeaders } from "../lib/tournament";
 import { feedbackId } from "../lib/editions";
-import { Dialog } from "./Dialog";
+import { Dialog, useCloseDialog } from "./Dialog";
+import { CupMark } from "./ui";
 
 const MAX = 600;
 export const feedbackKey = (tournamentId: string) => "derio-cup-feedback-" + tournamentId;
@@ -22,10 +23,13 @@ const Star = ({ on }: { on: boolean }) => (
   <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.6Z" /></svg>
 );
 
+/** Parte de la ventana que se pliega o se despliega sin saltos. */
+const Fold = ({ open, children }: { open: boolean; children: ReactNode }) => <div className={"fb-fold" + (open ? " open" : "")}><div>{children}</div></div>;
+
 /** Valoración del torneo (1–5 estrellas) y comentario anónimo para mejorar próximas ediciones. */
-/** `popup`: versión para ventana emergente (sin tarjeta ni título propios; `onClose` cierra la ventana y `onSent` avisa de que ya se ha valorado). */
-export function Feedback({ popup = false, onClose, onSent }: { popup?: boolean; onClose?: () => void; onSent?: () => void } = {}) {
-  const { tn } = useEngine(), { t, lang } = useLang();
+/** `popup`: versión para ventana emergente (sin tarjeta ni título propios; `onSent` avisa de que ya se ha valorado). */
+export function Feedback({ popup = false, onSent }: { popup?: boolean; onSent?: () => void } = {}) {
+  const { tn } = useEngine(), { t, lang } = useLang(), close = useCloseDialog();
   const fid = feedbackId(tn), KEY = feedbackKey(fid);
   const [sent, setSent] = useState<number | null>(null), [rating, setRating] = useState(0), [comment, setComment] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState(false);
   useEffect(() => { try { const v = Number(localStorage.getItem(KEY)); setSent(v >= 1 && v <= 5 ? v : null); } catch { setSent(null); } }, [KEY]);
@@ -47,11 +51,12 @@ export function Feedback({ popup = false, onClose, onSent }: { popup?: boolean; 
       if (!r.ok) throw new Error(String(r.status));
       try { localStorage.setItem(KEY, String(rating)); } catch { /* sin almacenamiento: se muestra igualmente el agradecimiento */ }
       setSent(rating); onSent?.();
-      if (popup && onClose) window.setTimeout(onClose, 2200);
     } catch { setErr(true); } finally { setBusy(false); }
   }
 
   const open = sent === null && rating > 0;
+  // ventana: da tiempo a leer el agradecimiento y se cierra sola
+  useEffect(() => { if (!popup || sent === null) return; const id = window.setTimeout(close, 2600); return () => window.clearTimeout(id); }, [popup, sent, close]);
   const card = useRef<HTMLElement>(null);
   // al puntuar, el comentario se despliega; se lleva a la vista para que no quede tapado por la barra inferior
   useEffect(() => { if (!open || popup) return; const id = window.setTimeout(() => card.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 340); return () => window.clearTimeout(id); }, [open]);
@@ -74,10 +79,10 @@ export function Feedback({ popup = false, onClose, onSent }: { popup?: boolean; 
           <button type="button" className="btn btn-primary block" disabled={!rating || busy} onClick={submit}>{busy ? t("Enviando…", "Bidaltzen…", "Envoi…") : t("Enviar valoración", "Bidali balorazioa", "Envoyer mon avis")}</button>
         </div>
       </div>
-      {popup && sent === null && onClose && <button type="button" className="fb-later" onClick={onClose}>{t("Ahora no", "Orain ez", "Pas maintenant")}</button>}
-      {sent !== null && <p className="fb-thanks" role="status">{popup
-        ? t("Tu opinión nos ayuda a mejorar.", "Zure iritziak hobetzen laguntzen digu.", "Votre avis nous aide à nous améliorer.")
-        : t("¡Gracias! Tu opinión nos ayuda a mejorar.", "Eskerrik asko! Zure iritziak hobetzen laguntzen digu.", "Merci ! Votre avis nous aide à nous améliorer.")}</p>}
+      {popup ? <div>
+        <Fold open={sent === null}><button type="button" className="fb-later" onClick={close}>{t("Ahora no", "Orain ez", "Pas maintenant")}</button></Fold>
+        <Fold open={sent !== null}><p className="fb-thanks" role="status">{sent !== null && t("Tu opinión nos ayuda a mejorar.", "Zure iritziak hobetzen laguntzen digu.", "Votre avis nous aide à nous améliorer.")}</p></Fold>
+      </div> : sent !== null && <p className="fb-thanks" role="status">{t("¡Gracias! Tu opinión nos ayuda a mejorar.", "Eskerrik asko! Zure iritziak hobetzen laguntzen digu.", "Merci ! Votre avis nous aide à nous améliorer.")}</p>}
     </section>
   );
 }
@@ -86,10 +91,10 @@ export function Feedback({ popup = false, onClose, onSent }: { popup?: boolean; 
 export function FeedbackPopup({ onClose }: { onClose: () => void }) {
   const { t } = useLang(), [done, setDone] = useState(false);
   return (
-    <Dialog compact centered onClose={onClose} art={<img className="fb-app" src="/icon-192.png" width={72} height={72} alt="" />}
-      title={done ? t("¡Gracias!", "Eskerrik asko!", "Merci !") : t("¿Qué te ha parecido la app?", "Zer iruditu zaizu aplikazioa?", "Que pensez-vous de l’application ?")}>
-      {!done && <p className="fb-intro">{t("El torneo ha terminado. ¡Gracias por vivirlo con nosotros!", "Txapelketa amaitu da. Eskerrik asko gurekin bizitzeagatik!", "Le tournoi est terminé. Merci de l’avoir vécu avec nous !")}</p>}
-      <Feedback popup onClose={onClose} onSent={() => setDone(true)} />
+    <Dialog compact centered onClose={onClose} art={<span className="fb-app" aria-hidden="true"><CupMark size={44} /></span>}
+      title={done ? t("¡Gracias!", "Eskerrik asko!", "Merci !") : t("¿Qué te ha parecido la app?", "Zer iruditu zaizu aplikazioa?", "L’application vous a plu ?")}>
+      <Fold open={!done}><p className="fb-intro">{t("El torneo ha terminado.", "Txapelketa amaitu da.", "Le tournoi est terminé.")}<br />{t("¡Gracias por vivirlo con nosotros!", "Eskerrik asko gurekin bizitzeagatik!", "Merci de l’avoir vécu avec nous !")}</p></Fold>
+      <Feedback popup onSent={() => setDone(true)} />
     </Dialog>
   );
 }
