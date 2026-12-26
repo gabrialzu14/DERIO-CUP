@@ -12,7 +12,7 @@ import { Team } from "./Team";
 import { More } from "./More";
 import { Manager, ACCESS, AUTH_KEY, MANAGER_ACCESS_EVENT } from "./Manager";
 import { Dialog } from "./Dialog";
-import { Feedback, hasRatedAny, askDismissed, markAskDismissed } from "./Feedback";
+import { FeedbackPopup, hasRatedAny, askDismissed, markAskDismissed } from "./Feedback";
 import { Welcome } from "./Welcome";
 import { webTabLabel } from "../lib/web";
 import { revealInstantly, revealScreen, startReveal } from "../lib/reveal";
@@ -212,15 +212,19 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
     if (spot && spot.tn.id !== tn0.id && days && !store.get(k)) { store.set(k, "1"); days.onSwitch(spot.tn.id); }
   }, [inheriting, parent, parentMs, groupsDone, parentTeam, tn0, teamKey, days]);
 
-  /* ---- torneo terminado (ya hay campeón de Oro y de Plata): se pide la opinión en una ventana, una sola vez por dispositivo (si se cierra o se valora, no vuelve a salir).
+  /* ---- torneo terminado (ya hay campeón de Oro y de Plata): se pide valorar la app en una ventana, una sola vez por dispositivo (si se cierra o se valora, no vuelve a salir).
          Sale al entrar si ya ha terminado y también en el momento en que termina; si hay otro diálogo abierto (p. ej. quien publica la final), espera a que se cierre. ---- */
   const tournamentOver = useMemo(() => !!tn.ko && (["Oro", "Plata"] as const).every(k => !!koWinner(engine.knockout(k, ms, koResults).find(g => g.round === "FINAL")!)), [engine, tn.ko, ms, koResults]);
   useEffect(() => {
     if (web || !netDone || !tournamentOver || selected === null || fairplay || askFeedback) return;
     if (askDismissed() || hasRatedAny()) return;
-    let id = 0;
-    const tryOpen = () => { if (document.querySelector("dialog[open], .splash")) id = window.setTimeout(tryOpen, 4000); else { setAskFeedback(true); markAskDismissed(); } };
-    id = window.setTimeout(tryOpen, 1100);
+    // Espera a llevar 4 s seguidos con la pantalla libre: así primero se ve quién ha ganado.
+    let id = 0, libre = 0;
+    const mira = () => {
+      libre = document.querySelector("dialog[open], .splash") || document.visibilityState !== "visible" ? 0 : libre + 1;
+      if (libre > 4) { setAskFeedback(true); markAskDismissed(); } else id = window.setTimeout(mira, 1000);
+    };
+    mira();
     return () => window.clearTimeout(id);
   }, [netDone, tournamentOver, selected, fairplay, askFeedback, tn.id]);
   const closeFeedback = () => { setAskFeedback(false); markAskDismissed(); };
@@ -320,7 +324,7 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
             {tn.teams.map(x => <button key={x.id} type="button" className={"web-team" + (mine === x.id ? " on" : "")} onClick={() => webPick(x.id)}><Crest id={x.id} size={26} /><b>{x.name}</b></button>)}
           </div>
         </Dialog>}
-        {askFeedback && <Dialog title={t("Danos tu opinión y ayúdanos a mejorar", "Eman iezaguzu zure iritzia eta lagun gaitzazu hobetzen", "Donnez-nous votre avis et aidez-nous à nous améliorer")} onClose={closeFeedback} compact><Feedback popup onClose={closeFeedback} /></Dialog>}
+        {askFeedback && <FeedbackPopup onClose={closeFeedback} />}
         {fairplay && <Dialog title={t("¡ANIMA A TU EQUIPO!", "ANIMATU ZURE TALDEA!", "ENCOURAGEZ VOTRE ÉQUIPE !")} onClose={() => setFairplay(false)} compact centered>
           <div className="fairplay">
             <span className="fairplay-ico" role="img" aria-label={t("Familias animando juntas", "Familiak elkarrekin animatzen", "Des familles qui encouragent ensemble")}><i className="fp-arm l" /><i className="fp-arm r" /><i className="fp-body" /></span>

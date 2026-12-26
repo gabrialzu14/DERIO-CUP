@@ -1310,6 +1310,13 @@ html[data-seen] .splash { display: none; }
 /* Valoración en ventana emergente: mismo contenido sin tarjeta ni título propio */
 .feedback.pop { margin: 0; padding: 4px 0 0; background: none; box-shadow: none; border-radius: 0; gap: 8px; scroll-margin: 0; }
 .feedback.pop .fb-stars { margin-inline: auto; width: 100%; }
+.feedback.pop .fb-stars svg { width: 36px; height: 36px; }
+.feedback.pop .fb-thanks { padding-block: 6px 10px; text-align: center; color: var(--text-2); }
+/* Ventana para valorar la app: icono, pregunta y estrellas, centrado y sin línea bajo el título */
+.dialog-panel > header.has-art { flex-direction: column; gap: 14px; padding: 26px 24px 0; border-bottom: 0; }
+.dialog-panel > header.has-art h2 { font-size: 1.25rem; line-height: 1.2; text-wrap: balance; }
+.fb-app { border-radius: 17px; background: linear-gradient(135deg, #cf1738, #7a2a9a 48%, #0a5cc2); box-shadow: 0 10px 24px -8px rgb(122 42 154 / .55); }
+.fb-intro { margin: 0 auto 6px; max-width: 270px; font-size: .9375rem; line-height: 1.45; text-align: center; text-wrap: balance; color: var(--text-2); }
 .fb-later { justify-self: center; min-height: 44px; padding-inline: 16px; font-size: .875rem; font-weight: 700; color: var(--text-2); border-radius: 12px; }
 .fb-later:hover { color: var(--text); background: var(--surface-2); }
 

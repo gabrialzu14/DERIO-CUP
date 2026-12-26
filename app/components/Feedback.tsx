@@ -4,6 +4,7 @@ import { useEngine } from "../lib/engine";
 import { useLang } from "../lib/i18n";
 import { SB_URL, sbHeaders } from "../lib/tournament";
 import { feedbackId } from "../lib/editions";
+import { Dialog } from "./Dialog";
 
 const MAX = 600;
 export const feedbackKey = (tournamentId: string) => "derio-cup-feedback-" + tournamentId;
@@ -22,8 +23,8 @@ const Star = ({ on }: { on: boolean }) => (
 );
 
 /** Valoración del torneo (1–5 estrellas) y comentario anónimo para mejorar próximas ediciones. */
-/** `popup`: versión para ventana emergente (sin tarjeta ni título propios; `onClose` cierra la ventana). */
-export function Feedback({ popup = false, onClose }: { popup?: boolean; onClose?: () => void } = {}) {
+/** `popup`: versión para ventana emergente (sin tarjeta ni título propios; `onClose` cierra la ventana y `onSent` avisa de que ya se ha valorado). */
+export function Feedback({ popup = false, onClose, onSent }: { popup?: boolean; onClose?: () => void; onSent?: () => void } = {}) {
   const { tn } = useEngine(), { t, lang } = useLang();
   const fid = feedbackId(tn), KEY = feedbackKey(fid);
   const [sent, setSent] = useState<number | null>(null), [rating, setRating] = useState(0), [comment, setComment] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState(false);
@@ -45,7 +46,7 @@ export function Feedback({ popup = false, onClose }: { popup?: boolean; onClose?
       const r = await fetch(SB_URL + "/rest/v1/derio_cup_feedback", { method: "POST", headers: { ...sbHeaders, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ tournament_id: fid, rating, comment: comment.trim() || null, lang, team: fanTeam() }) });
       if (!r.ok) throw new Error(String(r.status));
       try { localStorage.setItem(KEY, String(rating)); } catch { /* sin almacenamiento: se muestra igualmente el agradecimiento */ }
-      setSent(rating);
+      setSent(rating); onSent?.();
       if (popup && onClose) window.setTimeout(onClose, 2200);
     } catch { setErr(true); } finally { setBusy(false); }
   }
@@ -74,7 +75,21 @@ export function Feedback({ popup = false, onClose }: { popup?: boolean; onClose?
         </div>
       </div>
       {popup && sent === null && onClose && <button type="button" className="fb-later" onClick={onClose}>{t("Ahora no", "Orain ez", "Pas maintenant")}</button>}
-      {sent !== null && <p className="fb-thanks" role="status">{t("¡Gracias! Tu opinión nos ayuda a mejorar.", "Eskerrik asko! Zure iritziak hobetzen laguntzen digu.", "Merci ! Votre avis nous aide à nous améliorer.")}</p>}
+      {sent !== null && <p className="fb-thanks" role="status">{popup
+        ? t("Tu opinión nos ayuda a mejorar.", "Zure iritziak hobetzen laguntzen digu.", "Votre avis nous aide à nous améliorer.")
+        : t("¡Gracias! Tu opinión nos ayuda a mejorar.", "Eskerrik asko! Zure iritziak hobetzen laguntzen digu.", "Merci ! Votre avis nous aide à nous améliorer.")}</p>}
     </section>
+  );
+}
+
+/** Ventana «¿Qué te ha parecido la app?»: sale al terminar el torneo, una sola vez por dispositivo (lo decide TournamentApp). */
+export function FeedbackPopup({ onClose }: { onClose: () => void }) {
+  const { t } = useLang(), [done, setDone] = useState(false);
+  return (
+    <Dialog compact centered onClose={onClose} art={<img className="fb-app" src="/icon-192.png" width={72} height={72} alt="" />}
+      title={done ? t("¡Gracias!", "Eskerrik asko!", "Merci !") : t("¿Qué te ha parecido la app?", "Zer iruditu zaizu aplikazioa?", "Que pensez-vous de l’application ?")}>
+      {!done && <p className="fb-intro">{t("El torneo ha terminado. ¡Gracias por vivirlo con nosotros!", "Txapelketa amaitu da. Eskerrik asko gurekin bizitzeagatik!", "Le tournoi est terminé. Merci de l’avoir vécu avec nous !")}</p>}
+      <Feedback popup onClose={onClose} onSent={() => setDone(true)} />
+    </Dialog>
   );
 }
