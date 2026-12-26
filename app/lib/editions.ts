@@ -424,7 +424,8 @@ export const TOURNAMENTS: Tournament[] = [
   {
     id: "2016-28", name: "Derio Cup", category: "2016", season: "2026/27", date: "2026-12-28",
     venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016f28-",
-    teams: F28.teams, schedule: F28.schedule, seedsFrom: "2016", siblings: FINALS_2016, dayNote: ["3.º y 4.º", "3.a eta 4.a", "3e et 4e"], listFrom: "2026-12-23",
+    teams: F28.teams, schedule: F28.schedule, seedsFrom: "2016", retired: ["arrupe"], // Sanse no juega el 28 (sí jugó los grupos)
+    siblings: FINALS_2016, dayNote: ["3.º y 4.º", "3.a eta 4.a", "3e et 4e"], listFrom: "2026-12-23",
     ko: { cf: ["19:00", "19:25", "19:50", "20:15"], sf: ["20:40", "21:05"], final: "21:30" },
     info: { ...I28, meals: MEALS_28 }, infoEu: { ...I28_EU, meals: MEALS_28_EU }, infoFr: { ...I28_FR, meals: MEALS_28_FR },
   },

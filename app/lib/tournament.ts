@@ -59,6 +59,8 @@ export type Tournament = {
   info: InfoSpec;
   /** Torneo de cuya clasificación salen los equipos con `seed` (p. ej. las fases finales del 2016 salen de su fase de grupos). */
   seedsFrom?: string;
+  /** Equipos (id del torneo de origen) que no juegan este día, aunque sí jugaran antes. */
+  retired?: string[];
   /** Torneos de fases finales que salen de este (se enseñan sus cuadros en «Fases» mientras este no tenga `ko`). */
   finals?: string[];
   /** Torneos que comparten tarjeta en la pantalla de inicio (uno por día) y se cambian desde la cabecera; en orden. */
