@@ -419,7 +419,7 @@ export const TOURNAMENTS: Tournament[] = [
     venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016-",
     teams: TEAMS_2016, schedule: SCHEDULE_2016,
     // Pasados los dos días de grupos deja su sitio en la lista a las fases finales (27 y 28).
-    finals: FINALS_2016, listUntil: "2026-12-23", // el 23 aún se puede volver a los grupos; desde el 24, solo 27 y 28
+    finals: FINALS_2016, listUntil: "2026-12-23", // fuera de la lista desde el 24; sus partidos siguen en el botón de día «21-22»
     info: INFO_2016, infoEu: INFO_2016_EU, infoFr: INFO_2016_FR,
   },
   {

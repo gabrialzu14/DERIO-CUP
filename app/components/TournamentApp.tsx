@@ -21,7 +21,7 @@ import { traeResultados } from "../lib/preload";
 import { scrollToTop } from "../lib/scroll";
 import { useLang, pick as byLang } from "../lib/i18n";
 import { EngineContext, OpenTeamContext, makeEngine } from "../lib/engine";
-import { BRAND, SB_URL, dateParts, dayShort, daysOf, isListed, madridNow, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type Match, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
+import { BRAND, SB_URL, dateParts, dayShort, daysOf, madridNow, groupsOf, koWinner, sbHeaders, tournamentTag, type G, type Match, type ResultRow, type Tournament, infoFor } from "../lib/tournament";
 import { getTournament } from "../lib/editions";
 import { finalSpot, groupMatchesOf, resolveSeeds } from "../lib/seeds";
 import type { useTheme } from "../lib/useTheme";
@@ -257,10 +257,10 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
   useLayoutEffect(() => { const m = mainRef.current; return m ? startReveal(m) : undefined; }, [selected]); // antes del primer pintado: los recuadros nacen ocultos y no hay destello
   useSlider(tabsRef, "[aria-current=page]", tab + "|" + viewTeam + "|" + selected);
   // Fases finales en varios días (fuera del modo web): pestaña por día, con quién juega ese día.
-  // 2016: solo cuando han terminado los grupos (21-22 dic); el botón de los grupos desaparece cuando deja de estar en la lista (desde el 24).
-  const dayList = !days ? [] : groupStage ? (groupsDone ? days.tournaments.filter(x => x.id === tn.id || isListed(x) || (x.seedsFrom === groupStage.id && isListed(groupStage))) : []) : days.tournaments;
+  // 2016: solo cuando han terminado los grupos (21-22 dic); desde ahí siguen los tres, también el de los grupos, para poder consultar sus partidos.
+  const dayList = !days ? [] : groupStage ? (groupsDone ? days.tournaments : []) : days.tournaments;
   const dayLabel = (x: Tournament) => { const ds = daysOf(x); return ds.length > 1 ? `${dateParts(ds[0], locale).day}-${dayShort(ds[ds.length - 1], locale)}` : dayShort(x.date, locale); };
-  const dayTabs = !web && days && dayList.length > 1 ? <DayTabs list={dayList} current={tn.id} onSwitch={days.onSwitch} label={dayLabel} note={x => (x.finals ? t("Grupos", "Multzoak", "Groupes") : x.dayNote ? byLang(lang, ...x.dayNote).replace(/ (y|eta|et) /, " • ").replaceAll(".º", "º") : null)} aria={t("Día", "Eguna", "Jour")} /> : null;
+  const dayTabs = !web && days && dayList.length > 1 ? <DayTabs list={dayList} current={tn.id} onSwitch={id => { if (groupStage) store.set("derio-cup-day-auto:" + groupStage.id, "1"); days.onSwitch(id); }} label={dayLabel} note={x => (x.finals ? t("Grupos", "Multzoak", "Groupes") : x.dayNote ? byLang(lang, ...x.dayNote).replace(/ (y|eta|et) /, " • ").replaceAll(".º", "º") : null)} aria={t("Día", "Eguna", "Jour")} /> : null;
   const validTeam = selected === "neutral" || (!!selected && tn.teams.some(t => t.id === selected));
   if (!validTeam && !web && !inheriting) return <EngineContext.Provider value={engine}><Welcome choosing={choosing} onPick={pick} onNeutral={neutral} onBack={exit} dayTabs={dayTabs} /></EngineContext.Provider>;
   const mine = validTeam ? selected! : inheriting ? "neutral" : webTeam;

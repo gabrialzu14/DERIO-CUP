@@ -61,6 +61,8 @@ function App() {
 
   const choose = (id: string | null) => {
     smooth(() => { setCurrent(id); scrollToTop(); }); // arriba dentro del mismo cambio: sin un instante desplazado (difuminado de iOS)
+    const tn = getTournament(id);
+    if (tn && !openable(tn)) return scrollToTop(); // consulta de un día ya pasado (2016: 21-22): al reabrir se vuelve al último día vigente
     try { id ? localStorage.setItem(TOURNAMENT_KEY, id) : localStorage.removeItem(TOURNAMENT_KEY); } catch {}
     scrollToTop();
   };
