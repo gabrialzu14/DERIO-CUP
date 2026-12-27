@@ -1365,7 +1365,7 @@ html[data-seen] .splash { display: none; }
 .bkv-round.is-final .bkv-join i:last-child { display: none; }
 .bkv-champ { display: grid; justify-items: center; gap: 4px; margin: 14px auto 4px; width: min(100%, 300px); padding: 18px 16px 16px; border-radius: 22px; color: #fff; text-align: center;
   background: linear-gradient(135deg, #0a5cc2, #7a2a9a 55%, #cf1738); box-shadow: 0 16px 34px -16px rgba(122,42,154,.6); animation: pop-in .45s var(--ease) both; }
-.bkv-champ.gold { background: linear-gradient(135deg, #8a6400, #d4a00a); box-shadow: 0 16px 34px -16px rgba(212,160,10,.6); }
+.bkv-champ.gold { background: linear-gradient(135deg, #9c7c3a, #c4a55e); box-shadow: 0 16px 34px -16px rgba(156,124,58,.55); }
 .bkv-champ.silver { background: linear-gradient(135deg, #5d6b82, #8a97ab); }
 .bkv-champ .crest { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 6px 10px rgba(0,0,0,.25)); }
 .bkv-champ b { font-size: 1.5rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; }
