@@ -366,8 +366,8 @@ const F27 = finals2016(1, 2, 12 * 60 + 30), F28 = finals2016(3, 4, 14 * 60);
 /* 28 adelantado (dos retirados): la jornada 1 no cambia y desde las 15:40 se aprovechan los huecos. Hora y campo previstos → nuevos.
    La última fila es un partido de un retirado: no se juega, solo se anota el 3-0. */
 const ADELANTO_28: Record<string, [string, 1 | 2]> = {
-  "16:05-1": ["15:40", 2], "16:05-2": ["16:05", 1], "16:30-1": ["16:05", 2], "16:30-2": ["16:30", 1], "16:55-1": ["16:30", 2],
-  "17:20-1": ["16:55", 1], "17:45-1": ["16:55", 2], "17:45-2": ["17:20", 1], "18:10-1": ["17:20", 2], "18:10-2": ["17:45", 1], "18:35-2": ["17:45", 2],
+  "16:05-1": ["15:40", 2], "16:05-2": ["16:05", 1], "16:30-1": ["16:05", 2], "16:30-2": ["16:30", 1], "16:55-1": ["16:55", 1],
+  "17:20-1": ["16:30", 2], "17:45-1": ["16:55", 2], "17:45-2": ["17:20", 1], "18:10-1": ["17:20", 2], "18:10-2": ["17:45", 1], "18:35-2": ["17:45", 2],
   "18:35-1": ["17:45", 1],
 };
 F28.schedule = F28.schedule.map(m => { const n = ADELANTO_28[m.time + "-" + m.field]; return n ? { ...m, time: n[0], field: n[1] } : m; }).sort((a, b) => a.time.localeCompare(b.time) || a.field - b.field);
