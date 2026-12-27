@@ -56,6 +56,8 @@ export type Tournament = {
   /** Horas de las fases finales. Sin `cf` (torneos de 8 equipos) se empieza en semifinales.
       Sin `ko` (fases finales aún por determinar) la app muestra el aviso «Fases finales por determinar». */
   ko?: { cf?: string[]; sf: string[]; final: string };
+  /** Partidos de fase final que se juegan fuera del campo de su fase («oro-cf3» → 2). */
+  koFields?: Record<string, 1 | 2>;
   info: InfoSpec;
   /** Torneo de cuya clasificación salen los equipos con `seed` (p. ej. las fases finales del 2016 salen de su fase de grupos). */
   seedsFrom?: string;

@@ -82,9 +82,10 @@ export function makeEngine(tn: Tournament) {
   function knockout(kind: KOKind, ms: Match[], results: Record<string, ResultRow>): KOGame[] {
     const ko = tn.ko;
     if (!ko) return []; // fases finales por determinar
-    const field = koField(kind), k = kind.toLowerCase(), p = tn.idPrefix, oro = kind === "Oro";
+    const k = kind.toLowerCase(), p = tn.idPrefix, oro = kind === "Oro";
     const game = (code: string, round: KOGame["round"], time: string, home: string | null, away: string | null, homeLabel: string, awayLabel: string): KOGame => {
       const id = p + k + "-" + code.toLowerCase();
+      const field = tn.koFields?.[k + "-" + code.toLowerCase()] ?? koField(kind);
       return { id, kind, round, code, time, field, home, away, homeLabel, awayLabel, result: results[id] };
     };
     // Torneos de 8 equipos (2 grupos): se empieza en semifinales, cruzando los grupos (A1–B2, B1–A2 / A3–B4, B3–A4).

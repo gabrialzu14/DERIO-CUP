@@ -363,6 +363,14 @@ function finals2016(hi: number, lo: number, start: number) {
   return { teams, schedule };
 }
 const F27 = finals2016(1, 2, 12 * 60 + 30), F28 = finals2016(3, 4, 14 * 60);
+/* 28 adelantado (dos retirados): la jornada 1 no cambia y desde las 15:40 se aprovechan los huecos. Hora y campo previstos → nuevos.
+   La última fila es un partido de un retirado: no se juega, solo se anota el 3-0. */
+const ADELANTO_28: Record<string, [string, 1 | 2]> = {
+  "16:05-1": ["15:40", 2], "16:05-2": ["16:05", 1], "16:30-1": ["16:05", 2], "16:30-2": ["16:30", 1], "16:55-1": ["16:30", 2],
+  "17:20-1": ["16:55", 1], "17:45-1": ["16:55", 2], "17:45-2": ["17:20", 1], "18:10-1": ["17:20", 2], "18:10-2": ["17:45", 1], "18:35-2": ["17:45", 2],
+  "18:35-1": ["17:45", 1],
+};
+F28.schedule = F28.schedule.map(m => { const n = ADELANTO_28[m.time + "-" + m.field]; return n ? { ...m, time: n[0], field: n[1] } : m; }).sort((a, b) => a.time.localeCompare(b.time) || a.field - b.field);
 const FINALS_2016 = ["2016-27", "2016-28"];
 const finalsInfo = (base: InfoSpec, intro: string): InfoSpec => ({ ...base, intro, venueImage: { src: "/ibaiondo-campo.jpg", alt: base === INFO_2015_EU ? "Ibaiondoko zelaien ikuspegi aireko planoa" : base === INFO_2015_FR ? "Vue aérienne des terrains d’Ibaiondo" : "Plano aéreo de los campos de Ibaiondo" } });
 const intro16 = (es: string, eu: string, fr: string) => [
@@ -424,9 +432,9 @@ export const TOURNAMENTS: Tournament[] = [
   {
     id: "2016-28", name: "Derio Cup", category: "2016", season: "2026/27", date: "2026-12-28",
     venue: VENUE, venueEu: VENUE_EU, venueFr: VENUE_FR, venueShort: "Ibaiondo", mapsUrl: MAPS, matchMinutes: 25, idPrefix: "2016f28-",
-    teams: F28.teams, schedule: F28.schedule, seedsFrom: "2016", retired: ["arrupe"], // Sanse no juega el 28 (sí jugó los grupos)
+    teams: F28.teams, schedule: F28.schedule, seedsFrom: "2016", retired: ["arrupe"], koFields: { "oro-cf3": 2 }, // Plata CF3 no se juega (Sanse): su campo lo aprovecha Oro // Sanse no juega el 28 (sí jugó los grupos)
     siblings: FINALS_2016, dayNote: ["3.º y 4.º", "3.a eta 4.a", "3e et 4e"], listFrom: "2026-12-23",
-    ko: { cf: ["19:00", "19:25", "19:50", "20:15"], sf: ["20:40", "21:05"], final: "21:30" },
+    ko: { cf: ["18:10", "18:35", "18:35", "19:00"], sf: ["19:25", "19:50"], final: "20:15" },
     info: { ...I28, meals: MEALS_28 }, infoEu: { ...I28_EU, meals: MEALS_28_EU }, infoFr: { ...I28_FR, meals: MEALS_28_FR },
   },
   {

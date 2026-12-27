@@ -93,7 +93,9 @@ export function TabPanel({ idPrefix, tab, children }: { idPrefix: string; tab: s
 
 /** «Toda la Fase Oro se disputa en el C1»: las fases finales usan un único campo. */
 export function PhaseNote({ kind }: { kind: "Oro" | "Plata" }) {
-  const { koField } = useEngine(), { t } = useLang();
+  const { koField, tn } = useEngine(), { t, lang } = useLang();
+  const fuera = Object.entries(tn.koFields ?? {}).filter(([k]) => k.startsWith(kind.toLowerCase() + "-")).map(([k, f]) => `${koCode(k.split("-")[1].toUpperCase(), lang)} (${lang === "eu" ? "Z" : "C"}${f})`).join(", ");
+  if (fuera) return <p className={"phase-note " + (kind === "Oro" ? "oro" : "plata")}><Icon name="pin" size={16} />{t(<span>La Fase {kind} se disputa en el <b>C{koField(kind)}</b>, salvo {fuera}.</span>, <span>{phaseName(kind, "eu")} <b>Z{koField(kind)} zelaian</b> jokatzen da, {fuera} izan ezik.</span>, <span>La {phaseName(kind, "fr")} se joue sur le <b>C{koField(kind)}</b>, sauf {fuera}.</span>)}</p>;
   return <p className={"phase-note " + (kind === "Oro" ? "oro" : "plata")}><Icon name="pin" size={16} />{t(<span>Toda la Fase {kind} se disputa en el <b>C{koField(kind)}</b>.</span>, <span>{phaseName(kind, "eu")} osorik <b>Z{koField(kind)} zelaian</b> jokatzen da.</span>, <span>Toute la {phaseName(kind, "fr")} se joue sur le <b>T{koField(kind)}</b>.</span>)}<Cuelga k={kind === "Oro" ? "oro" : "plata"} /></p>;
 }
 
