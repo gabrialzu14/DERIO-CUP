@@ -7,6 +7,7 @@ import { useLang } from "../lib/i18n";
 import { fieldName, groupName, koCode, koLabel, phaseName, fieldInitial } from "../lib/labels";
 import { crestFor, monoHue } from "../lib/crests";
 import { BRAND, type KOGame, type Match } from "../lib/tournament";
+import { TV } from "../lib/tv";
 
 const initials = (name: string) => { const w = name.split(/\s+/).filter(x => x && !/^\d+$/.test(x)); return (w.length > 1 ? w[0][0] + w[1][0] : name.slice(0, 2)).toUpperCase(); };
 
@@ -130,6 +131,18 @@ export function LiveBadge() {
   return <span className="live-badge"><i aria-hidden="true" />{t("En juego", "Jokoan", "En cours")}</span>;
 }
 
+/** Partido retransmitido: abre su vídeo en YouTube. */
+export function TvLink({ id }: { id: string }) {
+  const { t } = useLang(), url = TV[id];
+  if (!url) return null;
+  return (
+    <a className="tv-link" href={url} target="_blank" rel="noopener noreferrer">
+      <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true" focusable="false"><path fill="#f00" d="M19.58 2.19A2.5 2.5 0 0 0 17.82.42C16.25 0 10 0 10 0S3.75 0 2.18.42A2.5 2.5 0 0 0 .42 2.19C0 3.75 0 7 0 7s0 3.25.42 4.81a2.5 2.5 0 0 0 1.76 1.77C3.75 14 10 14 10 14s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77C20 10.25 20 7 20 7s0-3.25-.42-4.81Z" /><path fill="#fff" d="m8 10 5.2-3L8 4Z" /></svg>
+      {t("Retransmisión TV", "TB emankizuna", "Retransmission TV")}
+    </a>
+  );
+}
+
 /** showGroup: «Grupo X» en una fila debajo · groupAbove: «Grupo X» encima de la hora, en la columna central. */
 /** Etiqueta «Retirado» para un equipo que no juega. */
 export function OutTag() {
@@ -157,6 +170,7 @@ export function MatchRow({ m, showGroup = false, groupAbove = false, adorno }: {
           : <><b className="time">{m.time}</b><small>{fieldName(m.field, lang)}</small></>}
       </div>
       <TeamLink id={m.away} className={"match-team away" + (T(m.away).out ? " is-out" : "")}><Crest id={m.away} size={32} /><span><TeamName name={away} out={T(m.away).out} /></span></TeamLink>
+      <TvLink id={m.id} />
       {showGroup && <span className="match-group">{groupName(m.group, lang)}</span>}
       {adorno}
     </div>
@@ -169,7 +183,7 @@ export function KOGameRow({ g }: { g: KOGame }) {
   const tie = valid && r!.home_score === r!.away_score;
   return (
     <div className={"ko-row" + (g.round === "FINAL" ? " ko-final ko-" + (g.kind === "Oro" ? "gold" : "silver") : "")}>
-      <div className="ko-meta"><b>{g.time}</b><small>{koCode(g.code, lang)} · {fieldInitial(lang)}{g.field}</small></div>
+      <div className="ko-meta"><b>{g.time}</b><small>{koCode(g.code, lang)} · {fieldInitial(lang)}{g.field}</small><TvLink id={g.id} /></div>
       {g.home ? <TeamLink id={g.home} className={"ko-team" + (T(g.home).out ? " is-out" : "")}><Crest id={g.home} size={28} /><span><TeamName name={T(g.home).name} out={T(g.home).out} /></span></TeamLink> : <div className="ko-team"><i className="crest-ph" /><span className="tbd">{koLabel(g.homeLabel, lang)}</span></div>}
       <div className="ko-score">{g.round === "FINAL" && <CupMark size={20} className={"final-cup " + (g.kind === "Oro" ? "gold" : "silver")} />}{valid ? <b>{r!.home_score}{tie && r!.home_penalties != null && <span className="pen"> ({r!.home_penalties})</span>}<i>-</i>{tie && r!.away_penalties != null && <span className="pen">({r!.away_penalties}) </span>}{r!.away_score}</b> : g.home && g.away && matchState(g.time, false) === "live" ? <LiveBadge /> : <b className="dash">vs</b>}</div>
       {g.away ? <TeamLink id={g.away} className={"ko-team away" + (T(g.away).out ? " is-out" : "")}><span><TeamName name={T(g.away).name} out={T(g.away).out} /></span><Crest id={g.away} size={28} /></TeamLink> : <div className="ko-team away"><span className="tbd">{koLabel(g.awayLabel, lang)}</span><i className="crest-ph" /></div>}
