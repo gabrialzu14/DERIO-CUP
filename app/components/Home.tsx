@@ -155,7 +155,7 @@ function Podium({ oro, plata }: { oro: KOGame; plata: KOGame }) {
 }
 
 function TeamCard({ id, ms, koResults, onOpen }: { id: string; ms: Match[]; koResults: Record<string, ResultRow>; onOpen: () => void }) {
-  const { tn, T, knockout, matchState } = useEngine(), { t: tr, lang, locale } = useLang(), eu = lang === "eu";
+  const { tn, T, knockout, matchState, complete } = useEngine(), { t: tr, lang, locale } = useLang(), eu = lang === "eu";
   const t = T(id), tone = clubTone(t.crest ?? t.name, id);
   // Próximo partido del equipo: primero los de grupos; si ya acabaron, su próxima eliminatoria.
   const groupNext = ms.filter(m => (m.home === id || m.away === id) && m.hs === null).sort(byTime)[0];
@@ -190,6 +190,8 @@ function TeamCard({ id, ms, koResults, onOpen }: { id: string; ms: Match[]; koRe
   // Grupo terminado y fase final otro día (2016): su primer partido de esa fase.
   const spot = !next && tn.finals ? finalSpot(tn, id, ms) : null;
   if (spot) return <FinalSpotCard spot={spot} onOpen={onOpen} />;
+  // Ha jugado todo su grupo pero el grupo sigue abierto: su cruce de la fase final aún no se sabe.
+  const esperaGrupo = !next && !!(tn.ko || tn.finals) && !complete(t.group, ms);
   return (
     <button type="button" className="team-card" onClick={onOpen} aria-label={next ? `${tr("Mi equipo", "Nire taldea", "Mon équipe")}: ${t.name} ${tr("contra", "eta", "contre")} ${oppName}, ${next.time}` : `${tr("Mi equipo", "Nire taldea", "Mon équipe")}: ${t.name}`} style={{ "--tc-bg": tone.bg, "--tc-fg": tone.fg } as CSSProperties}>
       <NieveTarjeta />
@@ -203,7 +205,7 @@ function TeamCard({ id, ms, koResults, onOpen }: { id: string; ms: Match[]; koRe
           <span className="duel-mid"><b>{next.time}</b><small>{fieldName(next.field, lang)}</small></span>
           <span className="duel-side">{next.opp ? <Crest id={next.opp} size={56} className="duel-crest" onColor /> : <i className="duel-ph" />}<b>{oppName}</b></span>
         </span>
-      ) : <span className="next-none">{tr("No quedan partidos por jugar", "Ez dago jokatzeko partidarik", "Plus aucun match à jouer")}</span>}
+      ) : <span className="next-none">{esperaGrupo ? tr(`Pendiente de los resultados del Grupo ${t.group}`, `${t.group} multzoko emaitzen zain`, `En attente des résultats du groupe ${t.group}`) : tr("No quedan partidos por jugar", "Ez dago jokatzeko partidarik", "Plus aucun match à jouer")}</span>}
     </button>
   );
 }
