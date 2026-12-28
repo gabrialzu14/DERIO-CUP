@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Dialog } from "./Dialog";
 import { FeedbackAdmin, cachedFeedback, loadFeedback } from "./FeedbackAdmin";
 import { useLang } from "../lib/i18n";
@@ -76,7 +76,9 @@ export function Manager({ ms, koResults, setKoResults, scores, setScores, onClos
   };
 
   const kos = (["Oro", "Plata"] as const).flatMap(k => knockout(k, ms, koResults)).sort((a, b) => byTime(a, b) || a.field - b.field);
-  const done = Object.keys(scores).length;
+  // Publicado: lo anotado y los 3-0 automáticos de los equipos retirados.
+  const puestos = useMemo(() => Object.fromEntries(ms.filter(m => m.hs !== null).map(m => [m.id, scores[m.id] ?? [m.hs!, m.as!] as [number, number]])), [ms, scores]);
+  const done = ms.filter(m => m.hs !== null).length;
 
   // Al abrir la gestión, salta a los partidos en juego: el primero sin resultado publicado (y su pareja del otro campo).
   const jumped = useRef(false);
@@ -84,7 +86,7 @@ export function Manager({ ms, koResults, setKoResults, scores, setScores, onClos
     if (!ok || opinions) { jumped.current = false; return; }
     if (jumped.current) return;
     jumped.current = true;
-    const id = ms.slice().sort(byTime).find(m => !scores[m.id])?.id ?? kos.find(g => !validKO(g) && g.home && g.away)?.id;
+    const id = ms.slice().sort(byTime).find(m => m.hs === null)?.id ?? kos.find(g => !validKO(g) && g.home && g.away)?.id;
     if (!id) return;
     const raf = requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`.manager-card[data-mid="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "start" })));
     return () => cancelAnimationFrame(raf);
@@ -108,7 +110,7 @@ export function Manager({ ms, koResults, setKoResults, scores, setScores, onClos
           <div className="manager-bar"><b>{done}/{ms.length} {t("grupos publicados", "multzo-partida argitaratuta", "matchs publiés")}</b><span>{ms.length - done} {t("pendientes", "geratzen dira", "en attente")}</span></div>
           {err && <p className="form-error" role="alert">{err}</p>}
           <h3>{t("Fase de grupos", "Multzo-fasea", "Phase de groupes")}</h3>
-          {ms.slice().sort(byTime).map(m => <ManagerMatch key={m.id} m={m} current={scores[m.id]} saving={saving === m.id} save={save} remove={del} />)}
+          {ms.slice().sort(byTime).map(m => <ManagerMatch key={m.id} m={m} current={puestos[m.id]} saving={saving === m.id} save={save} remove={del} />)}
           <h3>{t("Fases finales", "Azken faseak", "Phases finales")}</h3>
           {kos.map(g => <ManagerKO key={g.id} g={g} saving={saving === g.id} save={save} remove={del} />)}
           {saved && <div className="toast" role="status"><Icon name="check" size={18} />{t("Resultado publicado", "Emaitza argitaratuta", "Score publié")}{undo && <button type="button" onClick={undoSave}>{t("Deshacer", "Desegin", "Annuler")}</button>}</div>}

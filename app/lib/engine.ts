@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext } from "react";
-import { groupsOf, koWinner, madridNow, type G, type KOGame, type KOKind, type Match, type MatchState, type ResultRow, type Row, type Team, type Tournament } from "./tournament";
+import { groupsOf, koWinner, madridNow, validKO, type G, type KOGame, type KOKind, type Match, type MatchState, type ResultRow, type Row, type Team, type Tournament } from "./tournament";
 
 const minutes = (time: string) => { const [h, m] = time.split(":").map(Number); return h * 60 + m; };
 
@@ -16,6 +16,15 @@ export function makeEngine(tn: Tournament) {
   /** ¿Este id de resultado pertenece a este torneo? (la edición original no lleva prefijo) */
   const owns = (id: string) => (tn.idPrefix ? id.startsWith(tn.idPrefix) : /^(grupo|oro|plata)-/.test(id));
   const isGroupId = (id: string) => id.slice(tn.idPrefix.length).startsWith("grupo-");
+
+  /** Partido de un equipo retirado: al llegar su hora gana el rival 3-0 (o 0-3) sin que nadie lo anote. Antes de la hora, o si se retiran los dos, null. */
+  function walkover(home: string | null, away: string | null, time: string, date?: string): [number, number] | null {
+    const h = !!home && !!T(home)?.out, a = !!away && !!T(away)?.out, n = madridNow(), day = date ?? tn.date;
+    if (!home || !away || h === a || n.date < day || (n.date === day && n.mins < minutes(time))) return null;
+    return h ? [0, 3] : [3, 0];
+  }
+  /** Partidos de grupos con su resultado: el anotado y, si no hay, el de la retirada. */
+  const withScores = (get: (id: string) => [number, number] | undefined): Match[] => matches.map(m => { const s = get(m.id) ?? walkover(m.home, m.away, m.time, m.date); return s ? { ...m, hs: s[0], as: s[1] } : m; });
 
   const complete = (g: G, ms: Match[]) => ms.filter(m => m.group === g).every(m => m.hs !== null && m.as !== null);
 
@@ -86,7 +95,9 @@ export function makeEngine(tn: Tournament) {
     const game = (code: string, round: KOGame["round"], time: string, home: string | null, away: string | null, homeLabel: string, awayLabel: string): KOGame => {
       const id = p + k + "-" + code.toLowerCase();
       const field = tn.koFields?.[k + "-" + code.toLowerCase()] ?? koField(kind);
-      return { id, kind, round, code, time, field, home, away, homeLabel, awayLabel, result: results[id] };
+      const g: KOGame = { id, kind, round, code, time, field, home, away, homeLabel, awayLabel, result: results[id] };
+      const w = validKO(g) ? null : walkover(home, away, time);
+      return w ? { ...g, result: { match_id: id, home_score: w[0], away_score: w[1], home_penalties: null, away_penalties: null, home_team: home, away_team: away, updated_at: "retirada" } } : g;
     };
     // Torneos de 8 equipos (2 grupos): se empieza en semifinales, cruzando los grupos (A1–B2, B1–A2 / A3–B4, B3–A4).
     if (!ko.cf) {
@@ -107,7 +118,7 @@ export function makeEngine(tn: Tournament) {
   const fanKey = (teamId: string) => (tn.idPrefix ? tn.idPrefix + teamId : teamId);
   const fanTeam = (key: string) => (tn.idPrefix ? (key.startsWith(tn.idPrefix) ? key.slice(tn.idPrefix.length) : null) : /^\d/.test(key) ? null : key);
 
-  return { tn, groups: GROUP_LIST, T, teamIds, matches, owns, isGroupId, complete, table, zoneFor, matchState, knockout, koField, fanKey, fanTeam, seed };
+  return { tn, groups: GROUP_LIST, T, teamIds, matches, withScores, owns, isGroupId, complete, table, zoneFor, matchState, knockout, koField, fanKey, fanTeam, seed };
 }
 
 export type Engine = ReturnType<typeof makeEngine>;

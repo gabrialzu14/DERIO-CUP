@@ -5,7 +5,7 @@ import { byTime, type Match, type ResultRow, type Tournament } from "./tournamen
 /** Partidos de grupos de un torneo con los resultados que haya entre `rows` (todas las filas de resultados). */
 export function groupMatchesOf(tn: Tournament, rows: ResultRow[]): Match[] {
   const e = makeEngine(tn), by = new Map(rows.filter(r => e.owns(r.match_id) && e.isGroupId(r.match_id)).map(r => [r.match_id, r]));
-  return e.matches.map(m => { const r = by.get(m.id); return r ? { ...m, hs: r.home_score, as: r.away_score } : m; });
+  return e.withScores(id => { const r = by.get(id); return r && [r.home_score, r.away_score]; });
 }
 
 /** Rellena las plazas (`seed`) de un torneo con los equipos de la clasificación de su torneo de origen.

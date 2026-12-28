@@ -185,7 +185,9 @@ export function TournamentApp({ tn: tn0, onExit, themeCtl, web, days }: { tn: To
     return () => { clearInterval(timer); window.removeEventListener("online", onVisible); document.removeEventListener("visibilitychange", onVisible); };
   }, [load, loadFans, tn0]);
 
-  const ms = useMemo(() => engine.matches.map(m => (scores[m.id] ? { ...m, hs: scores[m.id][0], as: scores[m.id][1] } : m)), [engine, scores]);
+  const minuto = madridNow().mins; // los 3-0 de los equipos retirados entran al llegar la hora, aunque no haya datos nuevos
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ms = useMemo(() => engine.withScores(id => scores[id]), [engine, scores, minuto]);
   /* ---- días del torneo (2016: grupos 21-22, 27 y 28) ---- */
   const groupStage = tn0.finals ? tn0 : parent?.finals ? parent : null;
   const groupMs = tn0.finals ? (loaded ? ms : null) : parentMs;
