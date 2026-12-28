@@ -1,6 +1,6 @@
-/** Adornos de Navidad: se ven hasta el 7 de enero de 2027 incluido y después desaparecen solos.
+/** Adornos de Navidad (campaña 2026): apagados desde que terminó el torneo del 28 de diciembre.
     Todo cuelga de html[data-navidad]; sin él no se pinta ni se descarga nada. No se aplican en el modo web (?web=1). */
-export const NAVIDAD_FIN = Date.parse("2027-01-08T00:00:00+01:00");
+export const NAVIDAD_FIN = Date.parse("2026-12-28T00:00:00+01:00"); // retirados tras las últimas finales; para volver a ponerlos basta con una fecha futura
 
 /** Pide las imágenes de la pantalla de carga (window.__nv: una promesa por grupo, que se cumple con todas decodificadas): «p», lo que
     está puesto desde el principio; después «c», lo que cuelga, y «r», lo de la tarjeta de equipo. Va también como módulo async, el
